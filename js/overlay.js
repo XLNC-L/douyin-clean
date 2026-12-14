@@ -130,10 +130,29 @@
     return best;
   }
 
+  // 页面里可能同时挂着多个 [data-e2e="feed-active-video"]：搜索页会留一个 0×0 的占位，
+  // querySelector 拿到的第一个常常是它 —— 图文（video 0×0）就因为这个拿不到矩形，
+  // 鼠标移动永远被判成"在画面外"，浮层怎么移动都唤不出来。
+  // 这里统一取"有尺寸、在视口内、离视口中心最近"的那张卡片。
+  function activeCard() {
+    let best = null;
+    let bestD = Infinity;
+    const cx = innerWidth / 2;
+    const cy = innerHeight / 2;
+    for (const el of document.querySelectorAll('[data-e2e="feed-active-video"]')) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 40 || r.height < 40) continue;
+      if (r.bottom < 0 || r.top > innerHeight) continue;
+      const d = Math.abs((r.left + r.right) / 2 - cx) + Math.abs((r.top + r.bottom) / 2 - cy);
+      if (d < bestD) { bestD = d; best = el; }
+    }
+    return best;
+  }
+
   // 当前屏幕上这张活动卡片里的视频。暂停后 D.playingVideo() 可能退回预加载卡片，
   // 用它的矩形判断鼠标位置会导致"鼠标在画面上却一直判定为画面外"。
   function activeVideo() {
-    const active = document.querySelector('[data-e2e="feed-active-video"]');
+    const active = activeCard();
     const v = active && active.querySelector('video');
     if (!v) return null;
     const r = v.getBoundingClientRect();
@@ -142,8 +161,9 @@
 
   // 暂停时 video 元素可能被隐藏（矩形为 0），但活动卡片本身仍有尺寸；
   // 用卡片矩形兜底，鼠标在画面上移动时依然能唤出浮层。
+  // 图文（video 恒为 0×0）也走这条：卡片矩形就是画面区域。
   function activeRect() {
-    const active = document.querySelector('[data-e2e="feed-active-video"]');
+    const active = activeCard();
     if (!active) return null;
     const v = active.querySelector('video');
     const vr = v && v.getBoundingClientRect();
@@ -531,15 +551,20 @@
   }
 
   // 文案下方的 AI 按钮（当前文案「识别画面」，以后会随视频变）。
-  // 真机结构：[data-e2e="video-info"] > div > [作者行, 标题, AI 按钮, 作者声明…]。
-  // AI 按钮的特征：整行宽、高度 48 左右；而标题 28、作者声明 22，都更矮。
-  // 所以按「整行宽 + 高度 32~72 + 短文案」定位，不依赖会变的具体文案。
+  // 真机结构：[data-e2e="video-info"] > div > [作者行, 标题, 「AI 按钮行」, 作者声明…]。
+  // 文案下方那一行现在常有两个胶囊按钮（2026-12 实测）：
+  //   ① 延伸阅读 / 相关搜索：文案随视频变化（如「1973年协和机追日食咋操作」），部分视频才有；
+  //   ② 「识别画面」：大部分视频都有，暂停时更常见。
+  // 两者在同一行、类名全是哈希，所以按「标题之后、整行宽、高度 28~80」定位行，
+  // 再按行内胶囊按钮的文案区分（识别画面固定，其余算延伸阅读），不依赖具体文案。
   function syncAi() {
-    const on = !!(D.settings && D.settings.uiHide && D.settings.uiHide.ai);
+    const uh = (D.settings && D.settings.uiHide) || {};
+    const onRead = uh.ai === true;
+    const onRecog = uh.aiRecog === true;
     document.querySelectorAll('[data-dyc-ai-hide]').forEach(el => {
       el.removeAttribute('data-dyc-ai-hide');
     });
-    if (!on) return;
+    if (!onRead && !onRecog) return;
     // 页面里有多张卡片，每张都有 video-info；取第一个会标到视口外的卡片上
     // （表现为"勾了 AI 但当前视频的按钮 / 相关搜索没被隐藏"）。优先当前播放卡片。
     const card = document.querySelector('[data-e2e="feed-active-video"]');
@@ -554,14 +579,33 @@
     // 作者行在标题之前。按「标题之后」筛选，天然排除作者，不依赖类名哈希。
     const ti = kids.findIndex(el => /title/i.test(String(el.className || '')));
     for (let i = kids.length - 1; i > ti; i--) {
-      const el = kids[i];
-      const r = el.getBoundingClientRect();
-      if (r.width < 120 || r.height < 32 || r.height > 72) continue;
+      const row = kids[i];
+      const r = row.getBoundingClientRect();
+      if (r.width < 120 || r.height < 28 || r.height > 80) continue;
       if (r.width > ir.width + 4) continue;
-      if (el.matches('[class*="account"]') || el.querySelector('[data-e2e*="nickname"], [data-e2e*="avatar"], [data-e2e*="follow"]')) continue;
-      const t = String(el.textContent || '').trim();
-      if (!t || t.length > 30) continue;
-      el.setAttribute('data-dyc-ai-hide', '');
+      if (row.matches('[class*="account"]') || row.querySelector('[data-e2e*="nickname"], [data-e2e*="avatar"], [data-e2e*="follow"]')) continue;
+      const t = String(row.textContent || '').trim();
+      if (!t) continue;
+      // 两个都关：整行收掉（只单独藏子按钮会留一条 48px 空行）
+      if (onRead && onRecog) {
+        row.setAttribute('data-dyc-ai-hide', 'row');
+        return;
+      }
+      // 只关一项：定位行内的胶囊按钮
+      let hit = false;
+      for (const b of row.children) {
+        const bt = String(b.textContent || '').trim();
+        if (!bt) continue;
+        const br = b.getBoundingClientRect();
+        if (br.height < 20 || br.height > 56 || br.width < 40) continue;
+        if (/识别画面/.test(bt)) {
+          if (onRecog) { b.setAttribute('data-dyc-ai-hide', 'recog'); hit = true; }
+        } else if (onRead) {
+          b.setAttribute('data-dyc-ai-hide', 'read');
+          hit = true;
+        }
+      }
+      if (hit) return;
     }
   }
 
@@ -819,6 +863,8 @@
   // 性能：抖音每秒会新增几十上百个节点（弹幕、评论、骨架屏），
   // 原先在回调里对每个新增节点做 matches + querySelector 全树查询，
   // 弹幕一多就明显掉帧。现在回调只安排一次合并检查，真正的查询最多每 150ms 一次。
+  // 再进一步：只有新增节点里**真的出现**直播小窗 / 热播头像浮窗的特征时才安排检查，
+  // 弹幕、评论、点赞数这类高频节点直接忽略 —— 长时间刷视频的卡顿主要来自这里。
   let promoTimer = 0;
   function schedulePromos() {
     if (promoTimer) return;
@@ -827,8 +873,18 @@
       markPromos();
     }, 150);
   }
+  const PROMO_SEEN_SEL = '[data-e2e="feed-live"], a[data-e2e="web_homepage_hot"], [class*="LiveLinkA"], img[src*="avatar-live"]';
   try {
-    const mo = new MutationObserver(() => schedulePromos());
+    const mo = new MutationObserver(list => {
+      if (promoTimer) return;
+      for (const rec of list) {
+        for (const node of rec.addedNodes) {
+          if (!node || node.nodeType !== 1) continue;
+          if (node.matches && node.matches(PROMO_SEEN_SEL)) { schedulePromos(); return; }
+          if (node.querySelector && node.querySelector(PROMO_SEEN_SEL)) { schedulePromos(); return; }
+        }
+      }
+    });
     mo.observe(document.body, { childList: true, subtree: true });
   } catch (e) { /* 忽略 */ }
 })();

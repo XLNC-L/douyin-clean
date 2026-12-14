@@ -110,8 +110,8 @@
     }
   }
 
-  // 评论区顶部的七个元素：tab 的文案会变（AI 那个只有图标），按文案打标记，
-  // CSS 再按开关隐藏。只有七项全部隐藏时，才给 html 挂 dyc-cm-allhidden ——
+  // 评论区顶部的元素：tab 的文案会变（AI 那个只有图标），按文案打标记，
+  // CSS 再按开关隐藏。只有全部隐藏时，才给 html 挂 dyc-cm-allhidden ——
   // 那条规则负责把整条顶部摘出文档流，让评论列表上移贴顶。
   const CM_TABS = [
     ['cmworks', 'TA的作品'],
@@ -120,7 +120,7 @@
     ['cmrec', '相关推荐'],
     ['cmhot', '热点']
   ];
-  const CM_KEYS = ['cmai', 'cmworks', 'cmcomment', 'cmmix', 'cmrec', 'cmhot', 'cmsearch'];
+  const CM_KEYS = ['cmai', 'cmworks', 'cmcomment', 'cmmix', 'cmrec', 'cmhot', 'cmsearch', 'cmall'];
 
   function syncCommentTop() {
     const uh = D.settings.uiHide || {};
@@ -136,6 +136,38 @@
           }
         }
         if (key) tab.setAttribute('data-dyc-cm-tab', key);
+      }
+    }
+    // 「全部评论(N)」标题行：不在 tablist 里（实测是列表上方独立一行），按文案标记。
+    // 只在评论面板存在时做，避免每秒全文档扫一遍。
+    const list = document.querySelector('[data-e2e="comment-list"]');
+    document.querySelectorAll('[data-dyc-cm-tab="cmall"]').forEach(el => {
+      if (!list || !list.contains(el)) el.removeAttribute('data-dyc-cm-tab');
+    });
+    if (list && uh.cmall && !document.querySelector('[data-dyc-cm-tab="cmall"]')) {
+      const host = list.parentElement;
+      if (host) {
+        for (const el of host.querySelectorAll('div,span')) {
+          if (el.hasAttribute('data-dyc-cm-tab')) continue;
+          const t = String(el.textContent || '').trim();
+          if (!/^全部评论/.test(t) || t.length > 20) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width < 40 || r.height < 8) continue;
+          // 只收拢到"同一行"的那一层：顶部整个 header 里还含着「大家都在搜」，
+          // 收高一层就会把热搜条一起藏掉（真机踩过）。高度超过一行就停。
+          let box = el;
+          for (let i = 0; i < 2; i++) {
+            const p = box.parentElement;
+            if (!p || p === host) break;
+            const pr = p.getBoundingClientRect();
+            if (pr.height > 44) break;
+            if (pr.width > r.width * 4) break;
+            if (String(p.textContent || '').trim() !== t) break;
+            box = p;
+          }
+          box.setAttribute('data-dyc-cm-tab', 'cmall');
+          break;
+        }
       }
     }
     html.classList.toggle('dyc-cm-allhidden', CM_KEYS.every(k => uh[k] === true));

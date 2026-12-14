@@ -54,7 +54,8 @@
       controls: false,      // 底部播放控制条
       progress: false,      // 播放器原生进度条
       arrows: false,        // 左右切换箭头
-      ai: false,            // 文案下方的 AI 按钮（文案随视频变化）
+      ai: false,            // 文案下方的 AI 延伸阅读（内容随视频变化，部分视频才有）
+      aiRecog: false,       // 文案下方的「识别画面」按钮（大部分视频都有）
       // 评论区顶部：每一项独立开关（右上角关闭按钮始终保留）
       cmai: false,          // 顶部 tab：AI
       cmworks: false,       // 顶部 tab：TA的作品
@@ -62,7 +63,8 @@
       cmmix: false,         // 顶部 tab：合集
       cmrec: false,         // 顶部 tab：相关推荐
       cmhot: false,         // 顶部 tab：热点
-      cmsearch: false       // 「大家都在搜：xxx」推荐行
+      cmsearch: false,      // 「大家都在搜：xxx」推荐行
+      cmall: false          // 「全部评论(N)」标题行
     }
   };
 
@@ -106,7 +108,7 @@
     // 旧版「评论区顶部」是单个总开关（commenttop），现在拆成 7 个独立项：
     // 旧值为 true 且新字段没设置过时，一次性全部打开。
     if (uh.commenttop === true) {
-      for (const k of ['cmai', 'cmworks', 'cmcomment', 'cmmix', 'cmrec', 'cmhot', 'cmsearch']) {
+      for (const k of ['cmai', 'cmworks', 'cmcomment', 'cmmix', 'cmrec', 'cmhot', 'cmsearch', 'cmall']) {
         if (uh[k] === undefined) uiHide[k] = true;
       }
     }

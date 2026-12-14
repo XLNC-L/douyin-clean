@@ -173,8 +173,42 @@
     }
   } catch (e) { /* 忽略 */ }
 
+  // 全屏直播容器：宽度占卡片 6 成、高度过半才算。
+  // 内嵌直播小窗实测 337×189，远小于卡片，不参与身份判定。
+  function liveCardBox(video) {
+    const card = video.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"], .slider-video') || video.parentElement;
+    if (!card) return null;
+    const cr = card.getBoundingClientRect();
+    let best = null;
+    let bestW = 0;
+    for (const el of card.querySelectorAll('[data-e2e="feed-live"]')) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 400 || r.height < 300) continue;
+      if (cr.width && r.width < cr.width * 0.6) continue;
+      if (cr.height && r.height < cr.height * 0.5) continue;
+      if (r.width > bestW) { bestW = r.width; best = el; }
+    }
+    return best;
+  }
+
   function vidOf(video) {
     if (!video) return '';
+    // 直播间必须优先用作者名当身份。
+    // 直播卡片里同样挂着 .video-info-detail（作者名 + 时间 + 标题），
+    // 以前先取文案会得到 "T:@作者 · 时间 标题"，而写入「不再跳过」名单时
+    // 取到的可能是 "L:作者" —— 两个身份对不上，名单永远不命中，
+    // 表现就是用户反馈的"手动返回后还是跳"（实测名单里已有 L:瑞幸咖啡 仍照跳）。
+    const liveBox = liveCardBox(video);
+    if (liveBox) {
+      const raw = String(liveBox.innerText || '').replace(/\s+/g, ' ');
+      const who = /@([^\s【]+)/.exec(raw);
+      if (who) return 'L:' + who[1].slice(0, 40);
+      const t = raw
+        .replace(/连播|点击或按|进入直播间|直播中|直播已结束/g, '')
+        .replace(/[\d.]+\s*[万亿]?/g, '')
+        .trim();
+      if (t) return 'L:' + t.slice(0, 60);
+    }
     const card = video.closest('[data-e2e="feed-item"], [data-e2e="feed-active-video"], .slider-video');
     if (card) {
       const own = card.getAttribute && card.getAttribute('data-e2e-vid');
@@ -200,17 +234,11 @@
         }
       }
     }
-    // 直播卡片另外用作者名当身份（没有 aweme_id，标题和热度都会变）
-    // 容器不在 video 祖先链上时（卡片重渲染后 feed-live 变成兄弟层），
-    // 退到活动卡片里找，否则身份恒为空、「手动返回不再跳」对直播完全失效。
+    // 兜底：直播容器不在卡片里（更外层包裹）时，只有包住 video 且尺寸够大才认
     let live = video.closest('[data-e2e="feed-live"]');
-    if (!live) {
-      const card = video.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"]');
-      if (card) {
-        for (const el of card.querySelectorAll('[data-e2e="feed-live"]')) {
-          if (el.getBoundingClientRect().width > 200) { live = el; break; }
-        }
-      }
+    if (live) {
+      const lr = live.getBoundingClientRect();
+      if (lr.width < 400 || lr.height < 300) live = null;
     }
     if (live) {
       const raw = String(live.innerText || '').replace(/\s+/g, ' ');
@@ -225,43 +253,69 @@
     return '';
   }
 
-  // 「手动返回」只在用户真的用手势往回滑时记录（向上滚轮 / ↑ / PageUp）。
-  // 旧版还在 judge / next 里按身份隐式认定"用户回来了"，但抖音切条后的
-  // scroll-snap 回吸、播放器预加载让旧 <video> 仍是 playingVideo 等情形，
-  // 都会被误判成用户返回 —— 名单越攒越多，最后直播和广告全都不跳了。
-  // 现在只有这里会写名单，并且要求代次确实变过（证明真的切走了）。
-  const onManualBack = () => {
-    if (!respectBack() || !pendingBack) return;
-    // 只认"刚被扩展跳走、且马上滑回来"的那一条。以前 pendingBack 永不过期，
-    // 几分钟后随手向上滚一次、正好滚回当时命中的那条，就会被永久拉黑 ——
-    // 实测表现就是"广告、直播都不再判"，因为这个视频再也没进过判定。
-    if (Date.now() - pendingBack.at > 6000) {
-      pendingBack = null;
-      return;
-    }
-    const want = pendingBack.vid;
-    const genAt = pendingBack.gen;
-    const at = pendingBack.at;
-    setTimeout(() => {
-      if (Date.now() - at > 6800) { pendingBack = null; return; }
-      if (D.gen === genAt) return;             // 根本没切走，不算返回
+  // 「自动跳过之后，用户又滑回来」= 他其实想看这条，之后不再跳。
+  // 旧版依赖「刚跳过的那一条 + 代次必须变过 + 固定时刻身份完全一致」，条件太苛刻：
+  // 用触摸板、点抖音自带的上下切换箭头、或者直播作者名晚渲染，都会漏记 ——
+  // 用户感受到的就是"手动返回后还是跳"。
+  // 现在改成两段式：
+  //   ① 每次切条确认成功，都把这条 vid 记进「最近跳过」队列（60 秒有效）；
+  //   ② 任何一次用户操作（滚轮 / 按键 / 按下 / 触摸）后，在 0 / 0.9 / 2.2 秒
+  //      各比对一次"当前在播的 vid"，命中队列就写进"不再跳过"名单。
+  const recentSkips = [];
+  let lastBackCheck = 0;
+
+  function noteSkipped(vid) {
+    if (!vid) return;
+    recentSkips.push({ vid, at: Date.now() });
+    if (recentSkips.length > 12) recentSkips.shift();
+  }
+
+  function markUserBack() {
+    if (!respectBack()) return;
+    const now = Date.now();
+    while (recentSkips.length && now - recentSkips[0].at > 60000) recentSkips.shift();
+    if (!recentSkips.length) return;
+    // 滚轮是连续事件，节流一下，避免一次滑动排几十组定时器
+    if (now - lastBackCheck < 400) return;
+    lastBackCheck = now;
+
+    const tryMark = () => {
       const v = D.playingVideo();
-      const vid = v && vidOf(v);
-      if (!vid || vid !== want) return;
+      if (!v) return false;
+      let vid = vidOf(v);
+      if (!vid) {
+        // 直播作者名、相关搜索文案都可能晚一帧才渲染，活动卡片里的每个 video 再比一遍
+        const card = document.querySelector('[data-e2e="feed-active-video"]');
+        if (card) {
+          for (const el of card.querySelectorAll('video')) {
+            const x = vidOf(el);
+            if (x) { vid = x; break; }
+          }
+        }
+      }
+      if (!vid) return false;
+      const hit = recentSkips.some(x => x.vid === vid);
+      if (!hit) return false;
+      // 3 秒内的即时豁免：judge 里还会用到 userBack，避免"刚滑回来又被判一次"
       userBack = { vid, at: Date.now() };
       if (!noSkip.has(vid)) {
         noSkip.add(vid);
         saveNoSkip();
+        D.log('filter: 用户手动滑回，之后不再跳', vid);
+        diagAdd('manual-back', { vid: vid.slice(0, 24) });
       }
-      pendingBack = null;
-      D.log('filter: 用户手动滑回，之后不再跳', vid);
-      diagAdd('manual-back', { vid: vid.slice(0, 24) });
-    }, 700);
-  };
-  window.addEventListener('wheel', e => { if (e.deltaY < 0) onManualBack(); }, true);
-  window.addEventListener('keydown', e => {
-    if (e.key === 'ArrowUp' || e.key === 'PageUp') onManualBack();
-  }, true);
+      return true;
+    };
+
+    if (tryMark()) return;
+    setTimeout(tryMark, 900);
+    setTimeout(tryMark, 2200);
+  }
+
+  window.addEventListener('wheel', markUserBack, { capture: true, passive: true });
+  window.addEventListener('keydown', markUserBack, true);
+  window.addEventListener('pointerdown', markUserBack, true);
+  window.addEventListener('touchstart', markUserBack, { capture: true, passive: true });
 
   // 「用户刚动过手」的标记：命中后是三段式切条（点箭头 -> 复核 -> 追加滚动），
   // 中间有几次 500ms 的排队复核。用户如果在这个空档自己滑了一下，
@@ -787,8 +841,11 @@
           return;
         }
         if (D.gen !== genAt) {
-          // 确认真的切走了，才登记"刚被跳过的那条"：用户 6 秒内滑回来才进名单
-          if (skipVid) pendingBack = { vid: skipVid, at: Date.now(), gen: D.gen };
+          // 确认真的切走了，才登记"刚被跳过的那条"：用户之后滑回来就进名单
+          if (skipVid) {
+            pendingBack = { vid: skipVid, at: Date.now(), gen: D.gen };
+            noteSkipped(skipVid);
+          }
           lastDoneAt = Date.now();
           diagAdd('done', { i, use: 'gen' });
           return;                                 // 代次变了 = 真的切走了
@@ -1433,6 +1490,7 @@
       pendingSkip = null;
       pendingBack = null;
       userBack = null;
+      recentSkips.length = 0;
       miniHidden.forEach(el => el.removeAttribute('data-dyc-mini-hide'));
       miniHidden = [];
     }

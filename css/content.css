@@ -135,6 +135,27 @@ html.dyc-player:not(.dyc-ui-on) [class*="recommend-tag"] {
   pointer-events: none !important;
 }
 
+/* 分享 / 更多 面板弹出时，它所在的互动栏容器必须恢复可见可点。
+ * 抖音把分享面板挂在 50px 宽的互动栏容器里，浮层收起时整条 opacity:0 +
+ * pointer-events:none，面板会跟着一起隐藏，底部「复制链接 / 保存本地」命中测试
+ * 落到外层 xgplayer-video-info-wrap 上（真机复现：按钮 rect 正确但点不到）。
+ * opacity 是组效果，所以由 main.js 精确定位"被隐藏的那一层"并打这个属性。 */
+html.dyc-player:not(.dyc-ui-on) [data-dyc-panel-keep],
+html.dyc-player [data-dyc-panel-keep] {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* 分享面板打开期间让开底部控制条。
+ * 真机截图（2026-12）：隐藏「更多」后分享面板会落到控制条所在的一行，
+ * 面板底部的「复制链接 / 下载」被控制条盖住、点不到；把控制条临时收起最稳，
+ * 面板关闭（main.js 的 syncSharePanel 收回）后控制条自动回来。 */
+html.dyc-panel-open .xgplayer-controls,
+html.dyc-panel-open .douyin-player-controls {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 /* ========== 3. 顶栏多余图标 ========== */
 [data-dyc-hide] {
   display: none !important;
@@ -260,16 +281,20 @@ html.dyc-h-topbar header {
  * 右侧固定留出 68px（--dyc-arrow-gap）给抖音原生的上下切换箭头：
  * 拉到满 100vw 会把互动栏推到视口最右缘，和箭头完全重叠（实测两者都在
  * 1996~2032）。留出这 68px 后，画面仍比原生宽 160px，箭头保持原生的画面外位置。 */
-html.dyc-nav-hidden:not(.dyc-cm) .slider-video,
-html.dyc-nav-drawer:not(.dyc-cm) .slider-video {
+/* 只对推荐流（html.dyc-feed）铺满。搜索页 / 详情页的播放器是抖音自己居中的
+ * 单张卡片（实测 2048 视口下 x=246、宽 1980），强行改成 100vw 会让右缘超出视口
+ * 178px，互动栏整个跑到屏幕外；开评论时 dyc-cm 撤销铺满、关评论后恢复，
+ * 看起来就是"关掉评论区画面右移"。 */
+html.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .slider-video,
+html.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .slider-video {
   width: calc(100vw - var(--dyc-arrow-gap, 68px)) !important;
   max-width: none !important;
 }
 /* 抖音的 swiper 用的是"每屏宽 = 视口 - 导航宽"的固定计算，
  * 隐藏导航后它不会重算，画面就停在 x=160。这里把实测偏移量写成变量，
  * 让播放器左移同样的距离，效果等同于刷新后的布局。 */
-html.dyc-nav-hidden:not(.dyc-cm) .slider-video,
-html.dyc-nav-drawer:not(.dyc-cm) .slider-video {
+html.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .slider-video,
+html.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .slider-video {
   left: calc(-1 * var(--dyc-sx, 0px)) !important;
 }
 /* 自定义保留 / 保持原样：保持抖音原生宽度（「视口 - 导航 - 68」），
@@ -293,28 +318,38 @@ html.dyc-cm [class*="basePlayerContainer"] {
 html.dyc-cm video {
   max-width: 100% !important;
 }
-html.dyc-nav-hidden:not(.dyc-cm) .xgplayer,
-html.dyc-nav-hidden:not(.dyc-cm) .xg-video-container,
-html.dyc-nav-drawer:not(.dyc-cm) .xgplayer,
-html.dyc-nav-drawer:not(.dyc-cm) .xg-video-container {
+
+/* 窄窗口（真机 620~700 实测）：抖音给播放器卡片 428px 的最小宽度，评论面板固定 300px，
+ * 两者相加 728px，视口小于这个数时面板右缘被裁，右上角的关闭 × 与顶部按钮看不见。
+ * 这里只夹上限（不用 width 强制），抖音已经把卡片缩小的时候不覆盖它；
+ * 面板本身由 main.js 的 fitCmPanel() 平移到视口内。 */
+@media (max-width: 779px) {
+  html.dyc-cm:not(.dyc-feed) .slider-video {
+    max-width: calc(100vw - 300px) !important;
+  }
+}
+html.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .xgplayer,
+html.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .xg-video-container,
+html.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .xgplayer,
+html.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .xg-video-container {
   width: calc(100vw - var(--dyc-arrow-gap, 68px)) !important;
   max-width: none !important;
 }
-html.dyc-nav-hidden:not(.dyc-cm) [class*="dySwiperSlide"],
-html.dyc-nav-drawer:not(.dyc-cm) [class*="dySwiperSlide"] {
+html.dyc-feed.dyc-nav-hidden:not(.dyc-cm) [class*="dySwiperSlide"],
+html.dyc-feed.dyc-nav-drawer:not(.dyc-cm) [class*="dySwiperSlide"] {
   width: calc(100vw - var(--dyc-arrow-gap, 68px)) !important;
   max-width: none !important;
   overflow: visible !important;
 }
 /* 播放器默认带圆角，铺满后四角会露出页面底色（浅色主题下是白角） */
-html.dyc-nav-hidden .slider-video,
-html.dyc-nav-hidden .xgplayer,
-html.dyc-nav-hidden .xg-video-container,
-html.dyc-nav-hidden [class*="dySwiperSlide"],
-html.dyc-nav-drawer .slider-video,
-html.dyc-nav-drawer .xgplayer,
-html.dyc-nav-drawer .xg-video-container,
-html.dyc-nav-drawer [class*="dySwiperSlide"] {
+html.dyc-feed.dyc-nav-hidden .slider-video,
+html.dyc-feed.dyc-nav-hidden .xgplayer,
+html.dyc-feed.dyc-nav-hidden .xg-video-container,
+html.dyc-feed.dyc-nav-hidden [class*="dySwiperSlide"],
+html.dyc-feed.dyc-nav-drawer .slider-video,
+html.dyc-feed.dyc-nav-drawer .xgplayer,
+html.dyc-feed.dyc-nav-drawer .xg-video-container,
+html.dyc-feed.dyc-nav-drawer [class*="dySwiperSlide"] {
   border-radius: 0 !important;
 }
 
@@ -421,15 +456,66 @@ html.dyc-h-controls .player-position-box-bottom {
 /* 注意：这里不能用 object-fit: cover —— 竖屏视频会被裁成横屏、主体被切掉。
  * 容器撑满即可，画面按原比例居中，多余部分留黑（与抖音原生一致）。 */
 
-/* 文案下方的 AI 按钮：文案会随视频变化（识别画面 / AI 总结 …），
- * 没有稳定的 data-e2e，只能由 JS 按几何位置打 data-dyc-ai-hide，
- * 这里统一隐藏；取消勾选时 JS 摘掉标记即可恢复。 */
-html.dyc-h-ai [data-dyc-ai-hide] {
+/* 文案下方的 AI 按钮（同一行两个胶囊）：
+ *   read  = 延伸阅读 / 相关搜索（文案随视频变化，部分视频才有）；
+ *   recog = 「识别画面」（大部分视频都有）；
+ *   row   = 两个开关都勾时整行收掉，避免只藏子按钮留下一条 48px 空行。
+ * 没有稳定的 data-e2e，标记全部由 overlay.js 按几何位置 + 文案打。 */
+html.dyc-h-ai [data-dyc-ai-hide="read"],
+html.dyc-h-aiRecog [data-dyc-ai-hide="recog"],
+html.dyc-h-ai [data-dyc-ai-hide="row"],
+html.dyc-h-aiRecog [data-dyc-ai-hide="row"] {
   display: none !important;
 }
 
+/* 上面那组依赖 JS 事后打标记，按钮会先渲染出来、下一拍才消失（用户看到"闪一下"）。
+ * 这里补一组纯 CSS 的结构兜底，让按钮在第一次绘制前就不显示：
+ * 真机结构是 [data-e2e="video-info"] > div > [作者行, .title, AI 按钮行, …]，
+ * AI 行紧跟在标题后面（.title + div），行内每个胶囊都是一个直接子 div。
+ *   · 两个都勾：整行收掉；
+ *   · 只勾延伸阅读：只在行内有两个按钮时收第一个（单按钮时那个是「识别画面」）；
+ *   · 只勾识别画面：收行内最后一个（只有一个时它就是识别画面）。
+ * JS 标记继续保留，结构变化（类名 / 层级调整）时兜底。 */
+html.dyc-h-ai.dyc-h-aiRecog [data-e2e="video-info"] .title + div:has(> div) {
+  display: none !important;
+}
+
+html.dyc-h-ai:not(.dyc-h-aiRecog) [data-e2e="video-info"] .title + div > div:first-child:has(+ div) {
+  display: none !important;
+}
+
+html.dyc-h-aiRecog:not(.dyc-h-ai) [data-e2e="video-info"] .title + div > div:last-child {
+  display: none !important;
+}
+
+/* 窄窗口（评论面板 <420px）的悬浮关闭按钮。
+ * 抖音在这种尺寸下用精简 header，DOM 里不渲染标题、原生关闭按钮也隐藏，
+ * 由 main.js 的 ensureCmX() 在面板右上角补一个 ×（不插整行，避免顶部多出空白）。 */
+[data-dyc-cm-x] {
+  position: fixed;
+  z-index: 2147482000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: rgba(255, 255, 255, .72);
+  background: transparent;
+  font-size: 15px;
+  line-height: 1;
+  user-select: none;
+  transition: background .15s ease, color .15s ease;
+}
+
+[data-dyc-cm-x]:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .2);
+}
+
 /* 评论区顶部：AI / TA的作品 / 评论 / 合集 / 相关推荐 / 热点 / 大家都在搜
- * 七个元素各自独立开关（右上角关闭按钮始终保留）。
+ * 每个元素各自独立开关（右上角关闭按钮始终保留）。
  * tab 的文案与顺序会变（AI 那个只有图标），所以由 JS 按文案打 data-dyc-cm-tab。 */
 html.dyc-h-cmsearch [class*="comment-header-with"] {
   display: none !important;
@@ -439,10 +525,11 @@ html.dyc-h-cmworks [data-dyc-cm-tab="cmworks"],
 html.dyc-h-cmcomment [data-dyc-cm-tab="cmcomment"],
 html.dyc-h-cmmix [data-dyc-cm-tab="cmmix"],
 html.dyc-h-cmrec [data-dyc-cm-tab="cmrec"],
-html.dyc-h-cmhot [data-dyc-cm-tab="cmhot"] {
+html.dyc-h-cmhot [data-dyc-cm-tab="cmhot"],
+html.dyc-h-cmall [data-dyc-cm-tab="cmall"] {
   display: none !important;
 }
-/* 只有七项全部隐藏时才把整条顶部容器摘出文档流：评论列表随之上移贴顶，
+/* 只有全部隐藏时才把整条顶部容器摘出文档流：评论列表随之上移贴顶，
  * 关闭按钮浮在面板右上角原位（右 8px、顶 12px，按实测缝隙补偿）。 */
 html.dyc-cm-allhidden div:has(> div > [role="tablist"]) {
   position: absolute !important;

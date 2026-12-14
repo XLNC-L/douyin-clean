@@ -50,11 +50,196 @@
     return null;
   }
 
+  // ---------- 窄窗口：把评论面板夹回视口 ----------
+  // 真机实测（2026-12，视口 620~700）：抖音给播放器卡片一个 428px 的最小宽度，
+  // 评论面板固定 300px，两者相加 728px。视口小于 728 时面板右缘直接被裁，
+  // 右上角的关闭 × 与顶部按钮都跑到屏幕外（用户反馈"缩窗口按钮卡没"）。
+  // 抖音自己不会重排 —— 卡片缩窄后面板仍停在原来的 left。这里用 transform 把面板
+  // 整体平移到视口内：只动绘制位置，不改它的宽高与内部滚动，抖音重渲染也不会打架。
+  const CM_PANEL_ATTR = 'data-dyc-cm-panel';
+  // 记住当前被接管的面板节点：没有面板时 clearCmPanel 直接返回，
+  // 不用每 200ms 做一次全文档属性查询（长时间刷视频时这点开销会累积）。
+  let cmPanelEl = null;
+
+  function clearCmPanel() {
+    if (!cmPanelEl) return;
+    cmPanelEl.style.transform = '';
+    delete cmPanelEl.dataset.dycDx;
+    cmPanelEl.removeAttribute(CM_PANEL_ATTR);
+    cmPanelEl = null;
+  }
+
+  function fitCmPanel() {
+    if (!html.classList.contains('dyc-cm') || innerWidth >= 780) {
+      clearCmPanel();
+      return;
+    }
+    let panel = cmPanelEl;
+    if (!panel || !panel.isConnected) {
+      cmPanelEl = null;
+      const list = document.querySelector('[data-e2e="comment-list"]');
+      if (!list) return;
+      // 面板容器优先用抖音自己的「侧边面板框架」：实测两个分支
+      // （LookModalFrameFast / LookModalFrame）都稳定带这个词，且当前视口下宽度约 300，
+      // 评论列表、顶部标题栏和右上角的关闭 × 都在这个框架内 —— 平移它，× 才会跟着回到视口。
+      // 只认列表自己那一层会漏掉 ×（它是列表的兄弟、绝对定位在框架右上角）。
+      panel = list.closest('[class*="LookModalFrame"]');
+      if (!panel) {
+        let el = list.parentElement;
+        for (let i = 0; i < 8 && el && el !== document.body; i++, el = el.parentElement) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 520) break;
+          if (r.height > 200 && el.querySelector('[class*="comment-header"]')) { panel = el; break; }
+        }
+      }
+      if (!panel) return;
+      panel.setAttribute(CM_PANEL_ATTR, '');
+      cmPanelEl = panel;
+    }
+    // getBoundingClientRect 含当前 transform，先把它加回去还原"原始位置"
+    const cur = Number(panel.dataset.dycDx || 0);
+    const r = panel.getBoundingClientRect();
+    const dx = Math.max(0, Math.round(r.right + cur - (innerWidth - 8)));
+    if (dx === cur) return;
+    panel.style.transform = dx ? 'translateX(-' + dx + 'px)' : '';
+    panel.dataset.dycDx = dx;
+  }
+
+  // ---------- 分享 / 更多面板：把它的容器从"浮层收起"状态里救出来 ----------
+  // 真机实测（2026-12）：分享面板挂在右侧互动栏容器内部（面板自身 z-index 998，
+  // 容器只有 50px 宽）。浮层收起时那条互动栏被 opacity:0 + pointer-events:none，
+  // 挂在里面的分享面板会跟着一起"消失"——面板底部的「复制链接 / 保存本地」
+  // 命中测试落到外层 xgplayer-video-info-wrap 上，表现为"看得见但点不到"。
+  // opacity 是组效果，只给面板自己提权无效，必须把被隐藏的那一层容器恢复。
+  const PANEL_KEEP = 'data-dyc-panel-keep';
+  let keptHost = null;          // 已经恢复的容器：单向保持，等面板消失再收回
+  let keptPanel = null;
+
+  function syncSharePanel() {
+    // 分享面板是按需挂载的：只有真正弹出时才有这个节点、且尺寸不为 0。
+    // 真机复现（2026-12）：弹出后它的底部「复制链接」正好落在原生底部控制条
+    // （连播 / 清晰度 / 倍速 / 音量 / 全屏）那一行上，被控制条盖住点不到 ——
+    // 也就是用户说的"面板底部的复制链接等按钮被覆盖"。所以面板打开期间把控制条让开。
+    let panel = null;
+    for (const p of document.querySelectorAll('[class*="recommend-login-panel"]')) {
+      const r = p.getBoundingClientRect();
+      if (r.width > 60 && r.height > 60) { panel = p; break; }
+    }
+    if (!panel) {
+      if (keptHost) { keptHost.removeAttribute(PANEL_KEEP); keptHost = null; }
+      keptPanel = null;
+      html.classList.remove('dyc-panel-open');
+      return;
+    }
+    keptPanel = panel;
+    if (!html.classList.contains('dyc-panel-open')) {
+      html.classList.add('dyc-panel-open');
+      D.log('overlay: 分享面板弹出，已让开底部控制条');
+    }
+    // 面板若被"浮层收起"规则禁用了（pointer-events 会继承成 none），
+    // 把被禁用的那一层也临时恢复，否则面板可见但点不动。
+    if (!keptHost && getComputedStyle(panel).pointerEvents === 'none') {
+      let el = panel.parentElement;
+      for (let i = 0; i < 10 && el && el !== document.body; i++, el = el.parentElement) {
+        if (getComputedStyle(el).pointerEvents === 'none') {
+          el.setAttribute(PANEL_KEEP, '');
+          keptHost = el;
+          break;
+        }
+      }
+    }
+  }
+
+  // ---------- 窄窗口自建的评论标题栏 ----------
+  // 真机实测（2026-12，副屏 854 宽）：评论面板宽度小于约 420px 时，抖音改用「精简 header」——
+  // DOM 里干脆不渲染「评论」标题，关闭按钮 .comment-header-close-btn 也一直是 display:none，
+  // 表现就是用户说的"标题栏和叉都没了"。
+  // 这里不插整行（插一行会把面板顶部撑出一块空白），只在面板右上角放一个悬浮的 ×，
+  // 位置对齐抖音原生关闭按钮，点它调用抖音关闭按钮挂的 React onClick。
+  const CM_X_ATTR = 'data-dyc-cm-x';
+  let cmX = null;
+
+  function removeCmX() {
+    if (cmX && cmX.isConnected) cmX.remove();
+    cmX = null;
+  }
+
+  function closeCommentPanel() {
+    const svg = document.querySelector('.comment-header-close-btn');
+    if (svg) {
+      const key = Object.keys(svg).find(k => k.indexOf('__reactProps') === 0);
+      const props = key && svg[key];
+      if (props && typeof props.onClick === 'function') {
+        try {
+          props.onClick({
+            preventDefault() {}, stopPropagation() {},
+            nativeEvent: {}, currentTarget: svg, target: svg,
+            button: 0, type: 'click', bubbles: true, cancelable: true
+          });
+          return true;
+        } catch (e) { /* 退到下面的方案 */ }
+      }
+    }
+    // 兜底：再点一次评论图标，抖音自己会 toggle
+    const icon = document.querySelector('[data-e2e="feed-comment-icon"]');
+    if (icon) {
+      icon.click();
+      return true;
+    }
+    return false;
+  }
+
+  function ensureCmX() {
+    if (!html.classList.contains('dyc-cm')) {
+      removeCmX();
+      return;
+    }
+    const list = document.querySelector('[data-e2e="comment-list"]');
+    if (!list) { removeCmX(); return; }
+    // 原生关闭按钮可见时不用我们插手
+    const closeSvg = document.querySelector('.comment-header-close-btn');
+    if (closeSvg && closeSvg.getBoundingClientRect().width > 2) { removeCmX(); return; }
+    // 面板容器 = 从评论列表往上第一个有实际尺寸的层（含标题 / 热搜行）
+    let host = list;
+    for (let i = 0; i < 10 && host.parentElement && host !== document.body; i++) {
+      const r = host.parentElement.getBoundingClientRect();
+      if (r.width > 200 && r.height > 200) { host = host.parentElement; break; }
+      host = host.parentElement;
+    }
+    const hr = host.getBoundingClientRect();
+    // 只有窄面板（抖音不渲染标题的那种）才需要补；宽面板原生 header 完整
+    if (hr.width < 100 || hr.width > 420) { removeCmX(); return; }
+    if (!cmX || !cmX.isConnected) {
+      cmX = document.createElement('span');
+      cmX.setAttribute(CM_X_ATTR, '');
+      cmX.setAttribute('role', 'button');
+      cmX.setAttribute('aria-label', '关闭评论');
+      cmX.textContent = '✕';
+      cmX.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeCommentPanel();
+      }, true);
+      document.body.appendChild(cmX);
+    }
+    // 贴面板右上角：右 8px、顶 8px（与抖音原生关闭按钮的缝隙一致）
+    cmX.style.left = Math.round(hr.right - 8 - 28) + 'px';
+    cmX.style.top = Math.round(hr.top + 8) + 'px';
+  }
+
+  let syncTick = 0;
   function syncCm() {
     const open = !!commentPane();
     if (open !== lastCmOpen) {
       lastCmOpen = open;
       html.classList.toggle('dyc-cm', open);
+    }
+    try { fitCmPanel(); } catch (e) { /* 单个面板异常不影响其他功能 */ }
+    try { ensureCmX(); } catch (e) { /* 同上 */ }
+    // 分享面板不是高频变化的：每 4 拍（约 800ms）查一次就够，
+    // 避免"浮层收起 + 长时间刷视频"时每 200ms 做一次属性选择器全文档查询。
+    if (++syncTick % 4 === 0) {
+      try { syncSharePanel(); } catch (e) { /* 同上 */ }
     }
   }
 
@@ -122,6 +307,22 @@
     '[data-e2e*="follow"]'
   ].join(', ');
 
+  // 页面上的图标按钮普遍是 <span class="semi-icon" role="img"> + <svg>，
+  // 不是 button/a，所以 BTN_SEL 兜不住。搜索页图文卡片的左右翻页箭头就是这种结构，
+  // 以前点它会被当成"点画面空白"拦成暂停（表现为只停了背景音乐、图片不翻页）。
+  const ICON_CLS_RE = /arrow|prev|next|switch|swiper/i;
+
+  function hitIcon(t) {
+    let n = 0;
+    for (let el = t; el && el.nodeType === 1 && n < 4; el = el.parentElement, n++) {
+      if (el.tagName === 'SVG' || el.tagName === 'svg') return true;
+      if (el.getAttribute && el.getAttribute('role') === 'img') return true;
+      const cls = String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className || '');
+      if (/semi-icon/.test(cls) || ICON_CLS_RE.test(cls)) return true;
+    }
+    return false;
+  }
+
   function hitButton(card, x, y) {
     let n = 0;
     for (const el of card.querySelectorAll(BTN_SEL)) {
@@ -154,6 +355,63 @@
   document.addEventListener('click', blockDoubleLike, true);
   document.addEventListener('dblclick', blockDoubleLike, true);
 
+  // 键盘连按两次空格同样会点赞（网页版把第二次空格当双击处理）。
+  // 只吃掉 600ms 内的第二次：单击空格仍是正常的暂停 / 播放。
+  // 但第一次空格已经被抖音当成"播放/暂停"执行了，只吞第二次会让用户停在暂停态
+  // （真机 A/B 实测：不拦是暂停→播放、拦了只剩暂停），所以这里把第一次的副作用还原。
+  let lastSpaceAt = 0;
+  let spacePausedBefore = null;
+  let spaceVideo = null;
+  let spaceSwallow = false;
+  const restoreSpace = () => {
+    const before = spacePausedBefore;
+    const v = (spaceVideo && spaceVideo.isConnected) ? spaceVideo : D.playingVideo();
+    spacePausedBefore = null;
+    spaceVideo = null;
+    spaceSwallow = false;
+    if (!v || before === null || v.paused === before) return;
+    try {
+      if (before) v.pause();
+      else {
+        const p = v.play();
+        if (p && p.catch) p.catch(() => { /* 被播放策略拒绝时忽略 */ });
+      }
+    } catch (err) { /* 忽略 */ }
+  };
+  document.addEventListener('keydown', e => {
+    if (D.settings && D.settings.noDoubleLike === false) return;
+    if (!D.route.player) return;
+    if (e.key !== ' ' && e.code !== 'Space') return;
+    if (e.repeat) return;
+    const t = e.target;
+    if (t && t.nodeType === 1 && t.closest && t.closest(PASS_SEL)) return;
+    const now = Date.now();
+    if (spaceSwallow) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (now - lastSpaceAt < 600) {
+      spaceSwallow = true;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      // 抖音对播放状态的处理不一定是同步的，等一拍再还原
+      setTimeout(restoreSpace, 120);
+      return;
+    }
+    const cur = D.playingVideo();
+    spaceVideo = cur || null;
+    spacePausedBefore = cur ? cur.paused : null;
+    lastSpaceAt = now;
+  }, true);
+  document.addEventListener('keyup', e => {
+    if (!spaceSwallow) return;
+    if (e.key !== ' ' && e.code !== 'Space') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    setTimeout(restoreSpace, 120);
+  }, true);
+
   document.addEventListener('click', e => {
     if (D.route.page !== 'search') return;
     const t = e.target;
@@ -164,6 +422,7 @@
     if (!e.detail && e.clientX === 0 && e.clientY === 0) return;
     if (t.closest(PASS_SEL)) return;
     if (t.closest('.douyin-player-controls, [class*="player-controls"]')) return;
+    if (hitIcon(t)) return;
     if (hitButton(card, e.clientX, e.clientY)) return;
     const v = card.querySelector('video');
     // 搜索页改版后，封面卡片在点击前不会创建 <video>。以前这里直接 return，
@@ -183,6 +442,10 @@
 
   function teardown() {
     html.classList.remove('dyc-ui-on');
+    clearCmPanel();
+    if (keptHost) { keptHost.removeAttribute(PANEL_KEEP); keptHost = null; keptPanel = null; }
+    document.querySelectorAll('[' + PANEL_KEEP + ']').forEach(el => el.removeAttribute(PANEL_KEEP));
+    html.classList.remove('dyc-panel-open');
     D.overlay.reset();
     D.progress.reset();
     D.filter.reset();
@@ -479,7 +742,7 @@
     const uh = D.settings && D.settings.uiHide;
     if (D.syncWraps && uh && (uh.search || uh.arrows || uh.music)) D.syncWraps();
     if (D.syncCommentTop && uh &&
-      (uh.cmai || uh.cmworks || uh.cmcomment || uh.cmmix || uh.cmrec || uh.cmhot || uh.cmsearch)) {
+      (uh.cmai || uh.cmworks || uh.cmcomment || uh.cmmix || uh.cmrec || uh.cmhot || uh.cmsearch || uh.cmall)) {
       D.syncCommentTop();
     }
     if (D.syncRailHeight && uh) D.syncRailHeight();
