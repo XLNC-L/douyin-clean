@@ -69,6 +69,77 @@
     cmPanelEl = null;
   }
 
+  // ---------- 私信 / 消息抽屉：把视频向左让开 ----------
+  // 真机实测（2026-12，视口 2048）：点头像右边的「消息」打开的是贴右缘的 <aside>
+  // （356×938，top=56）。抖音只把它浮在视频上、不进布局，视频仍是全宽 1980，
+  // 右缘被压住约 288px —— 和评论区完全不同（评论面板是抖音自己布局的一部分，会自己缩）。
+  // 这里照评论区的方式自己让位：按面板实测宽度把卡片 / 播放器一起缩窄，视频左对齐。
+  // 面板收起时 aside 会缩成 0 宽（实测 left=2048、w=0），自然不再命中。
+  const IM_CLASS = 'dyc-im';
+  let imW = 0;
+
+  function imPanel() {
+    for (const el of document.querySelectorAll('aside, [data-e2e*="im-"], [class*="chatPanel"], [class*="ChatPanel"]')) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 280 || r.width > 560) continue;
+      if (r.height < 400) continue;
+      if (r.right < innerWidth - 8) continue;   // 必须贴右缘
+      if (r.top > 120) continue;                // 顶栏之下、不能是整页浮层
+      return r;
+    }
+    return null;
+  }
+
+  function syncIm() {
+    // 评论区打开时抖音已经自己让过位了，再叠一层会把画面压得太窄
+    const r = html.classList.contains('dyc-cm') ? null : imPanel();
+    if (!r) {
+      if (imW) {
+        imW = 0;
+        html.classList.remove(IM_CLASS);
+        html.style.removeProperty('--dyc-im-w');
+      }
+      return;
+    }
+    const w = Math.round(r.width);
+    if (w !== imW || !html.classList.contains(IM_CLASS)) {
+      imW = w;
+      html.style.setProperty('--dyc-im-w', w + 'px');
+      html.classList.add(IM_CLASS);
+    }
+  }
+
+  // ---------- 评论区标题栏 / 关闭 ×：不许被浮层规则带走 ----------
+  // 评论面板在不同视频下挂的层级不一样（有时整个面板挂在 .slider-video 的直接子层里），
+  // 那一层一旦被"浮层收起"的 opacity:0 命中，标题栏和关闭 × 会跟视频浮层一起消失。
+  // 这里沿面板向上检查，把被隐形的层逐个恢复（CSS 见 [data-dyc-panel-keep]）。
+  let cmKept = [];
+
+  function clearCmKept() {
+    for (const el of cmKept) el.removeAttribute(PANEL_KEEP);
+    cmKept = [];
+  }
+
+  function keepCmHeader() {
+    if (!html.classList.contains('dyc-cm')) { clearCmKept(); return; }
+    const list = document.querySelector('[data-e2e="comment-list"]');
+    if (!list) { clearCmKept(); return; }
+    const panel = list.closest('[class*="LookModalFrame"]') || list.parentElement;
+    if (!panel) { clearCmKept(); return; }
+    const need = [];
+    let el = panel;
+    for (let i = 0; i < 14 && el && el !== document.body; i++, el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      if (parseFloat(cs.opacity) < 0.99 || cs.pointerEvents === 'none' || cs.visibility === 'hidden') {
+        need.push(el);
+      }
+      if (el.classList.contains('slider-video')) break;
+    }
+    for (const el of cmKept) if (need.indexOf(el) < 0) el.removeAttribute(PANEL_KEEP);
+    for (const el of need) el.setAttribute(PANEL_KEEP, '');
+    cmKept = need;
+  }
+
   function fitCmPanel() {
     if (!html.classList.contains('dyc-cm') || innerWidth >= 780) {
       clearCmPanel();
@@ -99,7 +170,9 @@
     // getBoundingClientRect 含当前 transform，先把它加回去还原"原始位置"
     const cur = Number(panel.dataset.dycDx || 0);
     const r = panel.getBoundingClientRect();
-    const dx = Math.max(0, Math.round(r.right + cur - (innerWidth - 8)));
+    // 私信抽屉也贴右缘时，评论面板要停在它左边，不能被盖住
+    const edge = innerWidth - 8 - (imW > 0 ? imW : 0);
+    const dx = Math.max(0, Math.round(r.right + cur - edge));
     if (dx === cur) return;
     panel.style.transform = dx ? 'translateX(-' + dx + 'px)' : '';
     panel.dataset.dycDx = dx;
@@ -150,96 +223,25 @@
     }
   }
 
-  // ---------- 窄窗口自建的评论标题栏 ----------
-  // 真机实测（2026-12，副屏 854 宽）：评论面板宽度小于约 420px 时，抖音改用「精简 header」——
-  // DOM 里干脆不渲染「评论」标题，关闭按钮 .comment-header-close-btn 也一直是 display:none，
-  // 表现就是用户说的"标题栏和叉都没了"。
-  // 这里不插整行（插一行会把面板顶部撑出一块空白），只在面板右上角放一个悬浮的 ×，
-  // 位置对齐抖音原生关闭按钮，点它调用抖音关闭按钮挂的 React onClick。
-  const CM_X_ATTR = 'data-dyc-cm-x';
-  let cmX = null;
-
-  function removeCmX() {
-    if (cmX && cmX.isConnected) cmX.remove();
-    cmX = null;
-  }
-
-  function closeCommentPanel() {
-    const svg = document.querySelector('.comment-header-close-btn');
-    if (svg) {
-      const key = Object.keys(svg).find(k => k.indexOf('__reactProps') === 0);
-      const props = key && svg[key];
-      if (props && typeof props.onClick === 'function') {
-        try {
-          props.onClick({
-            preventDefault() {}, stopPropagation() {},
-            nativeEvent: {}, currentTarget: svg, target: svg,
-            button: 0, type: 'click', bubbles: true, cancelable: true
-          });
-          return true;
-        } catch (e) { /* 退到下面的方案 */ }
-      }
-    }
-    // 兜底：再点一次评论图标，抖音自己会 toggle
-    const icon = document.querySelector('[data-e2e="feed-comment-icon"]');
-    if (icon) {
-      icon.click();
-      return true;
-    }
-    return false;
-  }
-
-  function ensureCmX() {
-    if (!html.classList.contains('dyc-cm')) {
-      removeCmX();
-      return;
-    }
-    const list = document.querySelector('[data-e2e="comment-list"]');
-    if (!list) { removeCmX(); return; }
-    // 原生关闭按钮可见时不用我们插手
-    const closeSvg = document.querySelector('.comment-header-close-btn');
-    if (closeSvg && closeSvg.getBoundingClientRect().width > 2) { removeCmX(); return; }
-    // 面板容器 = 从评论列表往上第一个有实际尺寸的层（含标题 / 热搜行）
-    let host = list;
-    for (let i = 0; i < 10 && host.parentElement && host !== document.body; i++) {
-      const r = host.parentElement.getBoundingClientRect();
-      if (r.width > 200 && r.height > 200) { host = host.parentElement; break; }
-      host = host.parentElement;
-    }
-    const hr = host.getBoundingClientRect();
-    // 只有窄面板（抖音不渲染标题的那种）才需要补；宽面板原生 header 完整
-    if (hr.width < 100 || hr.width > 420) { removeCmX(); return; }
-    if (!cmX || !cmX.isConnected) {
-      cmX = document.createElement('span');
-      cmX.setAttribute(CM_X_ATTR, '');
-      cmX.setAttribute('role', 'button');
-      cmX.setAttribute('aria-label', '关闭评论');
-      cmX.textContent = '✕';
-      cmX.addEventListener('click', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        closeCommentPanel();
-      }, true);
-      document.body.appendChild(cmX);
-    }
-    // 贴面板右上角：右 8px、顶 8px（与抖音原生关闭按钮的缝隙一致）
-    cmX.style.left = Math.round(hr.right - 8 - 28) + 'px';
-    cmX.style.top = Math.round(hr.top + 8) + 'px';
-  }
+  // 窄窗口（副屏 854 等）以前会「没有标题和关闭 ×」：根因是评论面板挂在视频卡片内部，
+  // 顶部「相关推荐」tab 的文案被 overlay.js 的推荐浮层规则命中、打了 data-dyc-ui，
+  // 于是整条标题栏跟着视频浮层一起 opacity:0。已在 markRecommend() 里排除评论面板，
+  // 现在窄窗口与宽窗口都由抖音原生 header 自己负责，扩展不再补按钮。
 
   let syncTick = 0;
   function syncCm() {
+    try { syncIm(); } catch (e) { /* 单个面板异常不影响其他功能 */ }
     const open = !!commentPane();
     if (open !== lastCmOpen) {
       lastCmOpen = open;
       html.classList.toggle('dyc-cm', open);
     }
-    try { fitCmPanel(); } catch (e) { /* 单个面板异常不影响其他功能 */ }
-    try { ensureCmX(); } catch (e) { /* 同上 */ }
+    try { fitCmPanel(); } catch (e) { /* 同上 */ }
     // 分享面板不是高频变化的：每 4 拍（约 800ms）查一次就够，
     // 避免"浮层收起 + 长时间刷视频"时每 200ms 做一次属性选择器全文档查询。
     if (++syncTick % 4 === 0) {
       try { syncSharePanel(); } catch (e) { /* 同上 */ }
+      try { keepCmHeader(); } catch (e) { /* 同上 */ }
     }
   }
 
@@ -443,6 +445,12 @@
   function teardown() {
     html.classList.remove('dyc-ui-on');
     clearCmPanel();
+    if (imW) {
+      imW = 0;
+      html.classList.remove(IM_CLASS);
+      html.style.removeProperty('--dyc-im-w');
+    }
+    clearCmKept();
     if (keptHost) { keptHost.removeAttribute(PANEL_KEEP); keptHost = null; keptPanel = null; }
     document.querySelectorAll('[' + PANEL_KEEP + ']').forEach(el => el.removeAttribute(PANEL_KEEP));
     html.classList.remove('dyc-panel-open');

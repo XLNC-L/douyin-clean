@@ -124,19 +124,30 @@
 
   function syncCommentTop() {
     const uh = D.settings.uiHide || {};
-    const bar = document.querySelector('[role="tablist"]');
-    if (bar) {
+    // 页面里同时存在多个 [role="tablist"]（评论面板、上一帧残留的面板、部分详情区）。
+    // 以前只取 querySelector 的第一个，某些视频下取到的不是评论面板，
+    // 整排 tab 一个都没打标记 —— 表现为「评论区顶部的 AI 按钮有时不隐藏」（真机采样第 2 条）。
+    // 现在遍历全部 tablist，逐个按文案打标记。
+    for (const bar of document.querySelectorAll('[role="tablist"]')) {
       for (const tab of bar.querySelectorAll('[role="tab"]')) {
         const t = String(tab.textContent || '').trim();
         let key = '';
-        if (!t || t === 'AI') key = 'cmai';
+        // AI 那个 tab 只有图标、没有文案；少数版本会给它写「AI」「AI 搜索」。
+        if (!t || /^AI/i.test(t)) key = 'cmai';
         else {
           for (const [k, text] of CM_TABS) {
             if (t === text) { key = k; break; }
           }
         }
         if (key) tab.setAttribute('data-dyc-cm-tab', key);
+        else if (tab.hasAttribute('data-dyc-cm-tab')) tab.removeAttribute('data-dyc-cm-tab');
       }
+    }
+    // 已经不在任何 tablist 里的旧标记（换视频后节点被复用到别处）要摘掉，
+    // 否则会把无关元素一直藏起来。
+    for (const el of document.querySelectorAll('[data-dyc-cm-tab]')) {
+      if (el.getAttribute('data-dyc-cm-tab') === 'cmall') continue;
+      if (!el.closest('[role="tablist"]')) el.removeAttribute('data-dyc-cm-tab');
     }
     // 「全部评论(N)」标题行：不在 tablist 里（实测是列表上方独立一行），按文案标记。
     // 只在评论面板存在时做，避免每秒全文档扫一遍。

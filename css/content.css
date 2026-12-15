@@ -319,6 +319,35 @@ html.dyc-cm video {
   max-width: 100% !important;
 }
 
+/* 私信 / 消息抽屉打开（html.dyc-im）：抖音只把约 356px 的 <aside> 浮在视频上，
+ * 视频照旧按全宽渲染，右缘被压住两百多像素 —— 和评论区完全不同（评论面板是
+ * 抖音自己布局的一部分，它会自己把视频缩窄）。这里照评论区的做法自己让位：
+ * 卡片 / 播放器 / swiper slide 一起缩到「视口 - 箭头留白 - 面板宽」，视频左对齐。
+ * 面板宽度由 main.js 实测后写进 --dyc-im-w，面板收起（宽度变 0）时整组失效。 */
+/* 注意优先级：上面的铺满规则（html.dyc-feed.dyc-nav-*:not(.dyc-cm)）同样是 4 个
+ * class + 1 个 !important，所以这里再带上 .dyc-player 提到 5 个，才能稳赢它。 */
+html.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) .slider-video,
+html.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) .xgplayer,
+html.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) .xg-video-container,
+html.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) [class*="dySwiperSlide"] {
+  width: calc(100vw - var(--dyc-arrow-gap, 68px) - var(--dyc-im-w, 0px)) !important;
+  max-width: none !important;
+}
+
+/* 卡片缩窄后播放器内部不会自己重算：basePlayerContainer 与 <video> 常被写成 100vw
+ * 的内联宽度，不一起夹住就会「卡片窄了、画面没窄」，右侧被 overflow 裁掉，
+ * 互动栏（absolute right:0 挂在 base 上）还会跑到卡片外面。 */
+html.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) [class*="basePlayerContainer"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  left: auto !important;
+}
+
+html.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) video {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
 /* 窄窗口（真机 620~700 实测）：抖音给播放器卡片 428px 的最小宽度，评论面板固定 300px，
  * 两者相加 728px，视口小于这个数时面板右缘被裁，右上角的关闭 × 与顶部按钮看不见。
  * 这里只夹上限（不用 width 强制），抖音已经把卡片缩小的时候不覆盖它；
@@ -486,32 +515,6 @@ html.dyc-h-ai:not(.dyc-h-aiRecog) [data-e2e="video-info"] .title + div > div:fir
 
 html.dyc-h-aiRecog:not(.dyc-h-ai) [data-e2e="video-info"] .title + div > div:last-child {
   display: none !important;
-}
-
-/* 窄窗口（评论面板 <420px）的悬浮关闭按钮。
- * 抖音在这种尺寸下用精简 header，DOM 里不渲染标题、原生关闭按钮也隐藏，
- * 由 main.js 的 ensureCmX() 在面板右上角补一个 ×（不插整行，避免顶部多出空白）。 */
-[data-dyc-cm-x] {
-  position: fixed;
-  z-index: 2147482000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  cursor: pointer;
-  color: rgba(255, 255, 255, .72);
-  background: transparent;
-  font-size: 15px;
-  line-height: 1;
-  user-select: none;
-  transition: background .15s ease, color .15s ease;
-}
-
-[data-dyc-cm-x]:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, .2);
 }
 
 /* 评论区顶部：AI / TA的作品 / 评论 / 合集 / 相关推荐 / 热点 / 大家都在搜

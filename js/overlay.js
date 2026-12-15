@@ -514,7 +514,12 @@
       if (++n > 1200) break;
       if (el.contains(v)) continue;
       if (el.closest('[data-dyc-ui]')) continue;   // 已被上面整条标记的容器覆盖
-      if (el.closest('[data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"]')) continue;
+      // 评论面板整块跳过：它通常挂在视频卡片内部，而顶部 tab 里有「相关推荐」，
+      // 文案正好以「推荐」结尾、尺寸又小，会被当成推荐浮层标记 ——
+      // 结果评论区的标题栏 / 关闭 × 跟着视频浮层一起显隐（真机复现：
+      // LookModalFrameFast 里的 tab 栏被打上 data-dyc-ui，浮层收起时 opacity 变 0）。
+      // 只有带「相关推荐」tab 的视频才会中招，所以表现为"有的视频标题栏会消失"。
+      if (el.closest('[class*="LookModalFrame"], [id*="relatedVideoCard"], [data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"], [class*="comment-header"], [class*="comment-input"], [class*="comment-mainContent"]')) continue;
       // 只认"文字几乎就是这句话"的小元素：容器里塞了别的内容就跳过，
       // 避免把整块信息区 / 整张卡片标记掉。
       if (el.childElementCount > 8) continue;
