@@ -108,6 +108,13 @@
     } else {
       rail.querySelectorAll('[data-dyc-wrap="music"]').forEach(m => m.removeAttribute('data-dyc-rail-hide'));
     }
+    // 「看相关」也没有 data-e2e / 固定类名：它是互动栏里文案正好为「看相关」的那个
+    // 直接子项（图标 + 文字，和「听抖音」一样只在部分视频出现），按文案逐个标。
+    for (const child of rail.children) {
+      if (D.textOf(child) !== '看相关') continue;
+      if (uh.related === true) child.setAttribute('data-dyc-rail-hide', '');
+      else child.removeAttribute('data-dyc-rail-hide');
+    }
   }
 
   // 评论区顶部的元素：tab 的文案会变（AI 那个只有图标），按文案打标记，

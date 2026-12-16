@@ -29,11 +29,16 @@
 
   let marks = [];
 
-  const onLive = () => location.hostname.indexOf('live.douyin.com') >= 0;
+  // 直播间不只在独立域名 live.douyin.com 上：从搜索进入的直播间
+  // （www.douyin.com/root/search/...&type=live）挂的是同一套直播间 DOM
+  // （[data-e2e="living-container"]）。只认域名会让直播精简在这些页面完全不生效。
+  const onLive = () => location.hostname.indexOf('live.douyin.com') >= 0 ||
+    !!document.querySelector('[data-e2e="living-container"]');
   const onRoom = () => onLive() && !!document.querySelector('[data-e2e="living-container"]');
   const enabled = () => !D.settings || D.settings.liveClean !== false;
 
-  // 分区开关：面板里可以逐项取消（礼物栏 / 榜单入口 / 页脚 / 下载引导 / 顶栏推广）。
+  // 分区开关：面板里可以逐项取消（礼物栏 / 榜单入口 / 页脚 / 下载引导 /
+  // 顶栏推广 / 活动挂件 / 主播信息条）。
   // 缺字段、类型不对时一律按"开启"处理，避免旧设置把某项永久关掉。
   function parts() {
     const p = (D.settings && D.settings.liveParts) || {};
@@ -42,7 +47,9 @@
       gifts: p.gifts !== false,
       ranks: p.ranks !== false,
       footer: p.footer !== false,
-      promo: p.promo !== false
+      promo: p.promo !== false,
+      activity: p.activity !== false,
+      anchor: p.anchor !== false
     };
   }
 
@@ -130,6 +137,27 @@
     }
   }
 
+  // 左上角的「活动挂件」（福袋 / 红包这类短触活动入口，带倒计时）：
+  // 类名是哈希 + 稳定词 ShortTouchContainer；倒计时文案一直在变，按容器类名找最稳。
+  // 真机（2026-12）：福袋在 ShortTouchContainer 里（Tn9oybzT __biz + redpacket）。
+  function hideActivity() {
+    document.querySelectorAll('[class*="ShortTouchContainer"]').forEach(hide);
+  }
+
+  // 左上角的主播信息条（头像 / 昵称 / 本场点赞 / 关注 / 更多）：
+  // 从 rooom-info-bar-anchor 向上收拢到 __leftContainer 那一层（含关注按钮），
+  // 找不到那层时退到 anchor 本身。旁边的「退出直播间」按钮不受影响。
+  function hideHostBar() {
+    const a = document.querySelector('[data-e2e="rooom-info-bar-anchor"]');
+    if (!a) return;
+    let box = a;
+    let n = a;
+    for (let i = 0; i < 6 && n && n !== document.body; i++, n = n.parentElement) {
+      if (String(n.className || '').indexOf('__leftContainer') >= 0) { box = n; break; }
+    }
+    hide(box);
+  }
+
   // 首页顶栏的「充钻石 / 客户端 / 壁纸 / 投稿」：只按文案 + 尺寸，不动通知 / 消息 / 头像
   function hideHeadExtras() {
     const head = document.querySelector('.live-head, header');
@@ -165,6 +193,8 @@
     if (p.footer) hideFooter();
     if (p.gifts) { hideGiftBar(); hideLikeStat(); }
     if (p.ranks) hideRankEntrance();
+    if (p.activity) hideActivity();
+    if (p.anchor) hideHostBar();
     if (p.promo && onRoom()) hideAppPromo();
     try {
       html.setAttribute('data-dyc-live-state', JSON.stringify({
@@ -202,6 +232,15 @@
             return;
           }
         }
+      }
+      // 活动挂件（福袋）与主播信息条同样是按需渲染的，晚出现要补标
+      if (p.activity) {
+        const el = document.querySelector('[class*="ShortTouchContainer"]');
+        if (el && !el.closest('[' + HIDE_ATTR + ']')) { apply(); return; }
+      }
+      if (p.anchor) {
+        const el = document.querySelector('[data-e2e="rooom-info-bar-anchor"]');
+        if (el && !el.closest('[' + HIDE_ATTR + ']')) { apply(); return; }
       }
     }
     if (p.footer) {

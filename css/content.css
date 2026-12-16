@@ -149,9 +149,16 @@ html.dyc-player [data-dyc-panel-keep] {
 /* 分享面板打开期间让开底部控制条。
  * 真机截图（2026-12）：隐藏「更多」后分享面板会落到控制条所在的一行，
  * 面板底部的「复制链接 / 下载」被控制条盖住、点不到；把控制条临时收起最稳，
- * 面板关闭（main.js 的 syncSharePanel 收回）后控制条自动回来。 */
+ * 面板关闭（main.js 的 syncSharePanel 收回）后控制条自动回来。
+ * 真机（2026-12）又发现：只给 .douyin-player-controls 设 pointer-events:none 不够 ——
+ * 里面的 .douyin-player-controls-left / -right 自己写了 pointer-events:auto，
+ * 透明的控制条仍然能命中：鼠标移到「复制链接」上实际 hover 到的是控制条上的设置项
+ * （elementFromPoint 命中 douyin-player-setting-title），面板会被抖音直接关掉。
+ * 所以连所有后代一起禁用命中。 */
 html.dyc-panel-open .xgplayer-controls,
-html.dyc-panel-open .douyin-player-controls {
+html.dyc-panel-open .douyin-player-controls,
+html.dyc-panel-open .xgplayer-controls *,
+html.dyc-panel-open .douyin-player-controls * {
   opacity: 0 !important;
   pointer-events: none !important;
 }

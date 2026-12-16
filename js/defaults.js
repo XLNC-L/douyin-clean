@@ -22,7 +22,9 @@
       gifts: true,          // 直播间底部礼物栏（含更多 / 充值）
       ranks: true,          // 顶部榜单入口（小时榜 / 游戏榜 / 展位横幅）
       footer: true,         // 直播站首页页脚
-      promo: true           // 「手机在看的直播？」这类下载 App 浮卡
+      promo: true,          // 「手机在看的直播？」这类下载 App 浮卡
+      activity: true,       // 左上角活动挂件（福袋 / 红包 倒计时入口）
+      anchor: true          // 左上角主播信息条（头像 / 昵称 / 关注 / 更多）
     },
     // 上下切换箭头只提供「隐藏」开关（uiHide.arrows），不做位置接管。
     progress: true,         // 视频底部进度细线
@@ -49,6 +51,7 @@
       share: false,         // 互动栏：分享
       more: false,          // 互动栏：更多
       music: false,         // 互动栏：听抖音
+      related: false,       // 互动栏：看相关（部分视频才有）
       avatar: false,        // 互动栏：作者头像与关注
       recommend: false,     // 「共 N 人推荐」标签
       controls: false,      // 底部播放控制条
@@ -129,7 +132,9 @@
         gifts: lp.gifts !== false,
         ranks: lp.ranks !== false,
         footer: lp.footer !== false,
-        promo: lp.promo !== false
+        promo: lp.promo !== false,
+        activity: lp.activity !== false,
+        anchor: lp.anchor !== false
       },
       progress: r.progress !== false,
       progressColor,

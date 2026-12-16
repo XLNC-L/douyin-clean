@@ -33,6 +33,7 @@
   // 由 main.js 的 2 秒看门狗调用 tick() 有限次补标。
   let gameDone = false;
   let recDone = false;
+  let origLeft = 6;     // 「原始尺寸」按钮的有限次补标计数
   let tickLeft = 6;
 
   const html = document.documentElement;
@@ -67,6 +68,10 @@
     clearTimeout(timer);
     timer = 0;
     html.classList.remove('dyc-ui-on');
+    // 浮层刚收起：如果分享面板还开着，立刻把它所在容器链补回可见（否则面板会跟着
+    // 互动栏一起 opacity:0 消失，要等下一次 800ms 轮询才恢复）。只恢复面板需要的
+    // 容器，作者名 / 文案等其它浮层照常隐藏。
+    if (D.syncSharePanel) D.syncSharePanel();
   }
 
   function clearMarks() {
@@ -77,6 +82,7 @@
     marked = [];
     gameDone = false;
     recDone = false;
+    origLeft = 6;
     tickLeft = 6;
   }
 
@@ -298,6 +304,43 @@
       mark(box);
       break;
     }
+  }
+
+  // 画面中下方的「原始尺寸 / 智能缩放」按钮（搜索页视频卡片的横屏智能缩放开关）。
+  // 文案随状态切换：未缩放时是「智能缩放」，缩放中才显示「原始尺寸」。
+  // 真机（2026-12）实测：它挂在 .douyin-player 里，是 div > div(svg + 文案) 的
+  // 绝对定位容器（111×38、z-index 6，内层 opacity .4）。markOverlays 把播放器容器
+  // 里的元素统一跳过（控制条不动），所以它一直没被浮层体系接管 ——
+  // 表现为其他浮层收起后它还单独露着。这里按文案 + 尺寸定位，标记成 data-dyc-ui，
+  // 跟标题 / 互动栏一起显隐。类名全是哈希、没有 data-e2e，只能按文案找。
+  function markOriginalSize(v, vr) {
+    const card = (v && v.closest && v.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"]')) ||
+      activeCard() || cardOf(v, vr) || (v && v.parentElement);
+    if (!card) return 0;
+    const scope = card.querySelector('.douyin-player') || card;
+    let hits = 0;
+    let n = 0;
+    for (const el of scope.querySelectorAll('div')) {
+      if (++n > 400) break;
+      if (el.childElementCount > 3) continue;
+      const t = D.textOf(el);
+      if (t !== '原始尺寸' && t !== '智能缩放') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 20 || r.height < 16 || r.width > 420 || r.height > 80) continue;
+      if (vr && vr.width && !D.near(r, vr, 60)) continue;
+      // 向上收拢到按钮外框（外层定位容器与内层同尺寸），整体隐藏不留空位
+      let box = el;
+      while (box.parentElement && box.parentElement !== scope) {
+        const p = box.parentElement;
+        const pr = p.getBoundingClientRect();
+        if (pr.width > 420 || pr.height > 80) break;
+        if (Math.abs(pr.width - r.width) > 40 || Math.abs(pr.height - r.height) > 24) break;
+        box = p;
+      }
+      mark(box);
+      hits++;
+    }
+    return hits;
   }
 
   // 画面左下角的游戏卡片。文案随版本变，实测至少三种：
@@ -648,6 +691,7 @@
       syncAi();
       markGame(v, cr);
       markPromos();
+      markOriginalSize(v, cr);
       recDone = markRecommend(v, cr) > 0;
       if (v.paused || !wasInside) hide();
       D.log('overlay: 图文卡片，仅补标游戏 / 推荐卡片');
@@ -671,6 +715,7 @@
     markExtra(v, vr);
     markGame(v, vr);
     markPromos();
+    markOriginalSize(v, vr);
     recDone = markRecommend(v, vr) > 0;
     // 新视频默认保持干净；但鼠标还在画面里时不要突然隐藏，
     // 否则会表现为"刚动一下就瞬间消失"，和 2 秒延迟的规则不一致。
@@ -809,6 +854,14 @@
       try { markPromos(); } catch (err) { /* 单个浮窗异常不影响其余补标 */ }
       // AI 按钮随换片重渲染，没勾选时这里只是廉价清理
       try { syncAi(); } catch (err) { /* 忽略 */ }
+      // 「原始尺寸」按钮常比 video 晚挂载：换片时标一次会漏，这里有限次补标
+      if (origLeft > 0) {
+        const ov = activeVideo() || currentVideo || D.playingVideo();
+        if (ov && ov.isConnected && !D.isOverlayVideo(ov)) {
+          if (markOriginalSize(ov, null) > 0) origLeft = 0;
+          else origLeft--;
+        }
+      }
       if (gameDone && recDone) return;
       if (tickLeft <= 0) return;
       const v = activeVideo() || currentVideo || D.playingVideo();

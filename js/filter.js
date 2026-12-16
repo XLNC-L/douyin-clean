@@ -836,10 +836,11 @@
       switchAttempt(video, i);
       diagAdd('switch', { i, gen: genAt });
       setTimeout(() => {
-        if (!video || !video.isConnected || document.hidden) {
-          diagAdd('abort', { why: 'gone', i });
-          return;
-        }
+        // 先看「是不是真的切走了」：切条成功后旧 video 常被抖音直接销毁
+        // （isConnected false），若先判 gone 就会直接 return，永远走不到下面
+        // 的成功分支 —— noteSkipped 从没执行，「刚被跳过的那条」进不了 recentSkips，
+        // 用户手动返回后的"不再跳过"（respectBack）也就完全失效。
+        // 真机 diag 实测（2026-12）：切条后只有 abort why=gone，从没出现过 done。
         if (D.gen !== genAt) {
           // 确认真的切走了，才登记"刚被跳过的那条"：用户之后滑回来就进名单
           if (skipVid) {
@@ -849,6 +850,10 @@
           lastDoneAt = Date.now();
           diagAdd('done', { i, use: 'gen' });
           return;                                 // 代次变了 = 真的切走了
+        }
+        if (!video || !video.isConnected || document.hidden) {
+          diagAdd('abort', { why: 'gone', i });
+          return;
         }
         // 用户在这段排队空档里正在连续操作（滚轮还在滚 / 手指没离开）：收手。
         // 必须同时解锁，否则命中后的 blocked 会一直卡到换片。

@@ -185,7 +185,7 @@
   // 命中测试落到外层 xgplayer-video-info-wrap 上，表现为"看得见但点不到"。
   // opacity 是组效果，只给面板自己提权无效，必须把被隐藏的那一层容器恢复。
   const PANEL_KEEP = 'data-dyc-panel-keep';
-  let keptHost = null;          // 已经恢复的容器：单向保持，等面板消失再收回
+  let keptHosts = [];           // 已经恢复的容器：单向保持，等面板消失再收回
   let keptPanel = null;
 
   function syncSharePanel() {
@@ -199,7 +199,8 @@
       if (r.width > 60 && r.height > 60) { panel = p; break; }
     }
     if (!panel) {
-      if (keptHost) { keptHost.removeAttribute(PANEL_KEEP); keptHost = null; }
+      for (const el of keptHosts) el.removeAttribute(PANEL_KEEP);
+      keptHosts = [];
       keptPanel = null;
       html.classList.remove('dyc-panel-open');
       return;
@@ -209,19 +210,28 @@
       html.classList.add('dyc-panel-open');
       D.log('overlay: 分享面板弹出，已让开底部控制条');
     }
-    // 面板若被"浮层收起"规则禁用了（pointer-events 会继承成 none），
-    // 把被禁用的那一层也临时恢复，否则面板可见但点不动。
-    if (!keptHost && getComputedStyle(panel).pointerEvents === 'none') {
-      let el = panel.parentElement;
-      for (let i = 0; i < 10 && el && el !== document.body; i++, el = el.parentElement) {
-        if (getComputedStyle(el).pointerEvents === 'none') {
-          el.setAttribute(PANEL_KEEP, '');
-          keptHost = el;
-          break;
-        }
+    // 真机（2026-12）实测这条链：面板 → 分享项外框 → 分享按钮项 → 互动栏 D0ZulesG。
+    // 浮层收起时 D0ZulesG 带 data-dyc-ui，被 opacity:0 + pointer-events:none；
+    // opacity 是组效果 —— 只恢复面板的直接父层没用，必须把链上每一层被隐藏 /
+    // 被禁用点击的容器都恢复，否则鼠标移到面板底部「复制链接」后浮层一收，
+    // 整个面板跟着消失、点不到。单向保持（恢复后等到面板关闭才收回）：
+    // 否则 keep 自己会把计算样式变好，下一轮又摘掉，画面来回闪。
+    const chain = [];
+    let el = panel.parentElement;
+    for (let i = 0; i < 10 && el && el !== document.body; i++, el = el.parentElement) {
+      chain.push(el);
+      if (el.hasAttribute(PANEL_KEEP)) continue;
+      const cs = getComputedStyle(el);
+      if (parseFloat(cs.opacity) < 0.99 || cs.pointerEvents === 'none' || cs.visibility === 'hidden') {
+        el.setAttribute(PANEL_KEEP, '');
       }
     }
+    // 已经不在链上的旧容器（面板重建 / 换视频）收回
+    for (const old of keptHosts) if (chain.indexOf(old) < 0) old.removeAttribute(PANEL_KEEP);
+    keptHosts = chain.filter(h => h.hasAttribute(PANEL_KEEP));
   }
+  // overlay.js 的 hide() 在移除 dyc-ui-on 后立刻调它：同一帧里把面板链补回可见，不闪
+  D.syncSharePanel = syncSharePanel;
 
   // 窄窗口（副屏 854 等）以前会「没有标题和关闭 ×」：根因是评论面板挂在视频卡片内部，
   // 顶部「相关推荐」tab 的文案被 overlay.js 的推荐浮层规则命中、打了 data-dyc-ui，
@@ -336,6 +346,28 @@
     return false;
   }
 
+  // 播放器里的「原始尺寸 / 智能缩放」按钮（搜索页视频卡片底部的缩放开关，
+  // 抖音的横屏智能缩放 fake-screen 按钮）：文案随状态切换 —— 未缩放时显示「智能缩放」，
+  // 缩放中显示「原始尺寸」。
+  // 真机（2026-12）实测：结构是 div > div(svg + 文案)，既不是 button/a，也没有
+  // data-e2e，类名全是哈希 —— hitButton 的选择器兜不住，点文字区域会被
+  // 「点画面 = 暂停」的拦截当成空白画面吃掉（click 被 preventDefault，画面直接暂停）。
+  // 这里按文案 + 坐标放行；点图标时 hitIcon 已经放行了，两条路互补。
+  const TEXT_BTN_RE = /^(原始尺寸|智能缩放)$/;
+  function hitTextButton(card, x, y) {
+    const scope = card.querySelector('.douyin-player') || card;
+    let n = 0;
+    for (const el of scope.querySelectorAll('div')) {
+      if (++n > 400) break;
+      if (el.childElementCount > 3) continue;
+      if (!TEXT_BTN_RE.test(D.textOf(el))) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 20 || r.height < 16) continue;
+      if (x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6) return true;
+    }
+    return false;
+  }
+
   // ---------- 屏蔽双击点赞 ----------
   // 抖音网页版双击视频画面会点赞（飘心 + 点赞数 +1）。在捕获阶段吃掉
   // 第二次 click（detail >= 2）与 dblclick，控件区域照常放行。
@@ -426,6 +458,7 @@
     if (t.closest('.douyin-player-controls, [class*="player-controls"]')) return;
     if (hitIcon(t)) return;
     if (hitButton(card, e.clientX, e.clientY)) return;
+    if (hitTextButton(card, e.clientX, e.clientY)) return;
     const v = card.querySelector('video');
     // 搜索页改版后，封面卡片在点击前不会创建 <video>。以前这里直接 return，
     // 等于放行，点击就跳进 ?modal_id 全屏。现在一律先拦住跳转，
@@ -451,7 +484,8 @@
       html.style.removeProperty('--dyc-im-w');
     }
     clearCmKept();
-    if (keptHost) { keptHost.removeAttribute(PANEL_KEEP); keptHost = null; keptPanel = null; }
+    keptHosts = [];
+    keptPanel = null;
     document.querySelectorAll('[' + PANEL_KEEP + ']').forEach(el => el.removeAttribute(PANEL_KEEP));
     html.classList.remove('dyc-panel-open');
     D.overlay.reset();
