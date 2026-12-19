@@ -29,6 +29,9 @@ jobs:
           fi
           echo "版本一致：${VERSION}"
 
+      - name: 构建油猴版
+        run: node scripts/build-userscript.mjs
+
       - name: 静态校验
         run: node scripts/check.mjs
 
@@ -37,7 +40,7 @@ jobs:
           NAME="douyin-clean-${GITHUB_REF_NAME}"
           # manifest.json 必须在压缩包根目录，Chrome 才能直接加载
           zip -r "${NAME}.zip" manifest.json popup.html css js icons docs README.md LICENSE
-          ls -lh "${NAME}.zip"
+          ls -lh "${NAME}.zip" dist/douyin-clean.user.js
 
       - name: 准备 Release 说明
         run: |
@@ -59,6 +62,6 @@ jobs:
             echo "Release ${GITHUB_REF_NAME} 已存在，跳过创建"
             exit 0
           fi
-          gh release create "${GITHUB_REF_NAME}" "douyin-clean-${GITHUB_REF_NAME}.zip" \
+          gh release create "${GITHUB_REF_NAME}" "douyin-clean-${GITHUB_REF_NAME}.zip" dist/douyin-clean.user.js \
             --title "抖音净播 ${GITHUB_REF_NAME}" \
             --notes-file notes.md

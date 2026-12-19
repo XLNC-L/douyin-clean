@@ -5,19 +5,17 @@
 ![manifest](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![platform](https://img.shields.io/badge/Chrome-Desktop-34A853)
 
-当前版本：v2.2.0 · [下载 / Releases](https://github.com/XLNC-L/douyin-clean/releases) · [更新日志](CHANGELOG.md)
+当前版本：v2.3.0 · [下载 / Releases](https://github.com/XLNC-L/douyin-clean/releases) · [更新日志](CHANGELOG.md)
 
 ![界面示意：左为默认界面，右为启用扩展后](docs/preview.svg)
 
 一个针对**网页版抖音**（`www.douyin.com` 与 `live.douyin.com`）的 Chrome 扩展：**自动最高清晰度**、**带货广告自动跳过**、**失焦暂停**、**纯净布局**、**视频底部进度细线**、**直播站精简**，所有功能都能在扩展面板里分项开关。不做列表轮询、不全站监听、不删 DOM 节点 —— 刷视频不卡。
 
-## 最新变化（v2.2.0）
+## 最新变化（v2.3.0）
 
-- **新增 3 个精简开关**：「页面元素」里加「看相关」（互动栏底部新按钮）；「直播间精简」里加「活动挂件」（左上角福袋 / 红包倒计时）与「主播信息条」（左上角主播头像、昵称、本场点赞、关注、更多，退出直播间按钮保留）；
-- **直播间精简覆盖搜索进入的内嵌直播间**：以前只认 `live.douyin.com`，从搜索点进去的直播间（`www.douyin.com/...&type=live`）整套精简不生效；现在同样生效；
-- **搜索页「原始尺寸」按钮修好了**：它是抖音的横屏「智能缩放」开关（文案在「原始尺寸」/「智能缩放」间切换），以前点文字会被「点画面 = 暂停」拦截吃掉，现在点击正常切换缩放、不误暂停，并且和其他浮层一起显隐；
-- **分享面板底部「复制链接」能点到了**：面板挂在互动栏内部，浮层收起时会被连带变透明，透明的底部控制条还会抢走鼠标 → 鼠标一移过去面板就被抖音关掉。现在面板及其容器链会临时保住、控制条彻底让位；同时浮层照常收起（作者名 / 文案不再被绑住跟着一直显示）；
-- **自动跳过后手动返回不再跳生效**：切条成功后旧视频被销毁，导致「刚被跳过的那条」没记进队列、手动返回时对不上号 —— 修好后滑回来过的直播 / 带货不会再被自动跳过。
+- **新增油猴脚本版（Tampermonkey / Violentmonkey）**：同一套源码构建出单文件 `dist/douyin-clean.user.js`（`node scripts/build-userscript.mjs`），功能与扩展版一致；设置面板以悬浮形式显示在页面右上角（Shadow DOM 隔离，复用 popup 界面与逻辑），点油猴图标 →「打开 / 关闭设置面板」开合，`Esc` 或面板右上角 × 关闭；Release 同时提供扩展 zip 与 `.user.js` 附件；
+- **油猴脚本带图标**：脚本头部内联扩展图标（`@icon` data URI），篡改猴脚本列表里「抖音净播 · Douyin Clean」会显示图标；
+- **GitHub 更新提醒**：打开设置面板时后台检查 GitHub 仓库版本（结果缓存 6 小时），发现新版本就在面板顶部显示「发现新版本 vX.Y.Z · 前往 GitHub」，点击直达 Releases 页面；没有更新或网络失败时不显示。扩展版与油猴版都有。
 
 更早版本的改动见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -46,6 +44,7 @@
 | 直播间精简 | 开关 + 逐项勾选（`live.douyin.com` 与搜索进入的内嵌直播间）：可分别隐藏礼物栏 / 榜单入口 / 活动挂件（左上角福袋等）/ 主播信息条（头像、昵称、点赞数、关注、更多）/ 首页页脚 / 下载引导 / 顶栏推广；右侧聊天区、观众榜与播放器控制始终保留 |
 | 手动屏蔽 | 面板里直接输入规则：普通文字按文案关键词匹配（标题 / 描述 / 话题里出现即跳过），以 `#` 开头的按话题精确匹配；规则以标签展示，可单条删除或一键清空。刷视频时按 `Alt + Shift + X` 仍可把当前视频的话题 / 作者写入规则库，再按一次取消 |
 | 评论区 | 保持手动开关，打开 / 收起照旧；顶部元素拆成 8 项独立开关（AI tab / TA的作品 / 评论 tab / 合集 / 相关推荐 / 热点 / 大家都在搜 / 全部评论标题），全部隐藏时评论列表自动上移贴顶 |
+| GitHub 更新提醒 | 打开设置面板时后台检查 GitHub 仓库版本（结果缓存 6 小时），有新版本就在面板顶部显示「发现新版本 vX.Y.Z · 前往 GitHub」，点击直达 Releases；无更新或网络失败时不显示 |
 
 ## 安装
 
@@ -66,6 +65,17 @@ git clone https://github.com/XLNC-L/douyin-clean.git
 ```
 
 用「加载已解压的扩展程序」直接选择仓库目录。
+
+### 方式三：油猴脚本（Tampermonkey / Violentmonkey）
+
+不想装 Chrome 扩展（或浏览器不方便开开发者模式）可以用油猴脚本，功能与扩展版一致：
+
+1. 先安装 [Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/)；
+2. 安装脚本：打开 [dist/douyin-clean.user.js](https://raw.githubusercontent.com/XLNC-L/douyin-clean/main/dist/douyin-clean.user.js)，油猴会弹出安装页（也可在最新 Release 里下载 `douyin-clean.user.js` 附件）；
+3. 打开 `https://www.douyin.com/` 即可生效；
+4. 设置面板：点浏览器工具栏的油猴图标 → 在「抖音净播」下点 **「打开 / 关闭设置面板」**，页面右上角会弹出悬浮面板（按 `Esc` 或面板右上角 × 关闭）。
+
+油猴版与扩展版由同一套源码构建（`node scripts/build-userscript.mjs` 生成 `dist/douyin-clean.user.js`），设置与屏蔽规则存在油猴脚本存储里，两个域名共用同一份。脚本带 `@updateURL`，后续版本会在油猴里自动提示更新；设置面板发现 GitHub 新版本时也会在顶部提示。
 
 ## 设置
 
@@ -140,7 +150,9 @@ js/live.js         直播精简（礼物栏 / 榜单入口 / 活动挂件 / 主�
 js/main.js         启动、新视频检测、失焦暂停、调试
 js/health.js       启动自检 + 安全降级 + 诊断导出
 js/popup.js        设置面板逻辑
-scripts/check.mjs  静态校验（manifest / 版本 / 语法 / 文件引用）
+scripts/check.mjs  静态校验（manifest / 版本 / 语法 / 文件引用 / 油猴产物）
+scripts/build-userscript.mjs  构建油猴版（生成 dist/douyin-clean.user.js）
+dist/douyin-clean.user.js     油猴脚本构建产物（由构建脚本生成，勿手改）
 docs/preview.svg   README 顶部的界面示意
 docs/settings.svg  设置面板示意
 CHANGELOG.md       逐版本改动记录

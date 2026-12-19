@@ -6,6 +6,22 @@
 > `1.4.x` 与 `1.5.x` 是本地迭代版本，未单独发布 Release，其改动已并入 `1.6.0`。
 > `1.6.2` ~ `1.6.4` 同样是本地迭代版本，未单独发布 Release，其改动已并入 `1.7.0`。
 
+## [2.3.0] - 2026-12-19
+
+新增油猴脚本形态（Tampermonkey / Violentmonkey）、脚本图标与 GitHub 更新提醒。
+
+### 新增
+
+- **油猴脚本版**：同一套源码构建单文件 `dist/douyin-clean.user.js`（`node scripts/build-userscript.mjs`）。内容脚本模块与 `css/content.css` 原样拼入，外层用 `GM_*` 实现 `chrome.storage` / `chrome.runtime` / `chrome.tabs` 兼容层；设置面板挂在 Shadow DOM 里复用 `popup.html` / `popup.css` / `popup.js`，油猴菜单注册「打开 / 关闭设置面板」，`Esc` 或面板右上角 × 关闭；脚本头部带 `@updateURL` / `@downloadURL`。
+- **脚本图标**：油猴脚本头部内联扩展图标（`@icon` data URI），篡改猴脚本列表里显示图标。
+- **GitHub 更新提醒**：打开设置面板时后台读取 GitHub `main` 分支的 `manifest.json` 版本号并与本地比较（结果缓存 6 小时），有新版本就在面板顶部显示「发现新版本 vX.Y.Z · 前往 GitHub」，点击打开 Releases 页面；无更新或网络失败时不显示。扩展版用 `fetch`，油猴版用 `GM_xmlhttpRequest`（`@grant GM_xmlhttpRequest` + `@connect raw.githubusercontent.com`，不受页面 CSP 限制）。
+
+### 构建 / 发布
+
+- `.github/workflows/release.yml`：发布前先构建油猴版、跑静态校验，Release 同时上传 `douyin-clean-vX.Y.Z.zip` 与 `dist/douyin-clean.user.js`。
+- `scripts/check.mjs`：新增油猴产物存在性、与源码一致性、`@version` 对齐与语法校验。
+- `README.md`：新增「方式三：油猴脚本」安装说明与更新提醒功能说明。
+
 ## [2.2.0] - 2026-12-16
 
 新增「看相关」与直播间「活动挂件 / 主播信息条」开关，修复分享面板、搜索页缩放按钮与手动返回不再跳。

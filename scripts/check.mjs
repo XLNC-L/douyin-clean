@@ -11,6 +11,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const root = process.cwd();
 const fail = [];
@@ -137,6 +138,31 @@ if (cs && Array.isArray(cs.js)) {
   else if (iDefaults > iSettings) bad('defaults.js 必须排在 settings.js 之前');
   else if (iSettings > iMain) bad('settings.js 必须排在 main.js 之前');
   else pass('内容脚本顺序正确');
+}
+
+// 8) 油猴版构建产物：存在且与源码一致、语法通过、版本号对齐
+if (exists('scripts/build-userscript.mjs')) {
+  try {
+    const mod = await import(pathToFileURL(resolve(root, 'scripts/build-userscript.mjs')).href);
+    const expected = mod.buildUserscript();
+    const outPath = 'dist/douyin-clean.user.js';
+    if (!exists(outPath)) {
+      bad('缺少 ' + outPath + '，请运行 node scripts/build-userscript.mjs');
+    } else {
+      const actual = read(outPath);
+      if (actual !== expected) bad(outPath + ' 与源码不一致，请重新运行 node scripts/build-userscript.mjs');
+      else pass('油猴版产物与源码一致');
+      if (!actual.includes('// @version      ' + manifest.version)) bad('油猴版 @version 与 manifest.version 不一致');
+      try {
+        execFileSync(process.execPath, ['--check', resolve(root, outPath)], { stdio: 'pipe' });
+        pass('油猴版语法通过');
+      } catch (e) {
+        bad('油猴版语法错误：\n' + String(e.stderr || e.message));
+      }
+    }
+  } catch (e) {
+    bad('油猴版构建失败：' + (e && e.message));
+  }
 }
 
 if (fail.length) {

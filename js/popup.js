@@ -321,6 +321,105 @@
     toast('已添加屏蔽规则');
   }
 
+  // ---------- GitHub 更新提醒 ----------
+  // 只做提示：读取 GitHub 仓库 main 分支的 manifest.json 版本号，比本地新就在顶部显示一条提示。
+  // 结果缓存 6 小时，避免每次打开面板都请求；网络失败静默忽略，不影响其它功能。
+  const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/XLNC-L/douyin-clean/main/manifest.json';
+  const UPDATE_PAGE_URL = 'https://github.com/XLNC-L/douyin-clean/releases/latest';
+  const UPDATE_CACHE_KEY = 'dycUpdateCache';
+  const UPDATE_TTL = 6 * 60 * 60 * 1000;
+  let updateChecking = false;
+
+  function parseVersion(v) {
+    const m = String(v || '').trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  }
+
+  function isNewerVersion(latest, current) {
+    const a = parseVersion(latest);
+    const b = parseVersion(current);
+    if (!a || !b) return false;
+    for (let i = 0; i < 3; i++) {
+      if (a[i] !== b[i]) return a[i] > b[i];
+    }
+    return false;
+  }
+
+  // 油猴环境走 GM_xmlhttpRequest：不受抖音页面 CSP 限制；扩展 popup 走 fetch（raw 支持 CORS）
+  function fetchLatestVersion() {
+    if (typeof GM_xmlhttpRequest === 'function') {
+      return new Promise((resolve, reject) => {
+        try {
+          GM_xmlhttpRequest({
+            method: 'GET',
+            url: UPDATE_MANIFEST_URL,
+            timeout: 8000,
+            onload: res => {
+              if (res.status < 200 || res.status >= 300) { reject(new Error('HTTP ' + res.status)); return; }
+              try { resolve((JSON.parse(res.responseText) || {}).version || ''); } catch (e) { reject(e); }
+            },
+            onerror: () => reject(new Error('network')),
+            ontimeout: () => reject(new Error('timeout'))
+          });
+        } catch (e) { reject(e); }
+      });
+    }
+    return fetch(UPDATE_MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(data => (data && data.version) || '');
+  }
+
+  async function readUpdateCache() {
+    try {
+      const res = await chrome.storage.local.get(UPDATE_CACHE_KEY);
+      const c = res && res[UPDATE_CACHE_KEY];
+      if (c && typeof c.version === 'string' && typeof c.at === 'number') return c;
+    } catch (e) { /* 忽略 */ }
+    return null;
+  }
+
+  async function writeUpdateCache(version) {
+    try {
+      await chrome.storage.local.set({ [UPDATE_CACHE_KEY]: { version, at: Date.now() } });
+    } catch (e) { /* 忽略 */ }
+  }
+
+  function renderUpdate(latest) {
+    const bar = $('#updateBar');
+    const text = $('#updateText');
+    if (!bar || !text) return;
+    let current = '';
+    try { current = chrome.runtime.getManifest().version; } catch (e) { current = ''; }
+    if (!latest || !isNewerVersion(latest, current)) {
+      bar.hidden = true;
+      return;
+    }
+    const tag = /^v/i.test(latest) ? latest : 'v' + latest;
+    text.textContent = '发现新版本 ' + tag + ' · 前往 GitHub';
+    bar.title = '当前 v' + current + '，GitHub 已有 ' + tag;
+    bar.hidden = false;
+  }
+
+  async function checkUpdate() {
+    const cache = await readUpdateCache();
+    if (cache) renderUpdate(cache.version);
+    if (cache && Date.now() - cache.at < UPDATE_TTL) return;
+    if (updateChecking) return;
+    updateChecking = true;
+    try {
+      const latest = await fetchLatestVersion();
+      if (latest) {
+        await writeUpdateCache(latest);
+        renderUpdate(latest);
+      }
+    } catch (e) { /* 网络失败静默，保留缓存里的结果 */ } finally {
+      updateChecking = false;
+    }
+  }
+
   function bind() {
     $$('input[data-key]').forEach(el => {
       el.addEventListener('change', () => {
@@ -454,6 +553,13 @@
       });
     }
 
+    const updateBar = $('#updateBar');
+    if (updateBar) {
+      updateBar.addEventListener('click', () => {
+        chrome.tabs.create({ url: UPDATE_PAGE_URL });
+      });
+    }
+
     $('#onlyMine').addEventListener('click', () => {
       settings.nav.mode = 'custom';
       settings.nav.keep = ['我的'];
@@ -528,6 +634,9 @@
     }
   }
 
+  // 油猴版面板首次构建后 popup.js 不会重新执行：每次展开面板时通知这里重查一次（有缓存，不会频繁请求）
+  document.addEventListener('dyc:panel-open', () => { checkUpdate(); });
+
   (async () => {
     settings = normalize(await readStored());
     $('#ver').textContent = 'v' + chrome.runtime.getManifest().version;
@@ -535,5 +644,6 @@
     bind();
     await refreshRules();
     await readPage();
+    checkUpdate();
   })();
 })();

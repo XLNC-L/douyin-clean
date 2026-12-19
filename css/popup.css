@@ -181,6 +181,54 @@ body[data-conn="on"] .dot {
   text-overflow: ellipsis;
 }
 
+/* GitHub 更新提示：只在发现新版本时出现，整条可点 */
+.update-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 9px;
+  border: 1px solid rgba(254, 44, 85, .28);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s;
+}
+
+.update-bar[hidden] { display: none; }
+
+.update-bar:hover { border-color: var(--accent); }
+
+.update-bar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.update-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.update-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.update-arrow { flex: none; }
+
 /* ---------- 卡片 ---------- */
 main {
   display: flex;
