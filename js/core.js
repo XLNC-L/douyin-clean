@@ -3,9 +3,8 @@
  * 性能红线（下面所有模块都必须遵守）：
  * 1) 视觉改动全部交给静态 CSS；运行时唯一的样式写入是底部进度条的
  *    transform: scaleX() 与一次性的颜色变量，前者走合成层，不触发重排；
- * 2) 不做列表轮询、不全站监听。唯一的定时器是 main.js 里 2 秒一次的视频身份看门狗，
- *    只比对 <video> 引用与卡片文案指纹；导航逐项隐藏用的是 #douyin-navigation 内的
- *    局部 MutationObserver（custom / off 模式启用），不会观察整页；
+ * 2) 不轮询整张列表。过滤只观察轮播区域的活动标记，小窗清理只在信息流开关开启时运行。
+ *    主控定期核对当前视频，在媒体事件之外补上换片检测。
  * 3) 刷视频的时机只来自媒体事件（loadedmetadata / play 捕获阶段），事件驱动；
  *    进度条用 requestAnimationFrame 逐帧读 currentTime，同样不是定时器；
  * 4) 鼠标事件 passive，且每帧最多处理一次，只切换一个 class；
@@ -15,7 +14,7 @@
   'use strict';
 
   const D = (window.__DYC = {
-    VER: '2.3.0',
+    VER: '2.3.1',
     debug: false,
 
     // 视频代次：每换一条视频 +1。
@@ -59,7 +58,7 @@
   //   feed   - 竖向信息流，可以切下一条（广告过滤 / 切条）
   //   player - 有播放器，可以做清晰度 / 进度线 / 浮层显隐（详情页、影院、短剧、合集）
   // 左侧导航与顶栏精简本来就是全站生效，不需要额外能力。
-  const FEED_ROOTS = new Set(['jingxuan', 'recommend', 'following', 'friend', 'discover', 'hot', 'channel']);
+  const FEED_ROOTS = new Set(['recommend', 'follow', 'following', 'friend', 'discover', 'hot', 'channel']);
   const PLAYER_ROOTS = new Set([
     'video', 'theater', 'cinema', 'movie', 'film',
     'series', 'drama', 'playlet', 'shortplay',
@@ -67,7 +66,7 @@
     // 放映厅（/vs）与 AI 搜索页也可能带播放器
     'vs', 'aisearch',
     // 搜索结果 / 用户主页也有播放器（卡片里点开就播），浮层与进度线同样需要工作
-    'search', 'user'
+    'search', 'user', 'jingxuan'
   ]);
 
   D.routeOf = (path, host) => {
@@ -150,6 +149,10 @@
   // 反而被广告判定点到背后的下一条箭头"。
   D.FEED_CARD_SEL = '[data-e2e="feed-item"], [data-e2e="feed-active-video"], .slider-video';
 
+  // 优先取外层卡片。内层 .slider-video 常常只有播放器，没有视频 ID 和作者信息。
+  D.feedCard = v => v?.closest('[data-e2e="feed-active-video"], [data-e2e="feed-video"], [data-e2e="feed-item"]') ||
+    v?.closest('.slider-video') || null;
+
   // 播放器根节点。真机（2026-10）上抖音详情页的播放器根是
   // 「xgpUb0ay basePlayerContainer ...」这类哈希类名，**不带 .xgplayer / .douyin-player**，
   // 只按旧选择器会退回到 <video> 的父节点，进度线/控制条的位置就不对了。
@@ -201,7 +204,8 @@
     const area = D.visibleArea(v);
     if (area < 120 * 90) return false;          // 小预览 / 缩略图一律不算
     const host = v.closest(D.CHAT_HOST_SEL);
-    if (host) {
+    // 抽屉导航会给 html 添加 dyc-nav-drawer，根节点永远不是消息浮层。
+    if (host && host !== document.documentElement && host !== document.body) {
       // aside 也可能是右侧面板 / 悬停预览：要求够大才算前台
       if (host.tagName === 'ASIDE' && area < 280 * 200) return false;
       return true;

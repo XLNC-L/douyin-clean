@@ -15,8 +15,6 @@
   const D = window.__DYC;
   if (!D) return;
 
-  const html = document.documentElement;
-
   // weight 只用于健康度打分，不参与 safeMode 判定
   const CHECKS = [
     { key: 'feedItem', sel: '[data-e2e="feed-item"]', weight: 3, critical: true },
@@ -112,7 +110,7 @@
     try {
       const pv = D.playingVideo();
       const card = pv ? pv.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"]') : null;
-      const fp = D.filter && D.filter.probe ? (D.filter.probe() || {}) : {};
+      const fp = feed && D.filter && D.filter.probe ? (D.filter.probe() || {}) : {};
       document.documentElement.setAttribute('data-dyc-health', JSON.stringify({
         safe: safeMode,
         score,
@@ -151,7 +149,7 @@
         暂停: v.paused,
         静音: v.muted,
         卡片: (() => {
-          const card = v.closest('[data-e2e="feed-item"], [data-e2e="feed-active-video"], .slider-video');
+          const card = D.feedCard(v);
           return card ? {
             有卡片: true,
             视频ID: (function () {
@@ -181,7 +179,7 @@
     return json;
   };
 
-  // 只在需要时测：启动后一次 + html class 变化（路由切换）时
+  // 只在需要时测：启动后一次 + 路由切换时
   let timer = 0;
   function schedule(delay) {
     clearTimeout(timer);
@@ -189,10 +187,9 @@
   }
   schedule(1200);
 
-  try {
-    new MutationObserver(() => {
-      probeTries = 0;          // 路由变化：重新给首屏渲染留出探测次数
-      schedule(400);
-    }).observe(html, { attributes: true, attributeFilter: ['class'] });
-  } catch (e) { /* 忽略 */ }
+  // 路由由主控统一通知，避免鼠标移动、浮层显隐等 class 变化反复触发重扫。
+  D.checkRouteHealth = () => {
+    probeTries = 0;
+    schedule(400);
+  };
 })();

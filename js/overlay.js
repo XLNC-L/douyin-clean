@@ -124,6 +124,9 @@
   function cardOf(v, vr) {
     const direct = v.closest('.slider-video');
     if (direct) return direct;
+    // 详情页没有 .slider-video，延迟补标时也可能没有传入矩形。
+    if (!vr) vr = v.getBoundingClientRect();
+    if (!vr.width || !vr.height) return null;
     let node = v.parentElement;
     let best = null;
     for (let i = 0; i < 8 && node && node !== document.body; i++, node = node.parentElement) {

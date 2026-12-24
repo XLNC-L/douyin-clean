@@ -50,7 +50,7 @@
   let effAt = 0;            // 兜底时长的取样时刻，最多每秒读一次布局
   let lastGoodDur = NaN;    // 上一次读到的有效 duration，用于抵消 seek 瞬间的 NaN
 
-  const enabled = () => !D.settings || D.settings.progress !== false;
+  const enabled = () => D.route.page !== 'live' && D.settings?.progress !== false;
 
   function colorOf() {
     const c = D.settings && D.settings.progressColor;
@@ -265,7 +265,7 @@
         ratio = nr;
         setUnknown(false);
       } else {
-        const fb = fallbackDuration(video);
+        const fb = durationOf(video);
         if (isFinite(fb) && fb > 0) {
           ratio = clamp01(cur / fb);
           setUnknown(false);
@@ -351,11 +351,11 @@
     if (isFinite(lastGoodDur) && lastGoodDur > 0) return lastGoodDur;
     const now = performance.now();
     const cur = isFinite(v.currentTime) ? v.currentTime : 0;
-    const stale = !(effDur > 0) || cur > effDur + 1;
-    if (now - effAt < 1000 && !stale) return effDur;
+    // 取不到时长时也要限频，避免逐帧读取播放器布局。
+    if (effAt && now - effAt < 1000) return cur > effDur + 1 ? NaN : effDur;
     effAt = now;
     const fb = fallbackDuration(v);
-    if (!isFinite(fb) || fb <= 0) return effDur;
+    if (!isFinite(fb) || fb <= 0) return cur > effDur + 1 ? NaN : effDur;
     effDur = (isFinite(effDur) && effDur > 0) ? Math.max(effDur, fb) : fb;
     return effDur;
   }
@@ -383,6 +383,10 @@
 
   // 播放器重渲染（开评论、切布局）会把我们的节点一起清掉：重新挂到新宿主上
   function ensure(v) {
+    if (v.closest('[data-e2e="living-container"]')) {
+      if (bar) detach();
+      return false;
+    }
     const nextHost = v.closest(D.PLAYER_SEL) || v.parentElement;
     if (!nextHost) return false;
     if (video === v && host === nextHost && bar && bar.isConnected) return true;

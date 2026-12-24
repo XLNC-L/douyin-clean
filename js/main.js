@@ -15,20 +15,16 @@
   // 对照控制台这里的版本号与 chrome://extensions 显示的是否一致即可分辨。
   console.log('%c[抖音净播] v' + D.VER + ' 已注入', 'color:#25f4ee;font-weight:bold');
   let bootTimer = 0;
-  let retries = 0;
   let href = location.href;
   let lastVideo = null;
-  let lastSrc = '';
   let lastGenAt = 0;
   let lastSig = "";
   let lastCard = null;
   let lastPoster = '';
   let lastVid = '';
-  let lastAdCheck = 0;
   let wideX = -1;
   let lastCmOpen = null;
 
-  const srcOf = v => (v && (v.currentSrc || v.src)) || '';
 
   // 上下切换箭头不做任何位置接管：保持抖音原生位置、原生显隐与结构，
   // 面板里只提供「切换箭头」隐藏开关（CSS 直接 display:none）。
@@ -41,6 +37,8 @@
   // 宽度不为 0 就会被一直判成"评论打开" —— 表现为关掉评论画面不恢复、浮层也唤不出来。
   function commentPane() {
     for (const el of document.querySelectorAll('[data-e2e="comment-list"]')) {
+      // 详情页正文下方的常驻评论列表不占播放器右侧空间。
+      if (el.closest('[data-e2e="video-detail"]') && !el.closest('[class*="LookModalFrame"]')) continue;
       const r = el.getBoundingClientRect();
       // 播放器加宽后，评论面板初次展开会被挤到视口右侧外（left ≥ 视口宽），
       // 这里放宽到「视口右侧 600px 内」也算打开，才能及时加 dyc-cm 把播放器缩回去；
@@ -186,7 +184,6 @@
   // opacity 是组效果，只给面板自己提权无效，必须把被隐藏的那一层容器恢复。
   const PANEL_KEEP = 'data-dyc-panel-keep';
   let keptHosts = [];           // 已经恢复的容器：单向保持，等面板消失再收回
-  let keptPanel = null;
 
   function syncSharePanel() {
     // 分享面板是按需挂载的：只有真正弹出时才有这个节点、且尺寸不为 0。
@@ -201,11 +198,9 @@
     if (!panel) {
       for (const el of keptHosts) el.removeAttribute(PANEL_KEEP);
       keptHosts = [];
-      keptPanel = null;
       html.classList.remove('dyc-panel-open');
       return;
     }
-    keptPanel = panel;
     if (!html.classList.contains('dyc-panel-open')) {
       html.classList.add('dyc-panel-open');
       D.log('overlay: 分享面板弹出，已让开底部控制条');
@@ -485,7 +480,6 @@
     }
     clearCmKept();
     keptHosts = [];
-    keptPanel = null;
     document.querySelectorAll('[' + PANEL_KEEP + ']').forEach(el => el.removeAttribute(PANEL_KEEP));
     html.classList.remove('dyc-panel-open');
     D.overlay.reset();
@@ -495,7 +489,6 @@
     D.header.reset();
     D.nav.reset();
     lastVideo = null;
-    lastSrc = '';
     lastSig = '';
     lastCard = null;
     lastPoster = '';
@@ -524,6 +517,7 @@
     }
     D.nav.apply();
     D.header.apply();
+    D.filter.start();
     const v = D.playingVideo();
     if (v && !D.isOverlayVideo(v)) {
       lastVideo = v;
@@ -533,14 +527,15 @@
       overlayVideo = v;
       pauseFeedFor(v);
     }
-    retries = 0;
   }
 
   function onRoute() {
     if (location.href === href) return;
     href = location.href;
     const next = D.routeOf(location.pathname, location.hostname);
+    const pageChanged = D.route.page !== next.page || D.route.feed !== next.feed;
     D.route = next;
+    if (pageChanged || D.safeMode) D.checkRouteHealth?.();
     const caps = (next.feed ? '1' : '0') + (next.player ? '1' : '0');
     if (caps === capsAt) {
       // 能力没变（比如直播站首页 → 直播间）：导航/顶栏不用重来，
@@ -551,7 +546,6 @@
     capsAt = caps;
     html.classList.toggle('dyc-feed', next.feed);
     html.classList.toggle('dyc-player', next.player);
-    retries = 0;
     lastVideo = null;
     if (!next.feed) {
       teardown();
@@ -578,8 +572,7 @@
   // （单条视频十几秒内能重扫二十多次，白白吃 DOM 开销）。
   // 所以用"视频所在卡片元素"当身份：换片必然换卡片，循环播放 / 换清晰度都不换。
   function cardOfVideo(v) {
-    return v.closest('[data-e2e="feed-item"], [data-e2e="feed-active-video"], .slider-video') ||
-      v.parentElement;
+    return D.feedCard(v) || v.parentElement;
   }
 
   // 判定"换了一条视频"是整套逻辑的地基，而抖音这边几乎没有可靠的媒体字段：
@@ -639,6 +632,7 @@
       return;
     }
 
+    lastVid = '';
     if (sig) {
       // 标题指纹单独用会撞车：转载 / 同文案的连续两条视频标题完全一样。
       // 补两个旁证：① 视频卡片元素换了；② 封面地址换了（同一视频换清晰度不会换封面）。
@@ -670,12 +664,14 @@
       if (!v.paused) pauseFeedFor(v);
       return;
     }
+    // 相邻卡片的预加载也会发媒体事件，不能接管当前视频的进度、清晰度和代次。
+    if (D.route.feed && v.closest('[data-e2e="feed-video"]') && !v.closest(D.SEL.activeCard)) return;
+    if (D.route.feed && D.safeMode && D.inFeedCard(v) && v !== lastVideo) D.checkRouteHealth?.();
     bumpGen(v);
     lastVideo = v;
-    lastSrc = srcOf(v);
     D.overlay.sync(v);
     D.progress.attach(v);
-    if (D.route.feed) D.filter.checkAd(v);   // 只有信息流页面才做过滤 / 切条
+    if (D.route.feed) D.filter.checkAd();   // 只有信息流页面才做过滤 / 切条
     D.quality.schedule(v);
   }
 
@@ -741,27 +737,14 @@
     }
     // 游戏卡片 / 推荐卡片经常比视频晚一步渲染：换片时标一次会漏，这里有限次补标
     if (D.overlay && D.overlay.tick) D.overlay.tick();
-    // 暂停态下不会有 loadedmetadata / playing 事件，过滤没有触发点：
-    // 每 6 秒补判一次，保证"暂停画面上的广告"也能被发现（强信号命中会直接切）。
-    if (D.route.feed && v && v.paused) {
-      const now = Date.now();
-      if (now - lastAdCheck > 6000) {
-        lastAdCheck = now;
-        D.filter.checkAd(v);
-      }
-    }
-    // 命中广告时视频可能处于暂停：恢复播放后由这里补跳（见 filter.js 的 pendingSkip）
-    if (D.filter && D.filter.retryPending) D.filter.retryPending();
-    D.filter.closePopups(v);        // 顺手关掉头像旁的直播/推广小窗
-    // 刷新后第一条若是直播，光等媒体事件要 3 秒才出首判（实测）。
-    // 这里每秒主动催一次，命中就能立刻切走；judge 内部有 200ms 节流与 60 秒窗口。
+    D.feedPopups.closePopups(v);        // 顺手关掉头像旁的直播/推广小窗
     // 评论区打开时让回抖音原生布局：它的面板按"视口 - 导航"算宽度，
     // 播放器被拉到 100vw 后会把面板顶出屏幕右侧，关闭按钮点不到。
     syncCm();
     // 判定调用放在最后并单独兜底：它内部要做大量 DOM 查询，
     // 一旦抛错会连带跳过下面的补标记逻辑。
-    if (v && D.filter && D.filter.checkAd) {
-      try { D.filter.checkAd(v); } catch (e) { /* 判定异常不影响其他同步 */ }
+    if (D.route.feed && D.filter && D.filter.checkAd) {
+      try { D.filter.checkAd(); } catch (e) { /* 判定异常不影响其他同步 */ }
     }
     // 横向铺满的偏移量：swiper 按"视口 - 导航宽"算每屏宽度，隐藏导航后不重算，
     // 画面会一直停在 x=160。这里把 slide 的实际左偏移写进 CSS 变量，由 left 抵消。
@@ -909,8 +892,5 @@
   } else {
     boot();
   }
-  window.addEventListener('load', () => {
-    retries = 0;
-    boot();
-  }, { once: true });
+  window.addEventListener('load', boot, { once: true });
 })();

@@ -50,7 +50,7 @@
 
   function cardOf(video) {
     if (!video) return null;
-    return video.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"], .slider-video');
+    return D.feedCard(video);
   }
 
   function descOf(card) {

@@ -10,7 +10,7 @@
     qualityCap: 'max',
     filter: true,           // 广告 / 带货过滤 + 直播小窗清理
     live: true,             // 推荐流中的直播间自动跳过
-    respectBack: true,      // 手动滑回被跳过的广告 / 直播后，这一条不再自动跳过
+    respectBack: true,      // 手动滑回后，当前页面刷新前放行这一条广告或直播
     pause: true,            // 失焦自动暂停
     overlay: true,          // 标题 / 互动栏自动隐藏
     hideGame: true,         // 隐藏左下角游戏推广卡片（暂停时出现的也一起隐藏）

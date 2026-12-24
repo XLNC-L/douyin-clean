@@ -303,18 +303,12 @@
         });
         return;
       }
-      if (msg.type === 'dyc:clear-noskip') {
-        const cleared = (D.filter && D.filter.clearNoSkip) ? D.filter.clearNoSkip() : 0;
-        sendResponse({ cleared });
-        return;
-      }
       if (msg.type !== 'dyc:get-state') return;
       sendResponse({
         version: D.VER,
         settings: D.settings,
         navItems: D.nav ? D.nav.labels() : [],
         headerItems: D.header ? D.header.labels() : [],
-        noSkip: (D.filter && D.filter.noSkipCount) ? D.filter.noSkipCount() : 0,
         page: location.pathname
       });
     });

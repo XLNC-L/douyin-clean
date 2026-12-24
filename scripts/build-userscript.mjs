@@ -181,6 +181,7 @@ function transformPopupCss(css) {
 
 /* ---------- 油猴版：悬浮面板外观 ---------- */
 :host { all: initial; display: block; }
+:host([hidden]) { display: none !important; }
 .panel {
   width: 384px;
   border-radius: 14px;
@@ -349,8 +350,19 @@ export function buildUserscript() {
  * 由 scripts/build-userscript.mjs 从扩展源码生成，请勿手改；
  * 改功能请改 js/ 与 css/ 下的源文件后重新运行构建脚本。
  */
-(function () {
+(function initDouyinClean() {
   'use strict';
+
+  // 个别脚本管理器在 html 节点出现前就执行 document-start。
+  if (!document.documentElement) {
+    const observer = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      observer.disconnect();
+      initDouyinClean();
+    });
+    observer.observe(document, { childList: true });
+    return;
+  }
 
 ${shimSource(version)}
   // ===== 2. 内容样式（与扩展版 css/content.css 同一份）=====

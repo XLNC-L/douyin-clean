@@ -137,7 +137,13 @@ if (cs && Array.isArray(cs.js)) {
   if (iDefaults < 0 || iSettings < 0) bad('内容脚本缺少 defaults.js / settings.js');
   else if (iDefaults > iSettings) bad('defaults.js 必须排在 settings.js 之前');
   else if (iSettings > iMain) bad('settings.js 必须排在 main.js 之前');
-  else pass('内容脚本顺序正确');
+  else {
+    const filter = cs.js.indexOf('js/filter.js');
+    const deps = ['js/feed-signals.js', 'js/feed-popups.js'];
+    if (filter < 0 || filter >= iMain || deps.some(f => cs.js.indexOf(f) <= iSettings || cs.js.indexOf(f) >= filter)) {
+      bad('内容脚本顺序应为 settings → feed-signals 和 feed-popups → filter → main');
+    } else pass('内容脚本顺序正确');
+  }
 }
 
 // 8) 油猴版构建产物：存在且与源码一致、语法通过、版本号对齐

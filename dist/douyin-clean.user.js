@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         抖音净播 · Douyin Clean
 // @namespace    https://github.com/XLNC-L/douyin-clean
-// @version      2.3.0
+// @version      2.3.1
 // @description  自动最高清晰度（含 4K）、带货广告与直播过滤、失焦暂停、纯净布局、视频底部进度条（可开关换色），并强制隐藏 AI 抖音入口。事件驱动实现，刷视频不卡顿。
 // @author       XLNC-L
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFSUlEQVR4nN2aW2wUVRjHf2fO7G633bKtLa0QQCBcTCPFGrzfEhUw+GQQ5cknY4IanggPJpKgIUqID2hIjIlEHwxqjMGooTE+iHJJCDE+KA0Xa6EoKKX0Qrvt7pz5zDk7bRalKtvdpeVLvt2Z3bn8/+e7njMDV4ou2F4KbAUOA71ACEiFNIzueTjCsHQCjFcFXw/sBAYqCFj+QwciTPUTkRj7YQVwsuDEADAVHn0psIKJMIz9djLCeAWJsY22glHPXifQ8i9ksgXWaCvE7gF1QGd0QG4KAJYJdAxbZ4TZYnfy1jQAL3/DaDE7WQRkrqOvSxHuZCLMi6wJngWqoj8VpRClQGvw8hbWSqFLdGnyGCXCbLFzpICVTBM1EeYjlk0fkC6JBezIi6Dr66hqu4Ns9xlyv3RyX/ImfBSHhnsIxN5m0iIR1v6xndKo1u67+rFH5DYRad79rtv/Y/lTIsuelpTni4dyWqp7eqUYjn+Oj5AzWapXrSTZ0sKF7m4knmRj42JCe19l819pYsKjHKI88ATd0MCCr7+kbv0T0NPDtqZWts++HSXiiGjrclOSgAsHhUhIormZ5K6XUW+8hGjYnF7C/sUraUnMwMjkSZTNhRQe2ZOnMD0X0SZkZP1qej98DRpquF+nObxkNWtqZzkSk3Gn8hAIDQqfoX3tdD66mlzXWQKTY13LXPbu2gRxzQzx+Gz+g7Ql6xAEr0hLlM2FrOjaFJePdTC4bhOJo8e5GAQ817qYzQ8sINd3iUSsitebl7l0kv+YYgQwoavGeiDD6IZtcPwUTeKzY/ks3uw57urGXckGGv2EC2o15QhYCUOorSH47Rz9ez5BlKKxeTbvjZzF5EZI6xiNOu4OVUVQKD+BMRK+T3Cm23mKNoaLGAbDnAvg3CSqc2UIWLEgbYNnDCMn7MQK4p7P+SDD74FtLG0YyBQl4PrHkKo7V6C1ZnDv5yz0ElRXpdk3eJ5MaFw9KMYOPpUQE+KlUgzs+Zjc6V+RI0c5o+Js7jrIV/1n3SHFelFlCNjClkgwfPAAQwcPOINckCw7/jw2fojrkaZ6DHh+HOXnx8yS8FUxeaecFrDVNKqoqkDHJQyRMBifUgUlmBuUhoDNLhZMkAenRdxiTlaKySuVJmDnvcbO8CCWTpPzFIO+T8peXMcYVV5R6bEyBCz4MKTm8VU0vLCBkWUttPoxns9keQihZuYiemc9zM1+ksHsSNENW3kIROAbt75C05atDBCwJpvlHeWTcANu48EjFasBpTFlsoJfzElKa8QYUmufZOaWVxke6GEO8LZfRYIcgQnR8YTjYCTEL7JRKxsBO9Oy2aZ+44uoMMuQCM/EEqSUcsFr06Mb8JydF1hRDIfGVdxSi3fNZ1hwoeDVpojNvwUJRlHaYz75ViAPOD9xl44uQjv/9Tw6RgfISlh0y1DyQia5AAkCh9Vl0LF1Dtd5xqCvD9n/A2EyjieK3Ze63HmldiWv2K5SMhky336HTtTiGcP3Qc59e77GVCUJdn6EnD5HoraeL3o7+bS/27XOJVrYukKufUFJKae6uUnmftMut4ajslAC2SNGzKU+ke0fiCxZK0Hrenl/zt1S7fliPSqKjJKqKno2Gi0jWkneew/+vHkMDfaz9McOWs5fxk/X8lOmj59H3OrfePtQalGTum4BiYnEuo2UsRarSS/uWhKe5xayXNtsu86IVCjFt8n/d3HXBvGJAp+6drFgjXEZyRa3MAxdoFotE3gK8J6wBNrL6KLlEokwt0/7R0zcCA/5vOn+mFVP9wfd0/5VgxviZQ+u8se0eN3mL9k9m1fKFsTLAAAAAElFTkSuQmCC
@@ -22,15 +22,26 @@
 // @connect      raw.githubusercontent.com
 // ==/UserScript==
 
-/* 抖音净播 · 油猴版 v2.3.0
+/* 抖音净播 · 油猴版 v2.3.1
  * 由 scripts/build-userscript.mjs 从扩展源码生成，请勿手改；
  * 改功能请改 js/ 与 css/ 下的源文件后重新运行构建脚本。
  */
-(function () {
+(function initDouyinClean() {
   'use strict';
 
+  // 个别脚本管理器在 html 节点出现前就执行 document-start。
+  if (!document.documentElement) {
+    const observer = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      observer.disconnect();
+      initDouyinClean();
+    });
+    observer.observe(document, { childList: true });
+    return;
+  }
+
   // ===== 1. chrome.* 兼容层（用油猴 GM_* 实现，内容脚本源码无需改动）=====
-  const __VERSION = '2.3.0';
+  const __VERSION = '2.3.1';
   const __syncPrefix = 'dyc.sync.';
   const __localPrefix = 'dyc.local.';
   const __storageListeners = [];
@@ -175,9 +186,8 @@
  * 性能红线（下面所有模块都必须遵守）：
  * 1) 视觉改动全部交给静态 CSS；运行时唯一的样式写入是底部进度条的
  *    transform: scaleX() 与一次性的颜色变量，前者走合成层，不触发重排；
- * 2) 不做列表轮询、不全站监听。唯一的定时器是 main.js 里 2 秒一次的视频身份看门狗，
- *    只比对 <video> 引用与卡片文案指纹；导航逐项隐藏用的是 #douyin-navigation 内的
- *    局部 MutationObserver（custom / off 模式启用），不会观察整页；
+ * 2) 不轮询整张列表。过滤只观察轮播区域的活动标记，小窗清理只在信息流开关开启时运行。
+ *    主控定期核对当前视频，在媒体事件之外补上换片检测。
  * 3) 刷视频的时机只来自媒体事件（loadedmetadata / play 捕获阶段），事件驱动；
  *    进度条用 requestAnimationFrame 逐帧读 currentTime，同样不是定时器；
  * 4) 鼠标事件 passive，且每帧最多处理一次，只切换一个 class；
@@ -187,7 +197,7 @@
   'use strict';
 
   const D = (window.__DYC = {
-    VER: '2.3.0',
+    VER: '2.3.1',
     debug: false,
 
     // 视频代次：每换一条视频 +1。
@@ -231,7 +241,7 @@
   //   feed   - 竖向信息流，可以切下一条（广告过滤 / 切条）
   //   player - 有播放器，可以做清晰度 / 进度线 / 浮层显隐（详情页、影院、短剧、合集）
   // 左侧导航与顶栏精简本来就是全站生效，不需要额外能力。
-  const FEED_ROOTS = new Set(['jingxuan', 'recommend', 'following', 'friend', 'discover', 'hot', 'channel']);
+  const FEED_ROOTS = new Set(['recommend', 'follow', 'following', 'friend', 'discover', 'hot', 'channel']);
   const PLAYER_ROOTS = new Set([
     'video', 'theater', 'cinema', 'movie', 'film',
     'series', 'drama', 'playlet', 'shortplay',
@@ -239,7 +249,7 @@
     // 放映厅（/vs）与 AI 搜索页也可能带播放器
     'vs', 'aisearch',
     // 搜索结果 / 用户主页也有播放器（卡片里点开就播），浮层与进度线同样需要工作
-    'search', 'user'
+    'search', 'user', 'jingxuan'
   ]);
 
   D.routeOf = (path, host) => {
@@ -322,6 +332,10 @@
   // 反而被广告判定点到背后的下一条箭头"。
   D.FEED_CARD_SEL = '[data-e2e="feed-item"], [data-e2e="feed-active-video"], .slider-video';
 
+  // 优先取外层卡片。内层 .slider-video 常常只有播放器，没有视频 ID 和作者信息。
+  D.feedCard = v => v?.closest('[data-e2e="feed-active-video"], [data-e2e="feed-video"], [data-e2e="feed-item"]') ||
+    v?.closest('.slider-video') || null;
+
   // 播放器根节点。真机（2026-10）上抖音详情页的播放器根是
   // 「xgpUb0ay basePlayerContainer ...」这类哈希类名，**不带 .xgplayer / .douyin-player**，
   // 只按旧选择器会退回到 <video> 的父节点，进度线/控制条的位置就不对了。
@@ -373,7 +387,8 @@
     const area = D.visibleArea(v);
     if (area < 120 * 90) return false;          // 小预览 / 缩略图一律不算
     const host = v.closest(D.CHAT_HOST_SEL);
-    if (host) {
+    // 抽屉导航会给 html 添加 dyc-nav-drawer，根节点永远不是消息浮层。
+    if (host && host !== document.documentElement && host !== document.body) {
       // aside 也可能是右侧面板 / 悬停预览：要求够大才算前台
       if (host.tagName === 'ASIDE' && area < 280 * 200) return false;
       return true;
@@ -403,7 +418,7 @@
     qualityCap: 'max',
     filter: true,           // 广告 / 带货过滤 + 直播小窗清理
     live: true,             // 推荐流中的直播间自动跳过
-    respectBack: true,      // 手动滑回被跳过的广告 / 直播后，这一条不再自动跳过
+    respectBack: true,      // 手动滑回后，当前页面刷新前放行这一条广告或直播
     pause: true,            // 失焦自动暂停
     overlay: true,          // 标题 / 互动栏自动隐藏
     hideGame: true,         // 隐藏左下角游戏推广卡片（暂停时出现的也一起隐藏）
@@ -851,18 +866,12 @@
         });
         return;
       }
-      if (msg.type === 'dyc:clear-noskip') {
-        const cleared = (D.filter && D.filter.clearNoSkip) ? D.filter.clearNoSkip() : 0;
-        sendResponse({ cleared });
-        return;
-      }
       if (msg.type !== 'dyc:get-state') return;
       sendResponse({
         version: D.VER,
         settings: D.settings,
         navItems: D.nav ? D.nav.labels() : [],
         headerItems: D.header ? D.header.labels() : [],
-        noSkip: (D.filter && D.filter.noSkipCount) ? D.filter.noSkipCount() : 0,
         page: location.pathname
       });
     });
@@ -924,7 +933,7 @@
 
   function cardOf(video) {
     if (!video) return null;
-    return video.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"], .slider-video');
+    return D.feedCard(video);
   }
 
   function descOf(card) {
@@ -1643,6 +1652,9 @@
   function cardOf(v, vr) {
     const direct = v.closest('.slider-video');
     if (direct) return direct;
+    // 详情页没有 .slider-video，延迟补标时也可能没有传入矩形。
+    if (!vr) vr = v.getBoundingClientRect();
+    if (!vr.width || !vr.height) return null;
     let node = v.parentElement;
     let best = null;
     for (let i = 0; i < 8 && node && node !== document.body; i++, node = node.parentElement) {
@@ -2707,8 +2719,8 @@
 
   async function attempt(id, gen0) {
     // 早退时必须把排队标记清掉，否则这条视频再也排不上队
-    if (!enabled() || running || got4K || id !== job) { queuedGen = -1; return; }
-    if (gen0 !== qGen) { queuedGen = -1; return; }          // 视频已经换了，这一轮作废
+    if (id !== job || gen0 !== qGen) return;
+    if (!enabled() || running || got4K) { queuedGen = -1; return; }          // 视频已经换了，这一轮作废
     if (!D.route.player) { queuedGen = -1; return; }
 
     const v = (curVideo instanceof HTMLVideoElement) ? curVideo : D.playingVideo();
@@ -2731,13 +2743,13 @@
     openMenu(g);
     for (let i = 0; i < 6 && !itemsOf(g).length; i++) {
       await D.sleep(250);
-      if (id !== job) { closeMenu(g); queuedGen = -1; return; }
+      if (id !== job) { closeMenu(g); return; }
     }
     if (!itemsOf(g).length) {
       closeMenu(g);
       queuedGen = -1;
       // 档位表可能还没请求回来：1.5 秒后再排一次，别像上一版那样一次失败就彻底不管
-      setTimeout(() => { if (!got4K && !running) D.quality.schedule(v); }, 1500);
+      setTimeout(() => { if (id === job && !got4K && !running && v.isConnected) D.quality.schedule(v); }, 1500);
       return D.log('quality: 档位列表还没建好（按钮点了但没渲染出档位）');
     }
     D.log('quality: 档位节点', itemsOf(g).length, '个');
@@ -2745,7 +2757,8 @@
     // 弹层从这里一直保持展开到 finally，中途绝不收起：
     // 收起会触发抖音卸载 .virtual 里的档位节点，之后再点按钮时已经完全找不到 item。
     const s = await stableSnap(g);
-    if (id !== job || got4K) { closeMenu(g); queuedGen = -1; return; }
+    if (id !== job) { closeMenu(g); return; }
+    if (got4K) { closeMenu(g); queuedGen = -1; return; }
 
     // 清晰度上限：面板可选「最高 / 1080P / 720P」，默认最高。
     // 上限不仅限制我们往上切，也用于把已经更高的画质主动降下来——
@@ -2793,6 +2806,7 @@
         const budget = top.rk >= R4K ? 15000 : 8000;
         D.log('quality: 菜单已是', s.cur, '，等换流（最多', budget / 1000, '秒）');
         const after = await waitFor(v, top.nom, budget, id);
+        if (id !== job) return;
         if (top.nom > 0 && after >= top.nom * 0.9) {
           maxedGen = gen0;
           if (after >= 3400) {
@@ -2826,6 +2840,7 @@
 
           const budget = row.rk >= R4K ? 15000 : 8000;
           const after = await waitFor(v, row.nom, budget, id);
+          if (id !== job) return;
           const nowCur = currentOf(g);
 
           // 达标：停手（只有实测到 4K 才整场 stop）
@@ -2865,10 +2880,12 @@
       }
     } finally {
       closeMenu(g);
-      running = false;
-      queuedGen = -1;
-      lastDone = Date.now();
-      flushPending();
+      if (id === job) {
+        running = false;
+        queuedGen = -1;
+        lastDone = Date.now();
+        flushPending();
+      }
     }
   }
 
@@ -2885,9 +2902,9 @@
       // 以前 got4K 是整场会话一次性的 —— 只要有任何一条视频到过 4K，
       // 后面所有视频都不再调清晰度，这正是"后面的视频不往高画质切"的原因。
       if (D.gen !== qGen) {
+        // 清晰度切换可能等待数秒。换卡就使旧任务失效，避免操作新卡的菜单。
+        this.reset();
         qGen = D.gen;
-        got4K = false;
-        dead.clear();
       }
       if (got4K) return;
       // 这条视频已经确认过"实测已是最高档"：别再重复点开档位菜单
@@ -2939,7 +2956,7 @@
         组件: !!g,
         当前: g ? currentOf(g) : null,
         档位: rows.map(r => r.txt + (r.selected ? '(当前)' : '') + (isDead(r.txt) ? '(冷却)' : '')),
-        实测: actualMax(v) + 'p',
+        实测: v?.videoWidth && v.videoHeight ? v.videoWidth + '×' + v.videoHeight : '未就绪',
         已到4K: got4K,
         组件结构: g ? g.outerHTML.replace(/\s+/g, ' ').slice(0, 800) : ''
       };
@@ -2964,34 +2981,8 @@
 
 
 
-  /* ---------- js/filter.js ---------- */
-/* 广告 / 带货视频过滤 + 头像旁直播小窗清理
- *
- * 重要教训（上一版的两个 bug 都在这里）：
- * - 以前命中后执行 video.muted = true + video.pause()。抖音前端是同一个 <video> 元素
- *   在不同视频间复用，muted 一旦置 true 就会一直静音下去；误判时也会表现为"莫名暂停"。
- *   所以现在**绝不改 muted、绝不 pause**，命中只做一件事：切到下一条。
- * - 判定范围也收紧：只认视频卡片里"小尺寸的广告/推广/赞助徽标"，不再扫 body、不再靠 URL 猜。
- * 另外加了冷却：1.5 秒内最多跳过一条，避免误判时连环跳视频。
- *
- * 直播：v1.8.0 起推荐流里的直播间也会自动跳过（面板里可单独关闭）。
- * v1.9.11 把直播判定拆成硬信号 / 软信号：直播间链接、LivePlayer_、直播时间标签、
- * 「直播中 / 进入直播间」徽标单独命中即可；只有「直播」字样或「1.2万观看」这类
- * 软信号时，必须两条同时成立才判，避免把"讲直播的普通视频"误跳。
- *
- * 带货：这类视频没有"广告"徽标，最稳的标志是画面左下角那颗"购物 / 商品名"小卡片
- * （位置固定、不随画面变化、也不会隐藏），其次是电商账号名。
- * v1.9.11 把文字判据分级：强信号（广告徽标、带分隔符的购物卡片）单独命中即跳过；
- * 弱信号（只有价格、只有购买按钮、只有营销话术）必须凑够两条不同种类，
- * 否则"¥19.9 三件套开箱"这种普通视频会被误跳。
- *
- * 状态跟着"当前这条视频"走，不挂在 <video> 元素上 —— 抖音始终复用同一个元素播放
- * 所有视频，状态挂在元素上会导致第一条视频判满次数后，后面全部视频被直接放过。
- *
- * 头像旁弹出的"直播/推广小窗"自动关闭：小窗不是列表里的视频，但右上角有原生关闭按钮。
- * 开销控制：页面里的 <video> 本来就只有几个，先按"小尺寸非主视频"找；
- * 这一步没结果时才做一次低频（10 秒最多一次）的文档级关闭按钮查询。
- */
+  /* ---------- js/feed-signals.js ---------- */
+/* 信息流卡片、身份和广告 / 直播识别。只读 DOM，不触发切换。 */
 (() => {
   const D = window.__DYC;
   if (!D) return;
@@ -3001,8 +2992,6 @@
   // 评论区是用户主动打开的面板：里面的"广告/推广"字样、¥价格、店铺名都不是视频本身，
   // 必须排除出扫描范围，否则打开评论后很容易把正常视频判成带货。
   const COMMENT_PANEL_SEL = '[data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"]';
-  // popup 设置：关闭后既不判定也不关闭小窗
-  const enabled = () => !D.settings || D.settings.filter !== false;
   // 带货视频没有"广告"徽标，但左下角会有"购物"卡片、账号名常是"XX旗舰店/专卖店"
   // 卡片样式：购物车图标 + "购物/商品名"，所以关键词后面通常紧跟分隔符；没有分隔符时
   // 必须带图标才算，避免把"购物分享"这种普通文案误判成带货。
@@ -3036,114 +3025,10 @@
   const LIVE_LINK_SEL = 'a[href*="live.douyin.com"], a[href*="/live/"]';
   const LIVE_PLAYER_SEL = '[class*="LivePlayer_"], [class*="webcast-chatroom"]';
   const LIVE_MARK_SEL = '[data-e2e*="live-room"], [data-e2e*="livecard"], [data-e2e*="web_live"]';
-  // 连续跳过这么多条直播后先停一下，避免推荐流全是直播时无限切。
-  // 原来只给 5 条，实测正常推荐流里连着六七条直播很常见，数到 5 就进 20 秒冷却，
-  // 用户感受到的就是"忽然不跳了"。放宽到 15，并把冷却压到 10 秒。
-  const MAX_LIVE_STREAK = 15;
-  let liveStreak = 0;
-  let liveCooldownUntil = 0;     // 直播冷却截止时间：冷却期内不再跳直播，也不重判
-  // 抖音复用同一个 <video> 元素播放所有视频，判定状态不能挂在元素上：
-  // 元素上的计数一旦用满、或已判成广告，后面所有视频都会被直接放过。
-  // 也不能用 duration / currentSrc 当身份：抖音大量视频是 MSE 流，
-  // duration 常为 Infinity、currentSrc 常为空串，所有这类视频会撞成同一个 key，
-  // 判定次数攒满后整条推荐流都不再检查（历史 bug，表现为"广告从不跳"）。
-  // 现在统一用 main.js 维护的代次 D.gen：每换一条视频 +1。
-  let st = { gen: -1, passes: 0, blocked: false, last: 0, retryAt: 0, firstAt: 0, skipFail: 0, hitAt: 0 };
-  let lastSkip = 0;
-  // 复核定时器只保留一条链：媒体事件和看门狗都会调 judge，各自再排定时器的话，
-  // 60 秒窗口内会叠出多条并行的扫描链，白白多耗 CPU。
-  let judgeTimer = 0;
-  // 命中但视频处于暂停状态时的"待跳"记录：暂停中不切走（暂停层里常带推荐 / 商品卡，
-  // 切走会让用户觉得"暂停被取消"），但也不能像旧版那样直接放弃并永久 blocked。
-  // 恢复播放后由 main.js 的 2 秒看门狗调用 retryPending() 补跳。
-  let pendingSkip = null;
-
-  // ---------- 判定诊断日志 ----------
-  // 「该跳没跳」带随机性（容器晚到 / 布局瞬时异常 / 切条被手动操作打断），
-  // 只靠现场重试很难抓到。这里把关键节点记进环形缓冲，用户在 popup 里
-  // 一键复制，就能把当时的现场发回来，不用打开 DevTools。
-  // 只记关键节点和"结构发生变化的未命中"，不记每一次扫描 ——
-  // 单条视频 60 秒窗口内有 120 次扫描，全记会把有用记录挤掉。
-  const DIAG_MAX = 600;
-  let diag = [];
-  let diagSeq = 0;
-  let lastMissKey = '';
-
-  function diagAdd(kind, data) {
-    diag.push(Object.assign({ n: ++diagSeq, t: Date.now(), kind }, data || {}));
-    if (diag.length > DIAG_MAX) diag.splice(0, diag.length - DIAG_MAX);
-  }
-
-  // 判定依赖的结构快照：视频尺寸、时长、是否在播、在播视频是否对得上、
-  // 卡片里的 feed-live 容器尺寸、LivePlayer 容器是否存在。
-  // 这些正是"第一次不跳、划回才跳"时最需要比对的东西。
-  function snapOf(video) {
-    const out = { gen: D.gen, passes: st.passes, blocked: st.blocked };
-    if (!video || !video.getBoundingClientRect) return out;
-    const vr = video.getBoundingClientRect();
-    out.vw = Math.round(vr.width);
-    out.vh = Math.round(vr.height);
-    out.paused = video.paused;
-    const d = video.duration;
-    out.dur = d === Infinity ? 'inf' : (typeof d === 'number' && isFinite(d) ? Math.round(d * 10) / 10 : String(d));
-    out.same = D.playingVideo() === video ? 1 : 0;
-    out.livePlayer = video.closest(LIVE_PLAYER_SEL) ? 1 : 0;
-    const card = video.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"]') || video.parentElement;
-    out.live = [];
-    if (card) {
-      let n = 0;
-      for (const el of card.querySelectorAll('[data-e2e="feed-live"]')) {
-        if (++n > 5) break;
-        const r = el.getBoundingClientRect();
-        out.live.push(Math.round(r.width) + 'x' + Math.round(r.height));
-      }
-    }
-    return out;
-  }
-
-  // ---------- 手动返回过的不再自动跳过 ----------
-  // 需求：自动跳过的广告 / 直播，如果用户又手动滑回来了，说明他其实想看，
-  // 之后遇到这一条不再跳，避免"感兴趣的内容被略过"。
-  // 身份用视频 ID（data-e2e-vid），存 chrome.storage.local，最多保留 200 条。
-  const NO_SKIP_KEY = 'dyc_noSkip';
-  const NO_SKIP_VER_KEY = 'dyc_noSkipVer';
-  // 名单判定规则换代：旧版会在每次判定里隐式比对身份，抖音切条后的回吸 /
-  // 预加载旧 <video> 都会被当成"用户手动返回"，把大量直播和广告误拉黑，
-  // 表现就是"刷着刷着直播再也不跳了"。换新规则时清掉旧名单（一次性）。
-  const NO_SKIP_VER = 2;
-  const NO_SKIP_MAX = 200;
-  const respectBack = () => !D.settings || D.settings.respectBack !== false;
-  let noSkip = new Set();
-  let pendingBack = null;          // { vid, at, gen }：刚刚被自动跳过的那条
-  let userBack = null;             // { vid, at }：用户确实手动滑回来的那条
-
-  function saveNoSkip() {
-    try {
-      const list = Array.from(noSkip).slice(-NO_SKIP_MAX);
-      noSkip = new Set(list);
-      chrome.storage.local.set({ [NO_SKIP_KEY]: list });
-    } catch (e) { /* 忽略 */ }
-  }
-
-  try {
-    if (chrome.storage && chrome.storage.local) {
-      chrome.storage.local.get({ [NO_SKIP_KEY]: [], [NO_SKIP_VER_KEY]: 0 }, res => {
-        if ((res && res[NO_SKIP_VER_KEY] || 0) < NO_SKIP_VER) {
-          noSkip = new Set();
-          chrome.storage.local.set({ [NO_SKIP_KEY]: [], [NO_SKIP_VER_KEY]: NO_SKIP_VER });
-          D.log('filter: 旧版"手动返回"名单不可信，已清空');
-          return;
-        }
-        noSkip = new Set((res && res[NO_SKIP_KEY]) || []);
-        D.log('filter: 已载入不再跳过的视频', noSkip.size, '条');
-      });
-    }
-  } catch (e) { /* 忽略 */ }
 
   // 全屏直播容器：宽度占卡片 6 成、高度过半才算。
   // 内嵌直播小窗实测 337×189，远小于卡片，不参与身份判定。
-  function liveCardBox(video) {
-    const card = video.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"], .slider-video') || video.parentElement;
+  function liveCardBox(card) {
     if (!card) return null;
     const cr = card.getBoundingClientRect();
     let best = null;
@@ -3158,150 +3043,34 @@
     return best;
   }
 
-  function vidOf(video) {
-    if (!video) return '';
-    // 直播间必须优先用作者名当身份。
-    // 直播卡片里同样挂着 .video-info-detail（作者名 + 时间 + 标题），
-    // 以前先取文案会得到 "T:@作者 · 时间 标题"，而写入「不再跳过」名单时
-    // 取到的可能是 "L:作者" —— 两个身份对不上，名单永远不命中，
-    // 表现就是用户反馈的"手动返回后还是跳"（实测名单里已有 L:瑞幸咖啡 仍照跳）。
-    const liveBox = liveCardBox(video);
-    if (liveBox) {
-      const raw = String(liveBox.innerText || '').replace(/\s+/g, ' ');
-      const who = /@([^\s【]+)/.exec(raw);
-      if (who) return 'L:' + who[1].slice(0, 40);
-      const t = raw
-        .replace(/连播|点击或按|进入直播间|直播中|直播已结束/g, '')
-        .replace(/[\d.]+\s*[万亿]?/g, '')
-        .trim();
-      if (t) return 'L:' + t.slice(0, 60);
-    }
-    const card = video.closest('[data-e2e="feed-item"], [data-e2e="feed-active-video"], .slider-video');
-    if (card) {
-      const own = card.getAttribute && card.getAttribute('data-e2e-vid');
-      if (own) return own;
-      const el = card.querySelector && card.querySelector('[data-e2e-vid]');
-      const inner = el && el.getAttribute('data-e2e-vid');
-      if (inner) return inner;
-      // 真机实测（2026-11）：抖音已经不再给卡片写 data-e2e-vid，
-      // 上面的两条恒为空，所以视频 / 广告都退回下面的链接与文案身份。
-      if (card.querySelectorAll) {
-        for (const a of card.querySelectorAll('a[href*="aweme_id="]')) {
-          const m = /aweme_id=(\d{8,})/.exec(a.getAttribute('href') || '');
-          if (m) return m[1];
-        }
-        for (const a of card.querySelectorAll('a[href*="/video/"]')) {
-          const m = /\/video\/(\d{8,})/.exec(a.getAttribute('href') || '');
-          if (m) return m[1];
-        }
-        const desc = card.querySelector('.video-info-detail, [data-e2e*="video-desc"], [data-e2e*="video-info"]');
-        if (desc) {
-          const t = String(desc.innerText || '').replace(/\s+/g, ' ').trim();
-          if (t) return 'T:' + t.slice(0, 50);
-        }
+  function activeCard() {
+    const cards = document.querySelectorAll(D.SEL.activeCard);
+    // 真实推荐直播的结构是 feed-item > feed-live，没有 feed-active-video。
+    // 拉流前即使没有 video，也可以通过覆盖视口的直播容器定位当前槽位。
+    if (!cards.length) {
+      for (const box of document.querySelectorAll('[data-e2e="feed-live"]')) {
+        const slot = box.closest(D.SEL.feedItem);
+        if (slot && D.visibleArea(box) > innerWidth * innerHeight * 0.35 && liveCardBox(slot) === box) return slot;
       }
+      return null;
     }
-    // 兜底：直播容器不在卡片里（更外层包裹）时，只有包住 video 且尺寸够大才认
-    let live = video.closest('[data-e2e="feed-live"]');
-    if (live) {
-      const lr = live.getBoundingClientRect();
-      if (lr.width < 400 || lr.height < 300) live = null;
+    if (cards.length === 1) return cards[0];
+    // 有时同一页面还挂着 0×0 的占位卡片。
+    return Array.from(cards).sort((a, b) => D.visibleArea(b) - D.visibleArea(a))[0];
+  }
+
+  function cardId(card) {
+    return card.getAttribute('data-e2e-vid') || card.querySelector('[data-e2e-vid]')?.getAttribute('data-e2e-vid') || '';
+  }
+
+  function activeVideo(card, current) {
+    if (current && card.contains(current) && D.visibleArea(current) >= D.visibleArea(card) * 0.5) return current;
+    let best = null;
+    for (const v of card.querySelectorAll('video')) {
+      if (!best || D.visibleArea(v) > D.visibleArea(best)) best = v;
     }
-    if (live) {
-      const raw = String(live.innerText || '').replace(/\s+/g, ' ');
-      const who = /@([^\s【]+)/.exec(raw);
-      if (who) return 'L:' + who[1].slice(0, 40);
-      const t = raw
-        .replace(/连播|点击或按|进入直播间|直播中|直播已结束/g, '')
-        .replace(/[\d.]+\s*[万亿]?/g, '')
-        .trim();
-      if (t) return 'L:' + t.slice(0, 60);
-    }
-    return '';
+    return best;
   }
-
-  // 「自动跳过之后，用户又滑回来」= 他其实想看这条，之后不再跳。
-  // 旧版依赖「刚跳过的那一条 + 代次必须变过 + 固定时刻身份完全一致」，条件太苛刻：
-  // 用触摸板、点抖音自带的上下切换箭头、或者直播作者名晚渲染，都会漏记 ——
-  // 用户感受到的就是"手动返回后还是跳"。
-  // 现在改成两段式：
-  //   ① 每次切条确认成功，都把这条 vid 记进「最近跳过」队列（60 秒有效）；
-  //   ② 任何一次用户操作（滚轮 / 按键 / 按下 / 触摸）后，在 0 / 0.9 / 2.2 秒
-  //      各比对一次"当前在播的 vid"，命中队列就写进"不再跳过"名单。
-  const recentSkips = [];
-  let lastBackCheck = 0;
-
-  function noteSkipped(vid) {
-    if (!vid) return;
-    recentSkips.push({ vid, at: Date.now() });
-    if (recentSkips.length > 12) recentSkips.shift();
-  }
-
-  function markUserBack() {
-    if (!respectBack()) return;
-    const now = Date.now();
-    while (recentSkips.length && now - recentSkips[0].at > 60000) recentSkips.shift();
-    if (!recentSkips.length) return;
-    // 滚轮是连续事件，节流一下，避免一次滑动排几十组定时器
-    if (now - lastBackCheck < 400) return;
-    lastBackCheck = now;
-
-    const tryMark = () => {
-      const v = D.playingVideo();
-      if (!v) return false;
-      let vid = vidOf(v);
-      if (!vid) {
-        // 直播作者名、相关搜索文案都可能晚一帧才渲染，活动卡片里的每个 video 再比一遍
-        const card = document.querySelector('[data-e2e="feed-active-video"]');
-        if (card) {
-          for (const el of card.querySelectorAll('video')) {
-            const x = vidOf(el);
-            if (x) { vid = x; break; }
-          }
-        }
-      }
-      if (!vid) return false;
-      const hit = recentSkips.some(x => x.vid === vid);
-      if (!hit) return false;
-      // 3 秒内的即时豁免：judge 里还会用到 userBack，避免"刚滑回来又被判一次"
-      userBack = { vid, at: Date.now() };
-      if (!noSkip.has(vid)) {
-        noSkip.add(vid);
-        saveNoSkip();
-        D.log('filter: 用户手动滑回，之后不再跳', vid);
-        diagAdd('manual-back', { vid: vid.slice(0, 24) });
-      }
-      return true;
-    };
-
-    if (tryMark()) return;
-    setTimeout(tryMark, 900);
-    setTimeout(tryMark, 2200);
-  }
-
-  window.addEventListener('wheel', markUserBack, { capture: true, passive: true });
-  window.addEventListener('keydown', markUserBack, true);
-  window.addEventListener('pointerdown', markUserBack, true);
-  window.addEventListener('touchstart', markUserBack, { capture: true, passive: true });
-
-  // 「用户刚动过手」的标记：命中后是三段式切条（点箭头 -> 复核 -> 追加滚动），
-  // 中间有几次 500ms 的排队复核。用户如果在这个空档自己滑了一下，
-  // 排队的复核还会继续执行，观感就是"我手动操作了，它又自己跳"。
-  // 所以只要检测到真实手势，就让排队中的切条放弃。
-  let lastUserAct = 0;
-  let lastDoneAt = 0;              // 上次切条成功的时刻
-  const noteUserAct = () => { lastUserAct = Date.now(); };
-  window.addEventListener('wheel', noteUserAct, { capture: true, passive: true });
-  window.addEventListener('keydown', noteUserAct, true);
-  window.addEventListener('touchstart', noteUserAct, { capture: true, passive: true });
-  window.addEventListener('pointerdown', noteUserAct, true);
-
-  function cardOf(video) {
-    return video.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"], .slider-video') ||
-      video.parentElement || document.body;
-  }
-
-  const liveEnabled = () => !D.settings || D.settings.live !== false;
 
   function visibleBox(el) {
     if (!el || !el.getBoundingClientRect) return false;
@@ -3332,16 +3101,21 @@
     return parseFloat(cs.opacity || '1') < 0.15;
   };
 
-  function textSignals(root, vr) {
+  // 只允许信息流外部的独立浮层参与全页兜底，排除前后卡片残留的商品按钮。
+  const CARD_SEL = D.FEED_CARD_SEL + ', [data-e2e="feed-video"]';
+  function textSignals(root, vr, externalOnly = false) {
     const out = { strong: '', weak: [] };
     if (!root || !root.querySelectorAll) return out;
     const weak = new Set();
     let n = 0;
     for (const el of root.querySelectorAll('span, div, i, em, b, p, a')) {
       if (++n > 900) break;
-      if (el.closest(COMMENT_PANEL_SEL)) continue;
       const t = D.textOf(el);
       if (!t || t.length > 24) continue;
+      if (externalOnly && !(BADGES.includes(t) || /^(购物|商品)/.test(t) ||
+          SHOP_CHIP_RE.test(t) || PROMO_CTA_RE.test(t))) continue;
+      if (externalOnly && el.closest(CARD_SEL)) continue;
+      if (el.closest(COMMENT_PANEL_SEL)) continue;
 
       const r = el.getBoundingClientRect();
       const boxOk = (maxW, maxH) => r.width >= 6 && r.height >= 6 &&
@@ -3393,11 +3167,12 @@
   }
 
   // 商品卡容器：类名固定带 shop-anchor（新旧播放器都一样），这是最稳的判据
-  function shopAnchorHit(root, vr) {
+  function shopAnchorHit(root, vr, externalOnly = false) {
     if (!root || !root.querySelectorAll) return '';
     let n = 0;
     for (const el of root.querySelectorAll('[class*="shop-anchor"], [class*="shopAnchor"]')) {
       if (++n > 4) break;
+      if (externalOnly && el.closest(CARD_SEL)) continue;
       if (el.closest(COMMENT_PANEL_SEL)) continue;
       const r = el.getBoundingClientRect();
       if (r.width < 40 || r.height < 16) continue;
@@ -3493,9 +3268,9 @@
     return '';
   }
 
-  function detect(video) {
+  function detect(video, card = D.feedCard(video) || video.parentElement) {
+    if (!video) return adBadgeHit(card) || attrHit(card);
     const vr = video.getBoundingClientRect();
-    const card = cardOf(video);
 
     // 0) 手动屏蔽规则（你自己按 Alt+Shift+X 标记过的话题 / 作者），优先级最高
     const manual = (D.rules && D.rules.match) ? D.rules.match(card) : '';
@@ -3531,9 +3306,9 @@
     //    退一步在整页找"贴着视频画面"的商品卡 —— 它固定在左下角，不随画面变化。
     //    这里只认强信号，避免把页面别处的价格 / 营销文案算到这条视频头上。
     if (card !== document.body) {
-      hit = shopAnchorHit(document.body, vr);
+      hit = shopAnchorHit(document.body, vr, true);
       if (hit) return hit;
-      const page = textSignals(document.body, vr);
+      const page = textSignals(document.body, vr, true);
       if (page.strong) return page.strong;
     }
     return '';
@@ -3546,9 +3321,13 @@
   //   1) 直播链接 / 直播标记必须包住当前视频或播放器；
   //   2) 播放器本身必须是 LivePlayer_ / webcast-chatroom，或控制条显示直播时间标签；
   //   3) 不再用「直播中 / 正在直播 / 进入直播间」文字单独判定。
-  function liveHit(video) {
-    if (!liveEnabled()) return '';
-    const card = video.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"]') || cardOf(video);
+  function liveHit(video, card = D.feedCard(video) || video.parentElement) {
+    // 首屏拉流前可能只有直播容器，必须覆盖活动卡片的大部分。
+    if (!video) {
+      const box = liveCardBox(card);
+      const rect = card.getBoundingClientRect();
+      return box && visibleBox(box) && D.visibleArea(box) > rect.width * rect.height * 0.5 ? '直播(全屏直播)' : '';
+    }
     const livePlayer = video.closest(LIVE_PLAYER_SEL);
     const player = video.closest('.xgplayer, .douyin-player, [class*="basePlayerContainer" i]') || null;
 
@@ -3614,15 +3393,11 @@
         if (fr.width < 500 || fr.height < 300) continue;
         // 容器必须在视口内（卡片容器里可能带着预加载、在屏幕外的直播卡片）
         if (fr.right < 0 || fr.left > window.innerWidth) continue;
-        const ox = Math.min(fr.right, vr.right) - Math.max(fr.left, vr.left);
-        const oy = Math.min(fr.bottom, vr.bottom) - Math.max(fr.top, vr.top);
-        if (vr.width > 0 && vr.height > 0) {
-          // 盖住视频画面的大部分才算直播间（小窗只占右下角一小块）
-          if (ox > vr.width * 0.6 && oy > vr.height * 0.5) return '直播(全屏直播)';
-        } else if (ox > fr.width * 0.6 && oy > fr.height * 0.4) {
-          // 视频还没出画面（刚滚到这一条）时退回按容器自身算
-          return '直播(全屏直播)';
-        }
+        // 拉流前 video 可能还是 0×0，改用活动卡片作参照，仍要求真实覆盖。
+        const ref = vr.width && vr.height ? vr : liveCard.getBoundingClientRect();
+        const ox = Math.min(fr.right, ref.right) - Math.max(fr.left, ref.left);
+        const oy = Math.min(fr.bottom, ref.bottom) - Math.max(fr.top, ref.top);
+        if (ox > ref.width * 0.6 && oy > ref.height * 0.5) return '直播(全屏直播)';
       }
     }
 
@@ -3631,440 +3406,19 @@
     return '';
   }
 
-  // 切下一条。三段式：尝试 -> 复核 -> 升级；三次都失败时不再永久放弃。
-  // 旧版的 bug：第三次尝试后直接 return，而 blocked 已经置 true，
-  // 于是一条"点不动"的视频会一直播到用户手动划走，所有后续判定都被 blocked 挡掉。
-  // 第三层也不再发合成 KeyboardEvent：isTrusted=false，抖音的事件委托不接受，等于没有兜底。
-  const SWITCH_TRIES = 3;
-  const SWITCH_RECHECK = 400;        // 每次尝试后多久复核（抖音换片通常在几百毫秒内完成）
-  const SWITCH_MIN_GAP = 500;        // 两次切条之间的最小间隔
-  const SWITCH_RETRY_DELAY = 1000;   // 三次都失败后隔多久重新判定
+  D.feedSignals = { activeCard, activeVideo, cardId, detect, liveHit, LIVE_PLAYER_SEL };
+})();
 
-  // 找承载信息流的可滚动容器（抖音是 scroll-snap，滚一屏会吸附到下一条）
-  function scrollTarget(video) {
-    let node = video && video.parentElement;
-    while (node && node !== document.body) {
-      const cs = getComputedStyle(node);
-      if (/(auto|scroll)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight + 50) return node;
-      node = node.parentElement;
-    }
-    return null;
-  }
 
-  // 离当前视频最近、且可见的"下一条"箭头。页面上可能同时存在多个（含隐藏 /
-  // 旧卡片里的），以前用 querySelector 取第一个经常会点到别的容器 ——
-  // 实测就是"连点三次都没切走"。
-  // 不能再按"距视频左右 260px"筛：评论面板打开时视频只有 1414 宽，
-  // 而箭头在 x≈1996（贴着评论面板左侧），距离 580px，会被整批排除。
-  function nearestArrow(video) {
-    const vr = video.getBoundingClientRect();
-    let best = null;
-    let bestD = Infinity;
-    let n = 0;
-    for (const a of document.querySelectorAll(D.SEL.nextArrow)) {
-      if (++n > 8) break;
-      const r = a.getBoundingClientRect();
-      if (r.width < 8 || r.height < 8) continue;
-      if (r.right <= 0 || r.left >= window.innerWidth) continue;      // 必须在视口内
-      const d = Math.abs((r.top + r.bottom) / 2 - (vr.top + vr.bottom) / 2);
-      if (d > Math.max(vr.height, 240)) continue;                     // 垂直方向大致同一屏
-      if (d < bestD) { bestD = d; best = a; }
-    }
-    return best;
-  }
 
-  // 合成 click 有时不触发抖音的 React 处理，补齐完整指针序列再补一次 click。
-  function clickReal(el) {
-    const r = el.getBoundingClientRect();
-    const opt = {
-      bubbles: true, cancelable: true, composed: true,
-      clientX: r.left + r.width / 2, clientY: r.top + r.height / 2,
-      button: 0, buttons: 1, pointerId: 1, isPrimary: true, pointerType: 'mouse'
-    };
-    try {
-      el.dispatchEvent(new PointerEvent('pointerover', opt));
-      el.dispatchEvent(new PointerEvent('pointerenter', opt));
-      el.dispatchEvent(new PointerEvent('pointerdown', opt));
-      el.dispatchEvent(new MouseEvent('mousedown', opt));
-      el.dispatchEvent(new PointerEvent('pointerup', { ...opt, buttons: 0 }));
-      el.dispatchEvent(new MouseEvent('mouseup', { ...opt, buttons: 0 }));
-      el.dispatchEvent(new MouseEvent('click', { ...opt, buttons: 0 }));
-    } catch (e) {
-      try { el.click(); } catch (e2) { /* 忽略 */ }
-    }
-  }
+  /* ---------- js/feed-popups.js ---------- */
+/* 仅处理信息流里的直播预览和推广小窗，不参与主视频切换。 */
+(() => {
+  const D = window.__DYC;
+  if (!D) return;
 
-  function switchAttempt(video, i) {
-    // 1) 原生"下一条"箭头：和用户点一样走抖音自己的能力。
-    //    第 1、3 次都点箭头，中间夹一次滚动 —— 两种路径都试到，且不同时触发，
-    //    避免"点了箭头又滚一屏"一次跳过两条。
-    if (i !== 1 && i !== 2) {
-      const arrow = nearestArrow(video);
-      if (arrow) {
-        clickReal(arrow);
-        return;
-      }
-    }
-    // 2) 滚动容器滚一屏；第二次多滚 30%，防止 scroll-snap 又吸回原位
-    if (i === 1) {
-      const node = scrollTarget(video);
-      if (node) {
-        try { node.scrollBy({ top: node.clientHeight * 1.3, behavior: 'auto' }); } catch (e) { /* 忽略 */ }
-        return;
-      }
-      try { window.scrollBy({ top: window.innerHeight * 1.3, behavior: 'auto' }); } catch (e) { /* 忽略 */ }
-      return;
-    }
-    // 3) 键盘：抖音网页版支持 ↓ / PageDown 切下一条，容器找不到时用它兜底
-    try {
-      const ke = { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40, bubbles: true, cancelable: true };
-      (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', ke));
-      (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keyup', { ...ke, keyCode: 0 }));
-    } catch (e) { /* 忽略 */ }
-    const node = scrollTarget(video);
-    if (node) {
-      try { node.scrollBy({ top: node.clientHeight, behavior: 'auto' }); } catch (e) { /* 忽略 */ }
-    }
-  }
-
-  // 三次都没切走：清掉 blocked，隔 4 秒重新判定一次（不再永久锁死）。
-  // 同一条视频连续失败 3 轮就停手，避免在"暂停 + 箭头点不动"的场景里每 4 秒反复点一次。
-  function giveUpSwitch(video, genAt) {
-    if (!video || !video.isConnected) return;
-    if (D.gen !== genAt) return;
-    st.skipFail = (st.skipFail || 0) + 1;
-    diagAdd('giveup', { fails: st.skipFail });
-    if (st.skipFail >= 3) {
-      st.blocked = false;
-      D.log('filter: 本条连续切条失败 ' + st.skipFail + ' 轮，先停手（换片后重试）');
-      return;
-    }
-    st.blocked = false;
-    st.passes = 0;
-    st.retryAt = Date.now() + SWITCH_RETRY_DELAY;
-    D.log('filter: 三次切条失败，' + SWITCH_RETRY_DELAY / 1000 + ' 秒后重试');
-    setTimeout(() => {
-      if (!video.isConnected || document.hidden) return;
-      if (D.gen === genAt) judge(video);
-    }, SWITCH_RETRY_DELAY);
-  }
-
-  // 只有"强信号"命中的广告才允许在暂停状态下也直接跳：
-  // 购物卡片容器 / 官方广告标识 / 电商浮层 / 推广按钮，都是平台结构或固定文案，
-  // 不属于暂停层里"相关推荐"那种模棱两可的内容。
-  // 弱信号（靠价格 / 购买按钮 / 营销话术凑两条）在暂停时容易误判，仍然等恢复播放再判。
-  const STRONG_HIT_RE = /^(购物卡片|广告标识|电商浮层|推广浮层|推广按钮|手动屏蔽|ad)/;
-
-  function next(video, force) {
-    // 双保险：用户刚用手势滑回这一条时，之前排队的跳转定时器仍可能打到这儿，
-    // 绕过 judge 里的检查。真正切条前再确认一次，命中就放弃本次跳过。
-    if (respectBack() && video) {
-      const vid = vidOf(video);
-      if (vid && noSkip.has(vid)) return;
-      if (vid && userBack && userBack.vid === vid && Date.now() - userBack.at < 3000) return;
-    }
-
-    // 用户暂停了就别跳：暂停状态下切走视频，观感就是"暂停被取消并划到下一条"。
-    // force=true 表示命中的是强信号，允许在暂停状态直接切（否则广告会一直钉在暂停画面上）。
-    if (video && video.paused && !force) return;
-    // 选择器自检失败时不做破坏性动作，只保留纯视觉改动
-    if (D.safeMode === true) { D.log('filter: 安全模式，本次不跳视频'); return; }
-    const now = Date.now();
-    // 节流不能静默放弃：连续两条广告时，上一条刚跳完 1.2 秒内的这条会被直接丢掉，
-    // 而 blocked 已置真，于是"永远不再跳"。改成到点重试。
-    if (now - lastSkip < SWITCH_MIN_GAP) {
-      const wait = SWITCH_MIN_GAP - (now - lastSkip);
-      st.blocked = false;
-      D.log('filter: 切条节流，' + wait + 'ms 后重试');
-      setTimeout(() => {
-        if (video && video.isConnected && D.gen === st.gen) judge(video);
-      }, wait);
-      return;
-    }
-    lastSkip = now;
-
-    // 记下这一条的身份，但**先不登记**：只有确认真切走了才登记。
-    // 命中即登记的话，切条失败 / 被手动操作打断都会留下一条记录，
-    // 之后用户随手向上滚一下就可能被误记进"不再跳过"名单。
-    const skipVid = respectBack() ? vidOf(video) : '';
-
-    // 暂停态下抖音的"下一条"箭头是隐藏的、滚动容器也不响应 ——
-    // 实测强信号命中后连点三次都没切走。强信号本来就要跳，先恢复播放让切条通道可用。
-    if (video && video.paused && force) {
-      try {
-        const p = video.play();
-        if (p && p.catch) p.catch(() => { /* 自动播放被拒时忽略 */ });
-      } catch (e) { /* 忽略 */ }
-    }
-
-    const genAt = D.gen;
-    const step = i => {
-      if (!video || !video.isConnected) return;
-      switchAttempt(video, i);
-      diagAdd('switch', { i, gen: genAt });
-      setTimeout(() => {
-        // 先看「是不是真的切走了」：切条成功后旧 video 常被抖音直接销毁
-        // （isConnected false），若先判 gone 就会直接 return，永远走不到下面
-        // 的成功分支 —— noteSkipped 从没执行，「刚被跳过的那条」进不了 recentSkips，
-        // 用户手动返回后的"不再跳过"（respectBack）也就完全失效。
-        // 真机 diag 实测（2026-12）：切条后只有 abort why=gone，从没出现过 done。
-        if (D.gen !== genAt) {
-          // 确认真的切走了，才登记"刚被跳过的那条"：用户之后滑回来就进名单
-          if (skipVid) {
-            pendingBack = { vid: skipVid, at: Date.now(), gen: D.gen };
-            noteSkipped(skipVid);
-          }
-          lastDoneAt = Date.now();
-          diagAdd('done', { i, use: 'gen' });
-          return;                                 // 代次变了 = 真的切走了
-        }
-        if (!video || !video.isConnected || document.hidden) {
-          diagAdd('abort', { why: 'gone', i });
-          return;
-        }
-        // 用户在这段排队空档里正在连续操作（滚轮还在滚 / 手指没离开）：收手。
-        // 必须同时解锁，否则命中后的 blocked 会一直卡到换片。
-        // 窗口只要 250ms —— 之前是 900ms，导致"自己划到直播条"也会被当成
-        // 用户干预而放弃，硬生生多等 1.2 秒才重试，这就是"第一次跳得慢"。
-        if (Date.now() - lastUserAct < 250) {
-          D.log('filter: 用户正在操作，放弃本次切条');
-          st.blocked = false;
-          st.retryAt = Date.now() + 600;
-          // 必须自己排下一次：播放态下没有别的入口会再调 judge，
-          // 只设 retryAt 等于把这条永久搁置（实测"广告一直不跳"就是这个）。
-          clearTimeout(judgeTimer);
-          judgeTimer = setTimeout(() => judge(video), 600);
-          diagAdd('abort', { why: 'user-act', i });
-          return;
-        }
-        // 换片动画进行中代次可能还没更新，但旧视频已经滚出视口 → 也认为切走了，
-        // 否则会在动画中途再滚一屏，一次跳过两条。
-        // 但如果是布局瞬时塌成 0（直播/长图卡片偶发），同样要解锁，否则卡死到换片。
-        if (D.visibleArea(video) < 10000) {
-          diagAdd('abort', { why: 'offscreen', i, area: D.visibleArea(video) });
-          st.blocked = false;
-          st.retryAt = Date.now() + 1500;
-          clearTimeout(judgeTimer);
-          judgeTimer = setTimeout(() => judge(video), 1500);
-          return;
-        }
-        if (i + 1 < SWITCH_TRIES) step(i + 1);
-        else giveUpSwitch(video, genAt);
-      }, SWITCH_RECHECK);
-    };
-    step(0);
-  }
-
-  // 把最近一次判定结果写到 DOM 上：不打开调试、不进隔离世界，也能从外部
-  // 一眼看到"当前这条被判成了什么"，排查误判/漏判时最省事（每次判定最多写一次）。
-  function publish(reason, cost) {
-    try {
-      document.documentElement.setAttribute('data-dyc-judge', JSON.stringify({
-        gen: D.gen,
-        reason: reason || null,
-        passes: st.passes,
-        blocked: st.blocked,
-        cost: cost == null ? null : cost,
-        ts: Date.now()
-      }));
-    } catch (e) { /* 忽略 */ }
-  }
-
-  function judge(video) {
-    if (!(video instanceof HTMLVideoElement)) return;
-    if (!enabled() && !liveEnabled()) return;
-    if (!D.route.feed) return;
-    if (!video.isConnected) return;
-    // 刚切走 1.5 秒内不再判：切换动画期间旧直播容器还挂在 DOM 上，
-    // 新视频会被再判一次"直播"，于是重复切条甚至切三次后放弃（实测）。
-    if (Date.now() - lastDoneAt < 1500) return;
-    // 暂停时不再直接放弃判定：暂停层里确实可能有"相关推荐 / 商品卡"，
-    // 所以暂停期间命中只登记待跳（pendingSkip），等恢复播放后再重判一次才跳。
-    // 旧版这里直接 return，命中过的那条广告恢复播放时也不会再跳（blocked 已锁死）。
-    // 聊天页 / 私信抽屉 / 好友分享弹层里的播放器不参与广告判定：
-    // 否则会把弹层里的「查看详情」当成商品卡，去点背后信息流的「下一条」箭头。
-    if (D.isOverlayVideo(video)) return;
-
-    // 抖音会把相邻视频预加载在 DOM 里，判错就会把正常视频切走。
-    // 传进来的不是当前在播的那条时，改判在播的那条，并让本轮重新开始。
-    const cur = D.playingVideo();
-    if (cur && cur !== video) {
-      // 记录"判定对象被换成在播视频"：这条如果频繁出现，说明传进来的
-      // 一直是预加载 / 旧卡片，真实在播的那条反而没被检查。
-      diagAdd('redirect', { gen: D.gen, fromPaused: video.paused });
-      video = cur;
-      // 注意：这里不要清 st。同一代次内播放器重建（换清晰度 / 元素复用）很常见，
-      // 一清就会把刚生效的 blocked 一起抹掉，变成"命中 → 再切一次 → 被放弃"的循环，
-      // 实测会把首次跳过从 1 秒拖到 2 秒以上。换片由下面的 D.gen 判断负责。
-    }
-    if (D.isOverlayVideo(video)) return;
-
-    // 用户手动滑回来过的视频：尊重他的意愿，不再自动跳过。
-    // 名单只由 onManualBack（真实手势）写入，这里只读，不再按身份隐式认定。
-    if (respectBack()) {
-      const vid = vidOf(video);
-      if (vid) {
-        if (noSkip.has(vid)) {
-          publish('手动返回过，不再跳过', 0);
-          diagAdd('no-skip', { vid: vid.slice(0, 24) });
-          return;
-        }
-        if (userBack && userBack.vid === vid && Date.now() - userBack.at < 3000) {
-          publish('用户刚滑回，暂不跳过', 0);
-          return;
-        }
-      }
-    }
-
-    // 换了视频就重置判定状态（用代次，不用 duration/src —— 它们经常是 Infinity/空串）
-    if (D.gen !== st.gen) {
-      clearTimeout(judgeTimer);
-      st = { gen: D.gen, passes: 0, blocked: false, last: 0, retryAt: 0, firstAt: 0, skipFail: 0, hitAt: 0 };
-    }
-
-    const now = Date.now();
-    if (!st.firstAt) st.firstAt = now;
-    if (now < st.retryAt) {
-      // 放弃切条后设了冷却，但不能只靠外部事件再唤醒：播放态下看门狗不调 judge，
-      // 到点没人来，这条就永久不判了。这里自己排一次。
-      clearTimeout(judgeTimer);
-      judgeTimer = setTimeout(() => judge(video), Math.max(100, st.retryAt - now + 50));
-      return;
-    }
-    if (now - st.last < 200) return;    // 同一视频短时间内别重复扫
-    st.last = now;
-
-    // 判定窗口按"时间"而不是"次数"：loadedmetadata / playing / emptied / 2 秒看门狗
-    // 都会触发判定，按次数上限会在 2~3 秒内被耗光，导致播放中段才出现的推广浮层永远没机会被看到。
-    // 只按时间窗判定，不再限制次数：直播容器经常比 video 晚一两秒才插进来，
-    // 原来 12 次（约 4~10 秒）用完就停，正好卡在"容器还没出现"的缝里，
-    // 表现为时灵时不灵。
-    // 播放态原来只给 12 秒，超过后这条视频再也不查 —— 直播卡片有时要等播放器
-    // 初始化、切流完成后才挂上 feed-live 容器，超过 12 秒就彻底漏掉。
-    // 现在播放 / 暂停统一给 60 秒：前 12 秒高频（450/800ms），之后降到 2 秒一次。
-    const win = 60000;
-    if (now - st.firstAt > win) {
-      // 窗口用完后不能彻底停判：直播容器、商品卡经常在停留很久之后才挂上来
-      // （抖音自动连播时不换代次），彻底停就等于永远不跳。
-      // 改成低频续判（3 秒一次），开销可以忽略。
-      if (!st.winLogged) {
-        st.winLogged = true;
-        diagAdd('window-end', snapOf(video));
-      }
-      clearTimeout(judgeTimer);
-      judgeTimer = setTimeout(() => judge(video), 3000);
-      return;
-    }
-    st.passes++;
-
-    // 广告和直播是两个独立开关，谁开着就查谁
-    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
-    let reason = enabled() ? detect(video) : '';
-    if (!reason && liveEnabled()) reason = liveHit(video);
-    const cost = t0 ? Math.round(performance.now() - t0) : null;
-    D.log('filter: 检查', reason || '未命中', cost == null ? '' : cost + 'ms');
-    publish(reason, cost);
-
-    if (!reason) {
-      liveStreak = 0;                   // 回到正常视频，连续直播计数清零
-      liveCooldownUntil = 0;
-      // 未命中也留痕：只在结构变化（尺寸 / 时长 / 容器 / 是否在播 / 判定对象是否对得上）
-      // 或每 2 秒一次时记录，避免 250ms 一次的扫描把环形缓冲刷满。
-      const snap = snapOf(video);
-      const key = [snap.vw, snap.vh, snap.dur, snap.paused, snap.same, snap.livePlayer, snap.live.join(',')].join('|');
-      if (key !== lastMissKey || now - (diag.length ? diag[diag.length - 1].t : 0) > 2000) {
-        lastMissKey = key;
-        diagAdd('miss', Object.assign({ cost, en: enabled() ? 1 : 0, lv: liveEnabled() ? 1 : 0 }, snap));
-      }
-      // 命中后如果最终没切走（容器消失 / 误判），blocked 会一直锁到换片，
-      // 这条视频之后就再也不会被检查。给一个 3 秒的释放窗口。
-      if (st.blocked && Date.now() - (st.hitAt || 0) > 3000) st.blocked = false;
-      // 前几次用短间隔（商品卡 / 直播容器常比视频晚一拍），之后每 0.5 秒复核，
-      // 12 秒后降到 1 秒一次，直到 60 秒窗口结束。单次扫描只有几毫秒。
-      const age = Date.now() - st.firstAt;
-      clearTimeout(judgeTimer);
-      judgeTimer = setTimeout(() => judge(video), age < 12000 ? (st.passes <= 3 ? 250 : 500) : 1000);
-      return;
-    }
-
-    // 命中后不重复操作，但不能永久锁死：切条可能被手动操作 / 布局瞬时异常打断，
-    // 一旦这里一直 return，这条视频会卡到用户手动划走（代次变化）才会重判 ——
-    // 表现就是"第一次没跳，划走再划回来才跳"。给 2.5 秒自动解锁。
-    if (st.blocked) {
-      if (Date.now() - (st.hitAt || 0) < 2500) return;
-      st.blocked = false;
-      diagAdd('unblock', { reason, waited: Date.now() - (st.hitAt || 0) });
-    }
-    st.blocked = true;
-    st.hitAt = Date.now();
-    D.log('filter: 识别到', reason, '，跳过该视频');
-    diagAdd('hit', Object.assign({ reason, cost, paused: video.paused }, snapOf(video)));
-
-    // 连续直播过多时短暂冷却，避免推荐流整屏都是直播时无限快速切条。
-    // 冷却从 20 秒压到 10 秒：原来只要连着遇到 5 条直播就会停 20 秒，
-    // 用户体感就是"直播忽然不跳了"。
-    if (reason.indexOf('直播') !== -1) {
-      if (Date.now() < liveCooldownUntil) {
-        D.log('filter: 直播冷却中，暂不跳');
-        diagAdd('cooldown', { left: liveCooldownUntil - Date.now(), streak: liveStreak });
-        return;
-      }
-      liveStreak++;
-      if (liveStreak >= MAX_LIVE_STREAK) {
-        liveStreak = 0;
-        liveCooldownUntil = Date.now() + 10000;
-        D.log('filter: 连续直播过多，暂停 10 秒');
-        diagAdd('cooldown-start', { ms: 10000 });
-        return;
-      }
-    } else {
-      liveStreak = 0;
-      liveCooldownUntil = 0;
-    }
-
-    // 命中时视频可能正处于暂停（失焦自动暂停 / 用户手动暂停 / 抖音暂停层）。
-    // 强信号（购物卡、官方广告标、电商浮层、推广按钮）直接切，
-    // 否则广告会一直钉在暂停画面上；弱信号先登记，等恢复播放后重判再切。
-    //
-    // 直播也算强信号：直播卡片的 <video> 在拉流 / 初始化阶段经常就是 paused，
-    // 自动播放被浏览器策略拦住、失焦暂停也会让它一直停着，
-    // 等"恢复播放再跳"往往永远等不到 —— 表现就是直播停在那儿不跳。
-    const strong = STRONG_HIT_RE.test(reason) || reason.indexOf('直播') !== -1;
-    if (video.paused && !strong) {
-      pendingSkip = { gen: D.gen, reason, at: Date.now(), video };
-      D.log('filter: 弱信号命中但视频暂停，登记待跳', reason);
-      diagAdd('pending', { reason });
-      return;
-    }
-    next(video, strong);
-  }
-
-  // 看门狗每 2 秒调用一次：视频恢复播放后补跳之前命中的广告（最多等 60 秒）。
-  function retryPending() {
-    if (!pendingSkip) return;
-    if (D.gen !== pendingSkip.gen || !pendingSkip.video || !pendingSkip.video.isConnected) {
-      pendingSkip = null;
-      return;
-    }
-    if (Date.now() - pendingSkip.at > 60000) {
-      D.log('filter: 待跳记录超时，放弃');
-      pendingSkip = null;
-      return;
-    }
-    const v = pendingSkip.video;
-    if (v.paused) return;
-    const p = pendingSkip;
-    pendingSkip = null;
-    // 暂停期间的判定可能被"暂停层里的推荐 / 商品卡"干扰，所以恢复播放后
-    // 重置判定窗口、重新判一次，确认还是广告才跳。
-    st.blocked = false;
-    st.passes = 0;
-    st.firstAt = Date.now();
-    st.last = 0;
-    D.log('filter: 视频恢复播放，重新判定', p.reason);
-    judge(v);
-  }
-
+  let observing = false;
+  let diagAdd;
   // ---------- 头像旁弹出的直播 / 推广小窗 ----------
   const BTN_SEL = '[aria-label*="关闭"], [aria-label*="close" i], [title*="关闭"], [title*="close" i], [class*="close" i]';
   const tries = new WeakMap();      // 关闭按钮 -> 已尝试次数
@@ -4193,7 +3547,7 @@
     if (!el || el.nodeType !== 1 || !el.matches) return;
     if (!el.matches('[data-e2e="feed-live"]')) return;
     requestAnimationFrame(() => {
-      if (!el.isConnected || el.hasAttribute('data-dyc-mini-hide')) return;
+      if (!observing || !el.isConnected || el.hasAttribute('data-dyc-mini-hide')) return;
       const r = el.getBoundingClientRect();
       if (r.width < 60 || r.width > 420) return;
       if (r.height < 60 || r.height > 640) return;
@@ -4228,7 +3582,7 @@
       }
     }
   });
-  miniMo.observe(document.documentElement, { childList: true, subtree: true });
+
 
   // 小窗外面那层卡片（白底 + 右上角关闭按钮）。内层 feed-live 透明后，
   // 这层白框仍会留在画面上，所以必须一起处理。
@@ -4348,8 +3702,7 @@
   }
 
   function closePopups(video) {
-    if (!enabled()) return;
-    if (!D.route.feed) return;
+    if (!observing || !D.route.feed || document.hidden) return;
     const now = Date.now();
 
     const main = (video instanceof HTMLVideoElement) ? video : D.playingVideo();
@@ -4402,29 +3755,454 @@
     D.log('filter: 已关闭头像旁的直播/推广小窗');
   }
 
-  D.filter = {
-    checkAd(video) {
-      judge(video);
-    },
-    // 手动标记后需要立刻把当前这条切走：重置判定窗口再判一次，
-    // 否则这条视频的 60 秒窗口可能已经用满，judge 会直接 return。
-    forceCheck(video) {
-      st.blocked = false;
-      st.passes = 0;
-      st.firstAt = Date.now();
-      st.last = 0;
-      st.retryAt = 0;
-      judge(video);
-    },
+  function reset() {
+    miniMo.disconnect();
+    observing = false;
+    lastScan = lastClose = miniScanAt = 0;
+    miniHidden.forEach(el => el.removeAttribute('data-dyc-mini-hide'));
+    miniHidden = [];
+    popupSeen.clear();
+  }
+
+  D.feedPopups = {
     closePopups,
-    retryPending,
+    reset,
+    start(log) {
+      if (!D.route.feed || D.settings?.filter === false) return reset();
+      if (observing) return;
+      diagAdd = log;
+      observing = true;
+      miniMo.observe(document.documentElement, { childList: true, subtree: true });
+    }
+  };
+})();
+
+
+
+  /* ---------- js/filter.js ---------- */
+/* 信息流过滤调度。每次切换都重新检查活动卡片，手动导航优先。
+ * 只使用抖音原生切换，不操作视频的暂停、播放或静音状态。 */
+(() => {
+  const D = window.__DYC;
+  if (!D) return;
+
+  const { activeCard, activeVideo, cardId, detect, liveHit, LIVE_PLAYER_SEL } = D.feedSignals;
+  const enabled = () => D.settings?.filter !== false;
+  const liveEnabled = () => D.settings?.live !== false;
+
+  // 连续跳过这么多条直播后先停一下，避免推荐流全是直播时无限切。
+  // 原来只给 5 条，实测正常推荐流里连着六七条直播很常见，数到 5 就进 20 秒冷却，
+  // 用户感受到的就是"忽然不跳了"。放宽到 15，并把冷却压到 10 秒。
+  const STRONG_HIT_RE = /^(购物卡片|广告标识|电商浮层|推广浮层|推广按钮|手动屏蔽|ad|直播)/;
+  const MAX_LIVE_STREAK = 15;
+  let liveStreak = 0;
+  let liveCooldownUntil = 0;     // 直播冷却截止时间：冷却期内不再跳直播，也不重判
+  // 媒体代次可能早于轮播动画变化。过滤按外层活动卡片和视频 ID 独立跟踪。
+  function freshState(card = null, id = '') {
+    return { card, id, slot: card?.closest(D.SEL.feedItem) || card, passes: 0, last: 0, firstAt: Date.now(), blocked: false,
+      attempt: 0, rounds: 0, retryAt: 0, returned: false, backUntil: 0 };
+  }
+  let st = freshState();
+  let lastSkip = 0;
+  let judgeTimer = 0;
+  let due = 0;
+  let feedRoot = null;
+  let probeUntil = 0;
+
+  // ---------- 判定诊断日志 ----------
+  // 「该跳没跳」带随机性（容器晚到 / 布局瞬时异常 / 切条被手动操作打断），
+  // 只靠现场重试很难抓到。这里把关键节点记进环形缓冲，用户在 popup 里
+  // 一键复制，就能把当时的现场发回来，不用打开 DevTools。
+  // 只记关键节点和"结构发生变化的未命中"，不记每一次扫描 ——
+  // 单条视频 60 秒窗口内有 120 次扫描，全记会把有用记录挤掉。
+  const DIAG_MAX = 600;
+  let diag = [];
+  let diagSeq = 0;
+  let lastMissKey = '';
+
+  function diagAdd(kind, data) {
+    diag.push(Object.assign({ n: ++diagSeq, t: Date.now(), kind }, data || {}));
+    if (diag.length > DIAG_MAX) diag.splice(0, diag.length - DIAG_MAX);
+  }
+
+  // 判定依赖的结构快照：视频尺寸、时长、是否在播、在播视频是否对得上、
+  // 卡片里的 feed-live 容器尺寸、LivePlayer 容器是否存在。
+  // 这些正是"第一次不跳、划回才跳"时最需要比对的东西。
+  function snapOf(video) {
+    const out = { gen: D.gen, passes: st.passes, blocked: st.blocked };
+    if (!video || !video.getBoundingClientRect) return out;
+    const vr = video.getBoundingClientRect();
+    out.vw = Math.round(vr.width);
+    out.vh = Math.round(vr.height);
+    out.paused = video.paused;
+    const d = video.duration;
+    out.dur = d === Infinity ? 'inf' : (typeof d === 'number' && isFinite(d) ? Math.round(d * 10) / 10 : String(d));
+    out.same = D.playingVideo() === video ? 1 : 0;
+    out.livePlayer = video.closest(LIVE_PLAYER_SEL) ? 1 : 0;
+    const card = D.feedCard(video) || video.parentElement;
+    out.live = [];
+    if (card) {
+      let n = 0;
+      for (const el of card.querySelectorAll('[data-e2e="feed-live"]')) {
+        if (++n > 5) break;
+        const r = el.getBoundingClientRect();
+        out.live.push(Math.round(r.width) + 'x' + Math.round(r.height));
+      }
+    }
+    return out;
+  }
+
+  // 只在当前文档内记录已跳过和已手动返回的内容，刷新或新开标签页后自然重置。
+  // 视频按 ID 匹配，缺少 ID 的直播只认原轮播槽位，避免同主播的新卡被放行。
+  const respectBack = () => D.settings?.respectBack !== false;
+  const byId = new Map();
+  let bySlot = new WeakMap();
+  let gestureAt = 0;
+  let gestureCard = null;
+  let touchY = null;
+
+  function rememberSkip(state) {
+    const entry = { id: state.id, returned: false };
+    bySlot.set(state.slot, entry);
+    if (state.id) byId.set(state.id, entry);
+  }
+
+  function checkReturn(state, manual) {
+    if (!respectBack()) return;
+    const entry = (state.id && byId.get(state.id)) || bySlot.get(state.slot);
+    if (!entry || (state.id && entry.id && entry.id !== state.id)) return;
+    // 卡片刚出现时 ID 可能尚未写入，补齐后即使播放器被重建也能认出。
+    if (state.id && !entry.id) {
+      entry.id = state.id;
+      byId.set(state.id, entry);
+    }
+    if (manual && !entry.returned) {
+      entry.returned = true;
+      diagAdd('manual-back', { gen: D.gen });
+    }
+    state.returned = entry.returned;
+  }
+
+  function syncCard(card) {
+    const id = cardId(card);
+    const slot = card.closest(D.SEL.feedItem) || card;
+    if (slot === st.slot && !(id && st.id && id !== st.id)) {
+      st.card = card;
+      if (id && !st.id) {
+        st.id = id;
+        checkReturn(st, Date.now() < st.backUntil);
+      }
+      return;
+    }
+
+    const next = freshState(card, id);
+    if (st.attempt) {
+      diagAdd('done', { i: st.attempt - 1, use: 'card' });
+      if (respectBack()) rememberSkip(st);
+    }
+    // 只把刚发生的真实反向手势认作首次手动返回。之后再经过此条无需重复手势。
+    if (gestureCard === st && st.backGesture) next.backUntil = gestureAt + 2500;
+    checkReturn(next, Date.now() < next.backUntil);
+    st = next;
+  }
+
+  function onNavigate(e) {
+    if (!e.isTrusted || !D.route.feed || (!enabled() && !liveEnabled())) return;
+    if (e.type === 'keydown' && !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(e.key)) return;
+    if (e.type === 'wheel' && (!e.deltaY || e.ctrlKey)) return;
+    if (e.type === 'pointerdown' && e.pointerType !== 'touch' &&
+        !e.target.closest?.('[data-e2e="video-switch-prev-arrow"], [data-e2e="video-switch-next-arrow"]')) return;
+    if (e.target.closest?.('input, textarea, [contenteditable="true"]')) return;
+    if (e.type === 'wheel' && e.target.closest?.('[data-e2e="comment-list"], [class*="comment-panel"]')) return;
+    const card = activeCard();
+    if (card) syncCard(card);
+    if (e.type === 'pointerdown' && e.pointerType === 'touch') touchY = e.clientY;
+    st.backGesture = (e.type === 'wheel' && e.deltaY < 0) ||
+      (e.type === 'keydown' && (e.key === 'ArrowUp' || e.key === 'PageUp')) ||
+      (e.type === 'pointerdown' && !!e.target.closest?.('[data-e2e="video-switch-prev-arrow"]')) ||
+      (e.type === 'touchend' && touchY !== null && e.changedTouches[0]?.clientY > touchY + 10);
+    if (e.type === 'touchend') touchY = null;
+    gestureAt = Date.now();
+    gestureCard = st;
+    if (st.attempt || st.blocked) diagAdd('abort', { why: 'user-act' });
+    st.attempt = 0;
+    st.blocked = false;
+    st.retryAt = 0;
+    probeUntil = gestureAt + 1800;
+    schedule(60);
+  }
+
+  for (const type of ['wheel', 'keydown', 'pointerdown', 'touchend']) {
+    window.addEventListener(type, onNavigate, { capture: true, passive: true });
+  }
+
+  // 每次复核只允许一种动作，执行前重新验证活动卡片与命中原因。
+  const SWITCH_TRIES = 3;
+  const SWITCH_RECHECK = 400;        // 每次尝试后多久复核（抖音换片通常在几百毫秒内完成）
+  const SWITCH_MIN_GAP = 500;        // 两次切条之间的最小间隔
+  const SWITCH_RETRY_DELAY = 1000;   // 三次都失败后隔多久重新判定
+
+  // 找承载信息流的可滚动容器（抖音是 scroll-snap，滚一屏会吸附到下一条）
+  function scrollTarget(video) {
+    let node = video && video.parentElement;
+    while (node && node !== document.body) {
+      const cs = getComputedStyle(node);
+      if (/(auto|scroll)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight + 50) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+
+  // 离当前视频最近、且可见的"下一条"箭头。页面上可能同时存在多个（含隐藏 /
+  // 旧卡片里的），以前用 querySelector 取第一个经常会点到别的容器 ——
+  // 实测就是"连点三次都没切走"。
+  // 不能再按"距视频左右 260px"筛：评论面板打开时视频只有 1414 宽，
+  // 而箭头在 x≈1996（贴着评论面板左侧），距离 580px，会被整批排除。
+  function nearestArrow(video) {
+    const vr = video.getBoundingClientRect();
+    let best = null;
+    let bestD = Infinity;
+    let n = 0;
+    for (const a of document.querySelectorAll(D.SEL.nextArrow)) {
+      if (++n > 8) break;
+      const r = a.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8) continue;
+      if (r.right <= 0 || r.left >= window.innerWidth) continue;      // 必须在视口内
+      const d = Math.abs((r.top + r.bottom) / 2 - (vr.top + vr.bottom) / 2);
+      if (d > Math.max(vr.height, 240)) continue;                     // 垂直方向大致同一屏
+      if (d < bestD) { bestD = d; best = a; }
+    }
+    return best;
+  }
+
+  // 合成 click 有时不触发抖音的 React 处理，补齐完整指针序列再补一次 click。
+  function clickReal(el) {
+    const r = el.getBoundingClientRect();
+    const opt = {
+      bubbles: true, cancelable: true, composed: true,
+      clientX: r.left + r.width / 2, clientY: r.top + r.height / 2,
+      button: 0, buttons: 1, pointerId: 1, isPrimary: true, pointerType: 'mouse'
+    };
+    try {
+      el.dispatchEvent(new PointerEvent('pointerover', opt));
+      el.dispatchEvent(new PointerEvent('pointerenter', opt));
+      el.dispatchEvent(new PointerEvent('pointerdown', opt));
+      el.dispatchEvent(new MouseEvent('mousedown', opt));
+      el.dispatchEvent(new PointerEvent('pointerup', { ...opt, buttons: 0 }));
+      el.dispatchEvent(new MouseEvent('mouseup', { ...opt, buttons: 0 }));
+      el.dispatchEvent(new MouseEvent('click', { ...opt, buttons: 0 }));
+    } catch (e) {
+      try { el.click(); } catch (e2) { /* 忽略 */ }
+    }
+  }
+
+  function switchAttempt(video, i) {
+    const arrow = nearestArrow(video);
+    if (i === 0 && arrow) {
+      clickReal(arrow);
+      return;
+    }
+    if (i === 1) {
+      const node = scrollTarget(video);
+      if (node) {
+        node.scrollBy({ top: node.clientHeight, behavior: 'auto' });
+        return;
+      }
+      if (arrow) {
+        clickReal(arrow);
+        return;
+      }
+    }
+    const target = document.activeElement || document.body;
+    const ke = { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40, bubbles: true, cancelable: true };
+    target.dispatchEvent(new KeyboardEvent('keydown', ke));
+    target.dispatchEvent(new KeyboardEvent('keyup', { ...ke, keyCode: 0 }));
+  }
+
+  // 所有入口共用一个定时器。到期只唤醒判定，不捕获旧 video，也不直接发第二次切条。
+  function schedule(delay) {
+    const at = Date.now() + delay;
+    if (judgeTimer && due <= at) return;
+    clearTimeout(judgeTimer);
+    due = at;
+    judgeTimer = setTimeout(() => {
+      judgeTimer = 0;
+      judge();
+    }, delay);
+  }
+
+  // 只观察轮播区域的活动标记，首屏拉流、直播播放器重建时不依赖 playing 事件。
+  const observer = new MutationObserver(records => {
+    if (records.some(r => r.target.matches(D.SEL.activeCard) || r.target === st.card)) {
+      probeUntil = Date.now() + 1800;
+      schedule(0);
+    }
+  });
+
+  function watchFeed(root) {
+    if (root === feedRoot) return;
+    observer.disconnect();
+    feedRoot = root;
+    if (root) observer.observe(root, { subtree: true, attributes: true, attributeFilter: ['data-e2e', 'data-e2e-vid'] });
+  }
+
+  // 把最近一次判定结果写到 DOM 上：不打开调试、不进隔离世界，也能从外部
+  // 一眼看到"当前这条被判成了什么"，排查误判/漏判时最省事（每次判定最多写一次）。
+  function publish(reason, cost) {
+    try {
+      document.documentElement.setAttribute('data-dyc-judge', JSON.stringify({
+        gen: D.gen,
+        reason: reason || null,
+        passes: st.passes,
+        blocked: st.blocked,
+        cost: cost == null ? null : cost,
+        ts: Date.now()
+      }));
+    } catch (e) { /* 忽略 */ }
+  }
+
+  function judge() {
+    if (!D.route.feed || document.hidden || (!enabled() && !liveEnabled())) return;
+    const now = Date.now();
+    const current = D.playingVideo();
+    if (current && D.isOverlayVideo(current)) return;
+    const active = activeCard();
+    const root = active?.closest(D.SEL.feedWrap) || document.querySelector(D.SEL.feedWrap);
+    watchFeed(root);
+    // 切换时活动标记可能短暂消失。禁止退回刚滚走的旧卡或预加载视频。
+    const fallback = current && !current.closest('[data-e2e="feed-video"]') &&
+      (current.closest(D.SEL.feedItem) || (!root && current.closest('.slider-video')));
+    const card = active || fallback;
+    if (!card) {
+      if (now < probeUntil) schedule(80);
+      return;
+    }
+    syncCard(card);
+    const rect = card.getBoundingClientRect();
+    const view = root?.getBoundingClientRect();
+    // 活动标记先于动画更新。等待落位，避免动画中点箭头被吞掉或多滑一条。
+    if (!D.settingsReady || !rect.height || !rect.width ||
+        D.visibleArea(card) < rect.width * rect.height * 0.65 ||
+        (view?.height && Math.abs(rect.top - view.top) > Math.max(12, view.height * 0.04))) {
+      if (now - st.firstAt < 2000 || now < probeUntil) schedule(45);
+      return;
+    }
+
+    if (st.returned && respectBack()) {
+      publish('已手动返回，刷新前不再跳过', 0);
+      return;
+    }
+    // 手势之前的旧卡多留一点时间让抖音完成切换；新卡落位后可立即判定。
+    const quietUntil = gestureAt + (gestureCard === st ? 600 : 150);
+    const readyAt = Math.max(quietUntil, st.retryAt);
+    if (now < readyAt) { schedule(readyAt - now); return; }
+    if (st.rounds >= 3) return;
+    if (st.attempt >= SWITCH_TRIES) {
+      st.attempt = 0;
+      st.blocked = false;
+      st.rounds++;
+      diagAdd('giveup', { fails: st.rounds });
+      st.retryAt = now + SWITCH_RETRY_DELAY;
+      schedule(SWITCH_RETRY_DELAY);
+      return;
+    }
+    const age = now - st.firstAt;
+    // 结构信号常晚一两帧出现。首屏密集复核，停留时间长时降频。
+    const interval = age < 600 ? 90 : age < 2400 ? 220 : age < 12000 ? 500 : age < 60000 ? 1000 : 3000;
+    if (!st.blocked && now - st.last < interval) {
+      schedule(interval - (now - st.last));
+      return;
+    }
+    st.last = now;
+    st.passes++;
+    const video = activeVideo(card, current);
+    const t0 = performance.now();
+    const reason = (liveEnabled() && liveHit(video, card)) || (enabled() && detect(video, card)) || '';
+    const cost = Math.round(performance.now() - t0);
+    publish(reason, cost);
+
+    if (!reason) {
+      st.attempt = 0;
+      st.blocked = false;
+      if (video) {
+        const snap = snapOf(video);
+        const key = [snap.gen, snap.vw, snap.vh, snap.dur, snap.paused, snap.same, snap.livePlayer, snap.live.join(',')].join('|');
+        if (key !== lastMissKey || now - (diag.length ? diag[diag.length - 1].t : 0) > 2000) {
+          lastMissKey = key;
+          diagAdd('miss', Object.assign({ cost, en: enabled() ? 1 : 0, lv: liveEnabled() ? 1 : 0 }, snap));
+        }
+        if (age > 1200) liveStreak = 0;
+      }
+      schedule(interval);
+      return;
+    }
+
+    if (D.safeMode || (video?.paused && !STRONG_HIT_RE.test(reason))) {
+      st.blocked = false;
+      st.attempt = 0;
+      schedule(500);
+      return;
+    }
+    const isLive = reason.startsWith('直播');
+    const allowedAt = Math.max(lastSkip + SWITCH_MIN_GAP, isLive ? liveCooldownUntil : 0);
+    if (now < allowedAt) {
+      st.retryAt = allowedAt;
+      st.last = 0;
+      schedule(allowedAt - now);
+      return;
+    }
+    // 给同时到达的真实滚轮 / 按键留出一个短窗口。下一轮要重新命中才能切。
+    if (!st.blocked) {
+      st.blocked = true;
+      st.retryAt = now + 55;
+      st.last = 0;
+      schedule(55);
+      return;
+    }
+    if (!st.attempt) {
+      if (isLive && liveStreak >= MAX_LIVE_STREAK) {
+        liveStreak = 0;
+        liveCooldownUntil = now + 10000;
+        diagAdd('cooldown-start', { ms: 10000 });
+        schedule(10000);
+        return;
+      }
+      liveStreak = isLive ? liveStreak + 1 : 0;
+      D.log('filter: 识别到', reason, '，跳过该视频');
+      diagAdd('hit', Object.assign({ reason, cost, age }, snapOf(video)));
+    }
+    const i = st.attempt++;
+    lastSkip = now;
+    st.retryAt = now + SWITCH_RECHECK;
+    diagAdd('switch', { i, gen: D.gen });
+    schedule(SWITCH_RECHECK);
+    switchAttempt(video || card, i);
+  }
+
+  D.filter = {
+    checkAd: judge,
+    start() {
+      D.feedPopups.start(diagAdd);
+      probeUntil = Date.now() + 4000;
+      schedule(0);
+    },
+    forceCheck() {
+      st.last = 0;
+      st.rounds = 0;
+      judge();
+    },
     applySettings() {
+      if (!respectBack()) {
+        byId.clear();
+        bySlot = new WeakMap();
+        st.returned = false;
+      }
       if (!enabled() && !liveEnabled()) {
         this.reset();
         return;
       }
-      const v = D.playingVideo();
-      if (v) judge(v);
+      st.last = 0;
+      this.start();
     },
     probe() {
       const v = D.playingVideo();
@@ -4441,30 +4219,19 @@
     // 诊断日志：popup 的「复制判定日志」通过 dyc:get-diag 消息取走
     diag() { return diag.slice(); },
     clearDiag() { diag = []; lastMissKey = ''; },
-    // 「不再跳过」名单的条数与清空（popup 诊断卡片用）
-    noSkipCount() { return noSkip.size; },
-    clearNoSkip() {
-      const n = noSkip.size;
-      noSkip = new Set();
-      pendingBack = null;
-      userBack = null;
-      saveNoSkip();
-      D.log('filter: 已清空不再跳过名单', n, '条');
-      return n;
-    },
     reset() {
       clearTimeout(judgeTimer);
-      st = { gen: -1, passes: 0, blocked: false, last: 0, retryAt: 0, firstAt: 0, skipFail: 0, hitAt: 0 };
+      judgeTimer = 0;
+      watchFeed(null);
+      st = freshState();
+      probeUntil = 0;
       lastSkip = 0;
-      lastScan = 0;
       liveStreak = 0;
       liveCooldownUntil = 0;
-      pendingSkip = null;
-      pendingBack = null;
-      userBack = null;
-      recentSkips.length = 0;
-      miniHidden.forEach(el => el.removeAttribute('data-dyc-mini-hide'));
-      miniHidden = [];
+      gestureCard = null;
+      gestureAt = 0;
+      touchY = null;
+      D.feedPopups.reset();
     }
   };
 })();
@@ -4807,7 +4574,7 @@
   let effAt = 0;            // 兜底时长的取样时刻，最多每秒读一次布局
   let lastGoodDur = NaN;    // 上一次读到的有效 duration，用于抵消 seek 瞬间的 NaN
 
-  const enabled = () => !D.settings || D.settings.progress !== false;
+  const enabled = () => D.route.page !== 'live' && D.settings?.progress !== false;
 
   function colorOf() {
     const c = D.settings && D.settings.progressColor;
@@ -5022,7 +4789,7 @@
         ratio = nr;
         setUnknown(false);
       } else {
-        const fb = fallbackDuration(video);
+        const fb = durationOf(video);
         if (isFinite(fb) && fb > 0) {
           ratio = clamp01(cur / fb);
           setUnknown(false);
@@ -5108,11 +4875,11 @@
     if (isFinite(lastGoodDur) && lastGoodDur > 0) return lastGoodDur;
     const now = performance.now();
     const cur = isFinite(v.currentTime) ? v.currentTime : 0;
-    const stale = !(effDur > 0) || cur > effDur + 1;
-    if (now - effAt < 1000 && !stale) return effDur;
+    // 取不到时长时也要限频，避免逐帧读取播放器布局。
+    if (effAt && now - effAt < 1000) return cur > effDur + 1 ? NaN : effDur;
     effAt = now;
     const fb = fallbackDuration(v);
-    if (!isFinite(fb) || fb <= 0) return effDur;
+    if (!isFinite(fb) || fb <= 0) return cur > effDur + 1 ? NaN : effDur;
     effDur = (isFinite(effDur) && effDur > 0) ? Math.max(effDur, fb) : fb;
     return effDur;
   }
@@ -5140,6 +4907,10 @@
 
   // 播放器重渲染（开评论、切布局）会把我们的节点一起清掉：重新挂到新宿主上
   function ensure(v) {
+    if (v.closest('[data-e2e="living-container"]')) {
+      if (bar) detach();
+      return false;
+    }
     const nextHost = v.closest(D.PLAYER_SEL) || v.parentElement;
     if (!nextHost) return false;
     if (video === v && host === nextHost && bar && bar.isConnected) return true;
@@ -5698,20 +5469,16 @@
   // 对照控制台这里的版本号与 chrome://extensions 显示的是否一致即可分辨。
   console.log('%c[抖音净播] v' + D.VER + ' 已注入', 'color:#25f4ee;font-weight:bold');
   let bootTimer = 0;
-  let retries = 0;
   let href = location.href;
   let lastVideo = null;
-  let lastSrc = '';
   let lastGenAt = 0;
   let lastSig = "";
   let lastCard = null;
   let lastPoster = '';
   let lastVid = '';
-  let lastAdCheck = 0;
   let wideX = -1;
   let lastCmOpen = null;
 
-  const srcOf = v => (v && (v.currentSrc || v.src)) || '';
 
   // 上下切换箭头不做任何位置接管：保持抖音原生位置、原生显隐与结构，
   // 面板里只提供「切换箭头」隐藏开关（CSS 直接 display:none）。
@@ -5724,6 +5491,8 @@
   // 宽度不为 0 就会被一直判成"评论打开" —— 表现为关掉评论画面不恢复、浮层也唤不出来。
   function commentPane() {
     for (const el of document.querySelectorAll('[data-e2e="comment-list"]')) {
+      // 详情页正文下方的常驻评论列表不占播放器右侧空间。
+      if (el.closest('[data-e2e="video-detail"]') && !el.closest('[class*="LookModalFrame"]')) continue;
       const r = el.getBoundingClientRect();
       // 播放器加宽后，评论面板初次展开会被挤到视口右侧外（left ≥ 视口宽），
       // 这里放宽到「视口右侧 600px 内」也算打开，才能及时加 dyc-cm 把播放器缩回去；
@@ -5869,7 +5638,6 @@
   // opacity 是组效果，只给面板自己提权无效，必须把被隐藏的那一层容器恢复。
   const PANEL_KEEP = 'data-dyc-panel-keep';
   let keptHosts = [];           // 已经恢复的容器：单向保持，等面板消失再收回
-  let keptPanel = null;
 
   function syncSharePanel() {
     // 分享面板是按需挂载的：只有真正弹出时才有这个节点、且尺寸不为 0。
@@ -5884,11 +5652,9 @@
     if (!panel) {
       for (const el of keptHosts) el.removeAttribute(PANEL_KEEP);
       keptHosts = [];
-      keptPanel = null;
       html.classList.remove('dyc-panel-open');
       return;
     }
-    keptPanel = panel;
     if (!html.classList.contains('dyc-panel-open')) {
       html.classList.add('dyc-panel-open');
       D.log('overlay: 分享面板弹出，已让开底部控制条');
@@ -6168,7 +5934,6 @@
     }
     clearCmKept();
     keptHosts = [];
-    keptPanel = null;
     document.querySelectorAll('[' + PANEL_KEEP + ']').forEach(el => el.removeAttribute(PANEL_KEEP));
     html.classList.remove('dyc-panel-open');
     D.overlay.reset();
@@ -6178,7 +5943,6 @@
     D.header.reset();
     D.nav.reset();
     lastVideo = null;
-    lastSrc = '';
     lastSig = '';
     lastCard = null;
     lastPoster = '';
@@ -6207,6 +5971,7 @@
     }
     D.nav.apply();
     D.header.apply();
+    D.filter.start();
     const v = D.playingVideo();
     if (v && !D.isOverlayVideo(v)) {
       lastVideo = v;
@@ -6216,14 +5981,15 @@
       overlayVideo = v;
       pauseFeedFor(v);
     }
-    retries = 0;
   }
 
   function onRoute() {
     if (location.href === href) return;
     href = location.href;
     const next = D.routeOf(location.pathname, location.hostname);
+    const pageChanged = D.route.page !== next.page || D.route.feed !== next.feed;
     D.route = next;
+    if (pageChanged || D.safeMode) D.checkRouteHealth?.();
     const caps = (next.feed ? '1' : '0') + (next.player ? '1' : '0');
     if (caps === capsAt) {
       // 能力没变（比如直播站首页 → 直播间）：导航/顶栏不用重来，
@@ -6234,7 +6000,6 @@
     capsAt = caps;
     html.classList.toggle('dyc-feed', next.feed);
     html.classList.toggle('dyc-player', next.player);
-    retries = 0;
     lastVideo = null;
     if (!next.feed) {
       teardown();
@@ -6261,8 +6026,7 @@
   // （单条视频十几秒内能重扫二十多次，白白吃 DOM 开销）。
   // 所以用"视频所在卡片元素"当身份：换片必然换卡片，循环播放 / 换清晰度都不换。
   function cardOfVideo(v) {
-    return v.closest('[data-e2e="feed-item"], [data-e2e="feed-active-video"], .slider-video') ||
-      v.parentElement;
+    return D.feedCard(v) || v.parentElement;
   }
 
   // 判定"换了一条视频"是整套逻辑的地基，而抖音这边几乎没有可靠的媒体字段：
@@ -6322,6 +6086,7 @@
       return;
     }
 
+    lastVid = '';
     if (sig) {
       // 标题指纹单独用会撞车：转载 / 同文案的连续两条视频标题完全一样。
       // 补两个旁证：① 视频卡片元素换了；② 封面地址换了（同一视频换清晰度不会换封面）。
@@ -6353,12 +6118,14 @@
       if (!v.paused) pauseFeedFor(v);
       return;
     }
+    // 相邻卡片的预加载也会发媒体事件，不能接管当前视频的进度、清晰度和代次。
+    if (D.route.feed && v.closest('[data-e2e="feed-video"]') && !v.closest(D.SEL.activeCard)) return;
+    if (D.route.feed && D.safeMode && D.inFeedCard(v) && v !== lastVideo) D.checkRouteHealth?.();
     bumpGen(v);
     lastVideo = v;
-    lastSrc = srcOf(v);
     D.overlay.sync(v);
     D.progress.attach(v);
-    if (D.route.feed) D.filter.checkAd(v);   // 只有信息流页面才做过滤 / 切条
+    if (D.route.feed) D.filter.checkAd();   // 只有信息流页面才做过滤 / 切条
     D.quality.schedule(v);
   }
 
@@ -6424,27 +6191,14 @@
     }
     // 游戏卡片 / 推荐卡片经常比视频晚一步渲染：换片时标一次会漏，这里有限次补标
     if (D.overlay && D.overlay.tick) D.overlay.tick();
-    // 暂停态下不会有 loadedmetadata / playing 事件，过滤没有触发点：
-    // 每 6 秒补判一次，保证"暂停画面上的广告"也能被发现（强信号命中会直接切）。
-    if (D.route.feed && v && v.paused) {
-      const now = Date.now();
-      if (now - lastAdCheck > 6000) {
-        lastAdCheck = now;
-        D.filter.checkAd(v);
-      }
-    }
-    // 命中广告时视频可能处于暂停：恢复播放后由这里补跳（见 filter.js 的 pendingSkip）
-    if (D.filter && D.filter.retryPending) D.filter.retryPending();
-    D.filter.closePopups(v);        // 顺手关掉头像旁的直播/推广小窗
-    // 刷新后第一条若是直播，光等媒体事件要 3 秒才出首判（实测）。
-    // 这里每秒主动催一次，命中就能立刻切走；judge 内部有 200ms 节流与 60 秒窗口。
+    D.feedPopups.closePopups(v);        // 顺手关掉头像旁的直播/推广小窗
     // 评论区打开时让回抖音原生布局：它的面板按"视口 - 导航"算宽度，
     // 播放器被拉到 100vw 后会把面板顶出屏幕右侧，关闭按钮点不到。
     syncCm();
     // 判定调用放在最后并单独兜底：它内部要做大量 DOM 查询，
     // 一旦抛错会连带跳过下面的补标记逻辑。
-    if (v && D.filter && D.filter.checkAd) {
-      try { D.filter.checkAd(v); } catch (e) { /* 判定异常不影响其他同步 */ }
+    if (D.route.feed && D.filter && D.filter.checkAd) {
+      try { D.filter.checkAd(); } catch (e) { /* 判定异常不影响其他同步 */ }
     }
     // 横向铺满的偏移量：swiper 按"视口 - 导航宽"算每屏宽度，隐藏导航后不重算，
     // 画面会一直停在 x=160。这里把 slide 的实际左偏移写进 CSS 变量，由 left 抵消。
@@ -6592,10 +6346,7 @@
   } else {
     boot();
   }
-  window.addEventListener('load', () => {
-    retries = 0;
-    boot();
-  }, { once: true });
+  window.addEventListener('load', boot, { once: true });
 })();
 
 
@@ -6617,8 +6368,6 @@
   'use strict';
   const D = window.__DYC;
   if (!D) return;
-
-  const html = document.documentElement;
 
   // weight 只用于健康度打分，不参与 safeMode 判定
   const CHECKS = [
@@ -6715,7 +6464,7 @@
     try {
       const pv = D.playingVideo();
       const card = pv ? pv.closest('[data-e2e="feed-active-video"], [data-e2e="feed-item"]') : null;
-      const fp = D.filter && D.filter.probe ? (D.filter.probe() || {}) : {};
+      const fp = feed && D.filter && D.filter.probe ? (D.filter.probe() || {}) : {};
       document.documentElement.setAttribute('data-dyc-health', JSON.stringify({
         safe: safeMode,
         score,
@@ -6754,7 +6503,7 @@
         暂停: v.paused,
         静音: v.muted,
         卡片: (() => {
-          const card = v.closest('[data-e2e="feed-item"], [data-e2e="feed-active-video"], .slider-video');
+          const card = D.feedCard(v);
           return card ? {
             有卡片: true,
             视频ID: (function () {
@@ -6784,7 +6533,7 @@
     return json;
   };
 
-  // 只在需要时测：启动后一次 + html class 变化（路由切换）时
+  // 只在需要时测：启动后一次 + 路由切换时
   let timer = 0;
   function schedule(delay) {
     clearTimeout(timer);
@@ -6792,18 +6541,17 @@
   }
   schedule(1200);
 
-  try {
-    new MutationObserver(() => {
-      probeTries = 0;          // 路由变化：重新给首屏渲染留出探测次数
-      schedule(400);
-    }).observe(html, { attributes: true, attributeFilter: ['class'] });
-  } catch (e) { /* 忽略 */ }
+  // 路由由主控统一通知，避免鼠标移动、浮层显隐等 class 变化反复触发重扫。
+  D.checkRouteHealth = () => {
+    probeTries = 0;
+    schedule(400);
+  };
 })();
 
 
   // ===== 4. 设置面板（Shadow DOM 悬浮，复用 popup.html / popup.css / popup.js）=====
-  const PANEL_CSS = "/* 抖音净播 · 设置面板\n *\n * 设计取向：克制、留白、单一强调色。\n * 浅灰底 + 白卡片 + 细分隔线，靠间距与字重建立层级，不用大色块。\n * 强调色只给\"已开启\"和可点击的动作，其余一律低对比，避免一眼看过去乱。\n * 自动跟随系统深浅色。\n */\n:host {\n  --bg: #f5f6f8;\n  --card: #ffffff;\n  --fg: #16181d;\n  --muted: #6f7683;\n  --line: #e9ebf0;\n  --line-soft: #f1f3f6;\n  --soft: #f1f2f5;\n  --accent: #fe2c55;\n  --accent-soft: rgba(254, 44, 85, .07);\n  --ok: #22c55e;\n  --shadow: 0 1px 2px rgba(16, 18, 24, .04), 0 10px 24px -16px rgba(16, 18, 24, .22);\n  --radius: 14px;\n}\n\n@media (prefers-color-scheme: dark) {\n  :host {\n    --bg: #0e1013;\n    --card: #16181d;\n    --fg: #e8eaee;\n    --muted: #9aa0ac;\n    --line: #24272e;\n    --line-soft: #1d2026;\n    --soft: #1c1f25;\n    --accent: #ff3b61;\n    --accent-soft: rgba(255, 59, 97, .12);\n    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 28px -18px rgba(0, 0, 0, .8);\n  }\n}\n\n* { box-sizing: border-box; }\n\n.panel {\n  width: 384px;\n  margin: 0;\n  padding: 0;\n  background: var(--bg);\n  color: var(--fg);\n  font: 13px/1.5 \"PingFang SC\", \"HarmonyOS Sans SC\", \"Source Han Sans SC\",\n    \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  -webkit-font-smoothing: antialiased;\n}\n\n/* 面板高度固定，由 main 自己滚动。\n * 以前是 body 设 max-height 600 + overflow auto，结果内容一多整页被撑高，\n * Chrome 弹窗只能在窗口底边处硬截断，「页面元素」最后几项（含 AI）露不出来也点不到。\n * 现在头部与底部固定，中间列表滚动，任何一项都能滚到。 */\n\n.panel {\n  display: flex;\n  flex-direction: column;\n  height: 600px;\n  max-height: 600px;\n  overflow: hidden;\n}\n\nmain::-webkit-scrollbar { width: 8px; }\nmain::-webkit-scrollbar-thumb {\n  background: rgba(124, 130, 142, .28);\n  border-radius: 99px;\n  border: 2px solid transparent;\n  background-clip: content-box;\n}\n\n/* ---------- 顶部 ---------- */\n.top {\n  flex: none;\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  padding: 14px 16px 10px;\n  background: var(--bg);\n  border-bottom: 1px solid var(--line-soft);\n}\n\n.top-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.brand {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-width: 0;\n}\n\n/* 右上角 GitHub 入口：低对比的图标按钮，悬停才提亮 */\n.icon-btn {\n  width: 28px;\n  height: 28px;\n  flex: none;\n  display: grid;\n  place-items: center;\n  border-radius: 8px;\n  color: var(--muted);\n  text-decoration: none;\n  transition: background .16s, color .16s;\n}\n\n.icon-btn:hover {\n  background: var(--soft);\n  color: var(--fg);\n}\n\n.icon-btn:focus-visible {\n  outline: none;\n  color: var(--fg);\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n.logo {\n  width: 30px;\n  height: 30px;\n  border-radius: 9px;\n  flex: none;\n  box-shadow: 0 1px 3px rgba(16, 18, 24, .12);\n}\n\n.brand-text {\n  display: flex;\n  align-items: baseline;\n  gap: 6px;\n  min-width: 0;\n}\n\n.name {\n  font-size: 15px;\n  font-weight: 600;\n  letter-spacing: .01em;\n}\n\n.ver {\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: .03em;\n  color: var(--muted);\n  padding: 1px 5px;\n  border-radius: 5px;\n  background: var(--soft);\n}\n\n.status {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-top: 8px;\n  min-width: 0;\n}\n\n.dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  background: #c2c6cf;\n  transition: background .2s;\n}\n\n.panel[data-conn=\"on\"] .dot {\n  background: var(--ok);\n  box-shadow: 0 0 0 3px rgba(34, 197, 94, .14);\n}\n\n#status {\n  font-size: 11px;\n  color: var(--muted);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* GitHub 更新提示：只在发现新版本时出现，整条可点 */\n.update-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  margin-top: 8px;\n  padding: 6px 9px;\n  border: 1px solid rgba(254, 44, 85, .28);\n  border-radius: 8px;\n  background: var(--accent-soft);\n  color: var(--accent);\n  font: inherit;\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-align: left;\n  cursor: pointer;\n  transition: border-color .16s;\n}\n\n.update-bar[hidden] { display: none; }\n\n.update-bar:hover { border-color: var(--accent); }\n\n.update-bar:focus-visible {\n  outline: none;\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n.update-dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  background: var(--accent);\n}\n\n.update-text {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.update-arrow { flex: none; }\n\n/* ---------- 卡片 ---------- */\nmain {\n  display: flex;\n  flex-direction: column;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  gap: 10px;\n  padding: 12px 14px 4px;\n}\n\n.card {\n  padding: 13px 15px 6px;\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  background: var(--card);\n  box-shadow: var(--shadow);\n  animation: rise .34s cubic-bezier(.2, .7, .2, 1) both;\n}\n\n.card:nth-child(1) { animation-delay: .02s; }\n.card:nth-child(2) { animation-delay: .06s; }\n.card:nth-child(3) { animation-delay: .1s; }\n.card:nth-child(4) { animation-delay: .14s; }\n.card:nth-child(5) { animation-delay: .18s; }\n.card:nth-child(6) { animation-delay: .22s; }\n\n@keyframes rise {\n  from { opacity: 0; transform: translateY(6px); }\n  to { opacity: 1; transform: none; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .card { animation: none; }\n}\n\nh2 {\n  margin: 1px 0 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .08em;\n  color: var(--muted);\n}\n\n/* ---------- 行 ---------- */\n.row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 9px 0;\n  cursor: pointer;\n}\n\n.row + .row {\n  border-top: 1px solid var(--line-soft);\n}\n\n.row-static { cursor: default; }\n\n/* 带箭头展开的标题行：整行不再可点，避免误切开关 */\n.row-head { cursor: default; }\n\n.row-main {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  flex: 1;\n}\n\n.row-title {\n  font-size: 13px;\n  font-weight: 500;\n  letter-spacing: .01em;\n  transition: color .16s;\n}\n\n.row-desc {\n  margin-top: 2px;\n  font-size: 11px;\n  line-height: 1.45;\n  color: var(--muted);\n}\n\nlabel.row:hover .row-title { color: var(--accent); }\n\n/* ---------- 下拉选择（清晰度上限） ---------- */\n.select {\n  appearance: none;\n  -webkit-appearance: none;\n  flex: none;\n  height: 26px;\n  padding: 0 22px 0 9px;\n  border: 1px solid var(--line);\n  border-radius: 7px;\n  background-color: var(--card);\n  background-image: url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\");\n  background-repeat: no-repeat;\n  background-position: right 7px center;\n  color: var(--fg);\n  font-size: 12px;\n  cursor: pointer;\n}\n.select:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }\n\n/* ---------- 开关 ---------- */\n.switch {\n  appearance: none;\n  -webkit-appearance: none;\n  position: relative;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  flex: none;\n  border-radius: 999px;\n  background: #dfe2e8;\n  cursor: pointer;\n  transition: background .18s;\n  outline: none;\n}\n\n@media (prefers-color-scheme: dark) {\n  .switch { background: #34383f; }\n}\n\n.switch::after {\n  content: \"\";\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);\n  transition: transform .2s cubic-bezier(.3, .8, .4, 1);\n}\n\n.switch:checked { background: var(--accent); }\n.switch:checked::after { transform: translateX(16px); }\n.switch:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); }\n\n/* ---------- 分段 ---------- */\n.seg {\n  display: flex;\n  gap: 2px;\n  padding: 3px;\n  margin: 2px 0 2px;\n  border-radius: 10px;\n  background: var(--soft);\n}\n\n.seg label {\n  flex: 1;\n  position: relative;\n  cursor: pointer;\n}\n\n.seg input {\n  position: absolute;\n  opacity: 0;\n  pointer-events: none;\n}\n\n.seg span {\n  display: block;\n  padding: 6px 4px;\n  border-radius: 8px;\n  text-align: center;\n  font-size: 12px;\n  color: var(--muted);\n  transition: background .16s, color .16s, box-shadow .16s;\n}\n\n.seg input:checked + span {\n  background: var(--card);\n  color: var(--fg);\n  font-weight: 600;\n  box-shadow: 0 1px 3px rgba(16, 18, 24, .1);\n}\n\n.seg input:focus-visible + span {\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n/* ---------- 手动屏蔽：关键词输入与规则列表 ---------- */\n.rule-add {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 2px 0 6px;\n}\n\n.rule-input {\n  flex: 1;\n  min-width: 0;\n  height: 30px;\n  padding: 0 10px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--soft);\n  color: inherit;\n  font-size: 12px;\n  outline: none;\n}\n\n.rule-input:focus {\n  border-color: var(--accent);\n}\n\n.rule-input::placeholder {\n  color: var(--muted);\n}\n\n.rule-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin: 2px 0 8px;\n}\n\n.rule-list:empty {\n  display: none;\n}\n\n.rule-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 3px 4px 3px 8px;\n  border-radius: 999px;\n  background: var(--soft);\n  font-size: 11px;\n  max-width: 100%;\n}\n\n.rule-item > span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  max-width: 160px;\n}\n\n.rule-item button {\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--muted);\n  font-size: 12px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.rule-item button:hover {\n  background: var(--line);\n  color: inherit;\n}\n\n/* 「页面元素」折叠卡片：标题 + 一键开关 + 展开箭头 */\n.card-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 1px 0 4px;\n}\n\n.card-head h2 {\n  flex: 1;\n  margin: 0;\n}\n\n.mini-switch {\n  display: inline-flex;\n  align-items: center;\n}\n\n.mini-switch input {\n  width: 14px;\n  height: 14px;\n  margin: 0;\n  accent-color: var(--accent);\n  cursor: pointer;\n}\n\n.arrow-btn {\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--muted);\n  cursor: pointer;\n}\n\n.arrow-btn:hover {\n  border-color: var(--muted);\n}\n\n.arrow-btn svg {\n  transition: transform .18s ease;\n}\n\n.arrow-btn[aria-expanded=\"true\"] svg {\n  transform: rotate(180deg);\n}\n\n.fold {\n  margin: 4px 0 8px;\n  padding: 10px 11px;\n  border-radius: 10px;\n  background: var(--soft);\n}\n\n.fold-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  margin-bottom: 8px;\n  font-size: 11px;\n  color: var(--muted);\n}\n\n.link-btn {\n  padding: 0;\n  border: 0;\n  background: none;\n  color: var(--accent);\n  font-size: 11px;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.link-btn:hover { text-decoration: underline; }\n\n.nav-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 5px 9px;\n  border: 1px solid var(--line);\n  border-radius: 999px;\n  background: var(--card);\n  font-size: 12px;\n  cursor: pointer;\n  user-select: none;\n  transition: border-color .15s, background .15s, color .15s;\n}\n\n.chip:hover { border-color: #cfd2dc; }\n\n.chip input {\n  width: 12px;\n  height: 12px;\n  margin: 0;\n  accent-color: var(--accent);\n  cursor: pointer;\n}\n\n.chip:has(input:checked) {\n  border-color: rgba(254, 44, 85, .4);\n  background: var(--accent-soft);\n}\n\n/* 依赖项被隐藏时（例如勾「顶栏」后「搜索框」失去意义），整枚 chip 灰显禁用 */\n.chip.is-disabled {\n  opacity: .4;\n  pointer-events: none;\n}\n\n/* ---------- 颜色 ---------- */\n.hex {\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 10px;\n  letter-spacing: .04em;\n  color: var(--muted);\n}\n\n.color-line {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n/* 自定义取色：外圈彩虹环 + 内圈当前颜色，和预设色块区分开，也不会出现两个相同的圆 */\n.color-pick {\n  width: 26px;\n  height: 26px;\n  flex: none;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: conic-gradient(from 90deg, #ff4d4f, #ffb020, #ffe600, #00e676, #25f4ee, #3b82f6, #a855f7, #ff4d4f);\n  cursor: pointer;\n  transition: transform .15s;\n}\n\n.color-pick:hover { transform: scale(1.08); }\n\n.color-input {\n  width: 18px;\n  height: 18px;\n  padding: 0;\n  border: 2px solid var(--card);\n  border-radius: 50%;\n  background: var(--card);\n  cursor: pointer;\n}\n\n.color-input::-webkit-color-swatch-wrapper { padding: 0; }\n.color-input::-webkit-color-swatch {\n  border: 0;\n  border-radius: 50%;\n}\n\n.presets {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 7px;\n}\n\n.swatch {\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 1px solid rgba(18, 18, 24, .12);\n  border-radius: 50%;\n  background: var(--sw);\n  cursor: pointer;\n  transition: transform .15s, box-shadow .15s;\n}\n\n.swatch:hover { transform: scale(1.12); }\n\n.swatch[aria-pressed=\"true\"] {\n  box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--sw);\n}\n\n.swatch:focus-visible {\n  outline: none;\n  box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--accent);\n}\n\n/* ---------- 提示 ---------- */\n.hint {\n  margin: 6px 0 8px;\n  font-size: 11px;\n  line-height: 1.5;\n  color: var(--muted);\n}\n\n/* ---------- 底部 ---------- */\n.foot {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 10px 16px 14px;\n  border-top: 1px solid var(--line-soft);\n}\n\n.ghost {\n  padding: 6px 11px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--fg);\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: border-color .15s, background .15s;\n}\n\n.ghost:hover {\n  border-color: #cfd2dc;\n  background: var(--soft);\n}\n\n.foot-note {\n  font-size: 10px;\n  color: var(--muted);\n}\n\n/* ---------- 轻提示 ---------- */\n.toast {\n  position: fixed;\n  left: 50%;\n  bottom: 52px;\n  transform: translateX(-50%) translateY(4px);\n  padding: 6px 14px;\n  border-radius: 999px;\n  background: rgba(18, 18, 24, .9);\n  color: #fff;\n  font-size: 12px;\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity .18s, transform .18s;\n}\n\n.toast:not([hidden]) {\n  opacity: 1;\n  transform: translateX(-50%) translateY(0);\n}\n\n.toast[hidden] { display: none; }\n\n\n/* ---------- 油猴版：悬浮面板外观 ---------- */\n:host { all: initial; display: block; }\n.panel {\n  width: 384px;\n  border-radius: 14px;\n  overflow: hidden;\n  border: 1px solid var(--line);\n  box-shadow: 0 18px 48px rgba(0, 0, 0, .34);\n}\n";
-  const PANEL_HTML = "\n  <header class=\"top\">\n    <div class=\"top-row\">\n      <div class=\"brand\">\n        <img class=\"logo\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFSUlEQVR4nN2aW2wUVRjHf2fO7G633bKtLa0QQCBcTCPFGrzfEhUw+GQQ5cknY4IanggPJpKgIUqID2hIjIlEHwxqjMGooTE+iHJJCDE+KA0Xa6EoKKX0Qrvt7pz5zDk7bRalKtvdpeVLvt2Z3bn8/+e7njMDV4ou2F4KbAUOA71ACEiFNIzueTjCsHQCjFcFXw/sBAYqCFj+QwciTPUTkRj7YQVwsuDEADAVHn0psIKJMIz9djLCeAWJsY22glHPXifQ8i9ksgXWaCvE7gF1QGd0QG4KAJYJdAxbZ4TZYnfy1jQAL3/DaDE7WQRkrqOvSxHuZCLMi6wJngWqoj8VpRClQGvw8hbWSqFLdGnyGCXCbLFzpICVTBM1EeYjlk0fkC6JBezIi6Dr66hqu4Ns9xlyv3RyX/ImfBSHhnsIxN5m0iIR1v6xndKo1u67+rFH5DYRad79rtv/Y/lTIsuelpTni4dyWqp7eqUYjn+Oj5AzWapXrSTZ0sKF7m4knmRj42JCe19l819pYsKjHKI88ATd0MCCr7+kbv0T0NPDtqZWts++HSXiiGjrclOSgAsHhUhIormZ5K6XUW+8hGjYnF7C/sUraUnMwMjkSZTNhRQe2ZOnMD0X0SZkZP1qej98DRpquF+nObxkNWtqZzkSk3Gn8hAIDQqfoX3tdD66mlzXWQKTY13LXPbu2gRxzQzx+Gz+g7Ql6xAEr0hLlM2FrOjaFJePdTC4bhOJo8e5GAQ817qYzQ8sINd3iUSsitebl7l0kv+YYgQwoavGeiDD6IZtcPwUTeKzY/ks3uw57urGXckGGv2EC2o15QhYCUOorSH47Rz9ez5BlKKxeTbvjZzF5EZI6xiNOu4OVUVQKD+BMRK+T3Cm23mKNoaLGAbDnAvg3CSqc2UIWLEgbYNnDCMn7MQK4p7P+SDD74FtLG0YyBQl4PrHkKo7V6C1ZnDv5yz0ElRXpdk3eJ5MaFw9KMYOPpUQE+KlUgzs+Zjc6V+RI0c5o+Js7jrIV/1n3SHFelFlCNjClkgwfPAAQwcPOINckCw7/jw2fojrkaZ6DHh+HOXnx8yS8FUxeaecFrDVNKqoqkDHJQyRMBifUgUlmBuUhoDNLhZMkAenRdxiTlaKySuVJmDnvcbO8CCWTpPzFIO+T8peXMcYVV5R6bEyBCz4MKTm8VU0vLCBkWUttPoxns9keQihZuYiemc9zM1+ksHsSNENW3kIROAbt75C05atDBCwJpvlHeWTcANu48EjFasBpTFlsoJfzElKa8QYUmufZOaWVxke6GEO8LZfRYIcgQnR8YTjYCTEL7JRKxsBO9Oy2aZ+44uoMMuQCM/EEqSUcsFr06Mb8JydF1hRDIfGVdxSi3fNZ1hwoeDVpojNvwUJRlHaYz75ViAPOD9xl44uQjv/9Tw6RgfISlh0y1DyQia5AAkCh9Vl0LF1Dtd5xqCvD9n/A2EyjieK3Ze63HmldiWv2K5SMhky336HTtTiGcP3Qc59e77GVCUJdn6EnD5HoraeL3o7+bS/27XOJVrYukKufUFJKae6uUnmftMut4ajslAC2SNGzKU+ke0fiCxZK0Hrenl/zt1S7fliPSqKjJKqKno2Gi0jWkneew/+vHkMDfaz9McOWs5fxk/X8lOmj59H3OrfePtQalGTum4BiYnEuo2UsRarSS/uWhKe5xayXNtsu86IVCjFt8n/d3HXBvGJAp+6drFgjXEZyRa3MAxdoFotE3gK8J6wBNrL6KLlEokwt0/7R0zcCA/5vOn+mFVP9wfd0/5VgxviZQ+u8se0eN3mL9k9m1fKFsTLAAAAAElFTkSuQmCC\" alt=\"\">\n        <div class=\"brand-text\">\n          <span class=\"name\">抖音净播</span>\n          <span id=\"ver\" class=\"ver\"></span>\n        </div>\n      </div>\n      <a id=\"repoLink\" class=\"icon-btn\" href=\"https://github.com/XLNC-L/douyin-clean\" target=\"_blank\" rel=\"noopener\" title=\"GitHub 仓库\" aria-label=\"打开 GitHub 仓库\">\n        <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\">\n          <path d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z\"/>\n        </svg>\n      </a>\n      <button id=\"dycPanelClose\" class=\"icon-btn\" type=\"button\" title=\"关闭面板\" aria-label=\"关闭设置面板\">\n        <svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>\n      </button>\n    </div>\n    <div class=\"status\">\n      <i class=\"dot\"></i>\n      <span id=\"status\">正在读取当前页面…</span>\n    </div>\n    <button id=\"updateBar\" class=\"update-bar\" type=\"button\" hidden>\n      <span class=\"update-dot\" aria-hidden=\"true\"></span>\n      <span id=\"updateText\" class=\"update-text\">发现新版本</span>\n      <svg class=\"update-arrow\" viewBox=\"0 0 12 12\" width=\"11\" height=\"11\" aria-hidden=\"true\"><path d=\"M4.5 2.5 8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n    </button>\n  </header>\n\n  <main class=\"stack\">\n    <section class=\"card\">\n      <h2>播放</h2>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">自动最高清晰度</span>\n          <span class=\"row-desc\">每条视频切到可用最高档，有 4K 就上 4K</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"quality\">\n      </label>\n      <label class=\"row\" id=\"qualityCapRow\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">清晰度上限</span>\n          <span class=\"row-desc\">默认最高；压到 1080P 可避免 4K 换流带来的卡顿</span>\n        </span>\n        <select class=\"select\" id=\"qualityCap\">\n          <option value=\"max\">最高</option>\n          <option value=\"1080\">1080P</option>\n          <option value=\"720\">720P</option>\n        </select>\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">失焦自动暂停</span>\n          <span class=\"row-desc\">切到后台时暂停，回到页面不自动续播</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"pause\">\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">屏蔽双击点赞</span>\n          <span class=\"row-desc\">双击画面不再点赞，单击暂停等操作不受影响</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"noDoubleLike\">\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">底部进度细线</span>\n          <span class=\"row-desc\">视频底边常驻一条细线，直播不显示</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"progress\">\n      </label>\n      <div id=\"progressStyle\" class=\"fold\" hidden>\n        <div class=\"fold-head\">\n          <span>线条颜色</span>\n          <span id=\"progressHex\" class=\"hex\">#FE2C55</span>\n        </div>\n        <div class=\"color-line\">\n          <label class=\"color-pick\" title=\"自定义颜色\">\n            <input id=\"progressColor\" class=\"color-input\" type=\"color\" value=\"#fe2c55\" aria-label=\"自定义进度条颜色\">\n          </label>\n          <div id=\"colorPresets\" class=\"presets\">\n            <button class=\"swatch\" type=\"button\" data-color=\"#fe2c55\" style=\"--sw:#fe2c55\" title=\"抖音红\" aria-label=\"抖音红\"></button>\n            <button class=\"swatch\" type=\"button\" data-color=\"#25f4ee\" style=\"--sw:#25f4ee\" title=\"青色\" aria-label=\"青色\"></button>\n            <button class=\"swatch\" type=\"button\" data-color=\"#00e676\" style=\"--sw:#00e676\" title=\"绿色\" aria-label=\"绿色\"></button>\n            <button class=\"swatch\" type=\"button\" data-color=\"#ffd400\" style=\"--sw:#ffd400\" title=\"黄色\" aria-label=\"黄色\"></button>\n            <button class=\"swatch\" type=\"button\" data-color=\"#a855f7\" style=\"--sw:#a855f7\" title=\"紫色\" aria-label=\"紫色\"></button>\n            <button class=\"swatch\" type=\"button\" data-color=\"#ffffff\" style=\"--sw:#ffffff\" title=\"白色\" aria-label=\"白色\"></button>\n          </div>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"card\">\n      <h2>过滤</h2>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">广告 / 带货过滤</span>\n          <span class=\"row-desc\">识别商品卡与店铺账号并切下一条</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"filter\">\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">直播过滤</span>\n          <span class=\"row-desc\">推荐流里的直播间自动切到下一条</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"live\">\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">手动返回不再跳</span>\n          <span class=\"row-desc\">滑回被跳过的广告或直播后，这一条不再自动跳过</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"respectBack\">\n      </label>\n    </section>\n\n    <section class=\"card\">\n      <h2>界面</h2>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">浮层自动隐藏</span>\n          <span class=\"row-desc\">标题与互动栏静止 2 秒后淡出</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"overlay\">\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">游戏推广卡片</span>\n          <span class=\"row-desc\">独立于浮层自动隐藏：左下角「游戏 XX · 评分」推广卡（暂停时出现的也一并隐藏）</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"hideGame\">\n      </label>\n      <div class=\"row row-head\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">直播间精简</span>\n          <span class=\"row-desc\">按需隐藏礼物栏、榜单入口等板块</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"liveClean\" aria-label=\"直播间精简\">\n        <button id=\"liveToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"liveCustom\" aria-label=\"展开直播间精简选项\">\n          <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n        </button>\n      </div>\n      <div id=\"liveCustom\" class=\"fold\" hidden>\n        <div class=\"fold-head\">\n          <span>勾选要隐藏的板块</span>\n        </div>\n        <div id=\"liveList\" class=\"nav-list\">\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"gifts\"><span>礼物栏</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"ranks\"><span>榜单入口</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"activity\"><span>活动挂件</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"anchor\"><span>主播信息条</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"footer\"><span>首页页脚</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"promo\"><span>下载引导</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"head\"><span>顶栏推广</span></label>\n        </div>\n        <p class=\"hint\">右侧聊天区、观众榜与播放器控制始终保留。</p>\n      </div>\n    </section>\n\n    <section class=\"card\" id=\"uiCard\">\n      <div class=\"card-head\">\n        <h2>页面元素</h2>\n        <label class=\"mini-switch\" title=\"一键全部隐藏\">\n          <input id=\"uiAll\" type=\"checkbox\" aria-label=\"一键全部隐藏页面元素\">\n        </label>\n        <button id=\"uiToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"uiFold\" aria-label=\"展开页面元素\">\n          <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n        </button>\n      </div>\n      <p id=\"uiHint\" class=\"hint\">勾选即隐藏，取消立即恢复；开关可一键全选。展开后逐项勾选。</p>\n      <div id=\"uiFold\" class=\"fold\" hidden>\n        <div class=\"nav-list\">\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"topbar\"><span>顶栏</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"search\"><span>搜索框</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"author\"><span>作者信息</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"desc\"><span>标题文案</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"product\"><span>商品卡片</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"ai\"><span>AI 延伸阅读</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"aiRecog\"><span>识别画面</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"recommend\"><span>推荐标签</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"avatar\"><span>头像关注</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"digg\"><span>点赞</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"comment\"><span>评论</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"collect\"><span>收藏</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"share\"><span>分享</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"more\"><span>更多</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"music\"><span>听抖音</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"related\"><span>看相关</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"controls\"><span>控制条</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"progress\"><span>原生进度</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"arrows\"><span>切换箭头</span></label>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"card\" id=\"cmCard\">\n      <div class=\"card-head\">\n        <h2>评论区</h2>\n        <label class=\"mini-switch\" title=\"一键隐藏全部\">\n          <input id=\"cmAll\" type=\"checkbox\" aria-label=\"一键隐藏全部评论区元素\">\n        </label>\n        <button id=\"cmToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"cmFold\" aria-label=\"展开评论区元素\">\n          <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n        </button>\n      </div>\n      <p id=\"cmHint\" class=\"hint\">逐项隐藏评论区顶部元素；全部隐藏时评论列表自动上移贴顶，右上角关闭按钮始终保留。</p>\n      <div id=\"cmFold\" class=\"fold\" hidden>\n        <div class=\"nav-list\">\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmai\" data-cm><span>AI tab</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmworks\" data-cm><span>TA的作品</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmcomment\" data-cm><span>评论 tab</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmmix\" data-cm><span>合集</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmrec\" data-cm><span>相关推荐</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmhot\" data-cm><span>热点</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmsearch\" data-cm><span>大家都在搜</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmall\" data-cm><span>全部评论标题</span></label>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"card\">\n      <h2>左侧导航</h2>\n      <div class=\"seg\" role=\"radiogroup\" aria-label=\"左侧导航模式\">\n        <label><input type=\"radio\" name=\"navMode\" value=\"hide\"><span>整条隐藏</span></label>\n        <label><input type=\"radio\" name=\"navMode\" value=\"drawer\"><span>抽屉</span></label>\n        <label><input type=\"radio\" name=\"navMode\" value=\"custom\"><span>自定义保留</span></label>\n        <label><input type=\"radio\" name=\"navMode\" value=\"off\"><span>保持原样</span></label>\n      </div>\n      <p class=\"hint\">「抽屉」：侧栏收起，鼠标移到屏幕最左边（约 12px）时滑出。</p>\n      <div id=\"navCustom\" class=\"fold\" hidden>\n        <div class=\"fold-head\">\n          <span>勾选要保留的板块，其余隐藏</span>\n          <button id=\"onlyMine\" class=\"link-btn\" type=\"button\">仅保留「我的」</button>\n        </div>\n        <div id=\"navList\" class=\"nav-list\"></div>\n        <p id=\"navHint\" class=\"hint\"></p>\n      </div>\n    </section>\n\n    <section class=\"card\">\n      <h2>顶栏</h2>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">顶栏精简</span>\n          <span class=\"row-desc\">只留勾选的图标与头像，其余隐藏</span>\n        </span>\n        <input id=\"headerSimple\" class=\"switch\" type=\"checkbox\">\n      </label>\n      <div id=\"headerCustom\" class=\"fold\" hidden>\n        <div class=\"fold-head\">\n          <span>勾选要保留的图标，头像始终保留</span>\n          <button id=\"headerDefaults\" class=\"link-btn\" type=\"button\">恢复推荐</button>\n        </div>\n        <div id=\"headerList\" class=\"nav-list\"></div>\n        <p id=\"headerHint\" class=\"hint\"></p>\n      </div>\n    </section>\n\n    <section class=\"card\">\n      <h2>手动屏蔽</h2>\n      <div class=\"rule-add\">\n        <input id=\"ruleInput\" class=\"rule-input\" type=\"text\" maxlength=\"40\" placeholder=\"文案关键词，或以 # 开头的话题\">\n        <button id=\"ruleAdd\" class=\"link-btn\" type=\"button\">添加</button>\n      </div>\n      <p class=\"hint\">关键词在文案（标题 / 描述 / 话题）里出现即跳过；以 # 开头的按话题精确匹配。刷视频时 Alt + Shift + X 仍可一键屏蔽当前视频的话题 / 作者，再按一次取消。</p>\n      <div id=\"ruleList\" class=\"rule-list\"></div>\n      <div class=\"row row-static\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">屏蔽规则</span>\n          <span class=\"row-desc\" id=\"ruleDesc\">读取中…</span>\n        </span>\n        <button id=\"clearRules\" class=\"link-btn\" type=\"button\">清空</button>\n      </div>\n    </section>\n\n  </main>\n\n  <footer class=\"foot\">\n    <button id=\"reset\" class=\"ghost\" type=\"button\">恢复默认</button>\n    <span class=\"foot-note\">改动即时生效，无需刷新</span>\n  </footer>\n\n  <div id=\"toast\" class=\"toast\" hidden>已保存</div>\n\n  \n  \n";
+  const PANEL_CSS = "/* 抖音净播 · 设置面板\n *\n * 设计取向：克制、留白、单一强调色。\n * 浅灰底 + 白卡片 + 细分隔线，靠间距与字重建立层级，不用大色块。\n * 强调色只给\"已开启\"和可点击的动作，其余一律低对比，避免一眼看过去乱。\n * 自动跟随系统深浅色。\n */\n:host {\n  --bg: #f5f6f8;\n  --card: #ffffff;\n  --fg: #16181d;\n  --muted: #6f7683;\n  --line: #e9ebf0;\n  --line-soft: #f1f3f6;\n  --soft: #f1f2f5;\n  --accent: #fe2c55;\n  --accent-soft: rgba(254, 44, 85, .07);\n  --ok: #22c55e;\n  --shadow: 0 1px 2px rgba(16, 18, 24, .04), 0 10px 24px -16px rgba(16, 18, 24, .22);\n  --radius: 14px;\n}\n\n@media (prefers-color-scheme: dark) {\n  :host {\n    --bg: #0e1013;\n    --card: #16181d;\n    --fg: #e8eaee;\n    --muted: #9aa0ac;\n    --line: #24272e;\n    --line-soft: #1d2026;\n    --soft: #1c1f25;\n    --accent: #ff3b61;\n    --accent-soft: rgba(255, 59, 97, .12);\n    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 28px -18px rgba(0, 0, 0, .8);\n  }\n}\n\n* { box-sizing: border-box; }\n\n.panel {\n  width: 384px;\n  margin: 0;\n  padding: 0;\n  background: var(--bg);\n  color: var(--fg);\n  font: 13px/1.5 \"PingFang SC\", \"HarmonyOS Sans SC\", \"Source Han Sans SC\",\n    \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  -webkit-font-smoothing: antialiased;\n}\n\n/* 面板高度固定，由 main 自己滚动。\n * 以前是 body 设 max-height 600 + overflow auto，结果内容一多整页被撑高，\n * Chrome 弹窗只能在窗口底边处硬截断，「页面元素」最后几项（含 AI）露不出来也点不到。\n * 现在头部与底部固定，中间列表滚动，任何一项都能滚到。 */\n\n.panel {\n  display: flex;\n  flex-direction: column;\n  height: 600px;\n  max-height: 600px;\n  overflow: hidden;\n}\n\nmain::-webkit-scrollbar { width: 8px; }\nmain::-webkit-scrollbar-thumb {\n  background: rgba(124, 130, 142, .28);\n  border-radius: 99px;\n  border: 2px solid transparent;\n  background-clip: content-box;\n}\n\n/* ---------- 顶部 ---------- */\n.top {\n  flex: none;\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  padding: 14px 16px 10px;\n  background: var(--bg);\n  border-bottom: 1px solid var(--line-soft);\n}\n\n.top-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.brand {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-width: 0;\n}\n\n/* 右上角 GitHub 入口：低对比的图标按钮，悬停才提亮 */\n.icon-btn {\n  width: 28px;\n  height: 28px;\n  flex: none;\n  display: grid;\n  place-items: center;\n  border-radius: 8px;\n  color: var(--muted);\n  text-decoration: none;\n  transition: background .16s, color .16s;\n}\n\n.icon-btn:hover {\n  background: var(--soft);\n  color: var(--fg);\n}\n\n.icon-btn:focus-visible {\n  outline: none;\n  color: var(--fg);\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n.logo {\n  width: 30px;\n  height: 30px;\n  border-radius: 9px;\n  flex: none;\n  box-shadow: 0 1px 3px rgba(16, 18, 24, .12);\n}\n\n.brand-text {\n  display: flex;\n  align-items: baseline;\n  gap: 6px;\n  min-width: 0;\n}\n\n.name {\n  font-size: 15px;\n  font-weight: 600;\n  letter-spacing: .01em;\n}\n\n.ver {\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: .03em;\n  color: var(--muted);\n  padding: 1px 5px;\n  border-radius: 5px;\n  background: var(--soft);\n}\n\n.status {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-top: 8px;\n  min-width: 0;\n}\n\n.dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  background: #c2c6cf;\n  transition: background .2s;\n}\n\n.panel[data-conn=\"on\"] .dot {\n  background: var(--ok);\n  box-shadow: 0 0 0 3px rgba(34, 197, 94, .14);\n}\n\n#status {\n  font-size: 11px;\n  color: var(--muted);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* GitHub 更新提示：只在发现新版本时出现，整条可点 */\n.update-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  margin-top: 8px;\n  padding: 6px 9px;\n  border: 1px solid rgba(254, 44, 85, .28);\n  border-radius: 8px;\n  background: var(--accent-soft);\n  color: var(--accent);\n  font: inherit;\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-align: left;\n  cursor: pointer;\n  transition: border-color .16s;\n}\n\n.update-bar[hidden] { display: none; }\n\n.update-bar:hover { border-color: var(--accent); }\n\n.update-bar:focus-visible {\n  outline: none;\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n.update-dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  background: var(--accent);\n}\n\n.update-text {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.update-arrow { flex: none; }\n\n/* ---------- 卡片 ---------- */\nmain {\n  display: flex;\n  flex-direction: column;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  gap: 10px;\n  padding: 12px 14px 4px;\n}\n\n.card {\n  padding: 13px 15px 6px;\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  background: var(--card);\n  box-shadow: var(--shadow);\n  animation: rise .34s cubic-bezier(.2, .7, .2, 1) both;\n}\n\n.card:nth-child(1) { animation-delay: .02s; }\n.card:nth-child(2) { animation-delay: .06s; }\n.card:nth-child(3) { animation-delay: .1s; }\n.card:nth-child(4) { animation-delay: .14s; }\n.card:nth-child(5) { animation-delay: .18s; }\n.card:nth-child(6) { animation-delay: .22s; }\n\n@keyframes rise {\n  from { opacity: 0; transform: translateY(6px); }\n  to { opacity: 1; transform: none; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .card { animation: none; }\n}\n\nh2 {\n  margin: 1px 0 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .08em;\n  color: var(--muted);\n}\n\n/* ---------- 行 ---------- */\n.row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 9px 0;\n  cursor: pointer;\n}\n\n.row + .row {\n  border-top: 1px solid var(--line-soft);\n}\n\n.row-static { cursor: default; }\n\n/* 带箭头展开的标题行：整行不再可点，避免误切开关 */\n.row-head { cursor: default; }\n\n.row-main {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  flex: 1;\n}\n\n.row-title {\n  font-size: 13px;\n  font-weight: 500;\n  letter-spacing: .01em;\n  transition: color .16s;\n}\n\n.row-desc {\n  margin-top: 2px;\n  font-size: 11px;\n  line-height: 1.45;\n  color: var(--muted);\n}\n\nlabel.row:hover .row-title { color: var(--accent); }\n\n/* ---------- 下拉选择（清晰度上限） ---------- */\n.select {\n  appearance: none;\n  -webkit-appearance: none;\n  flex: none;\n  height: 26px;\n  padding: 0 22px 0 9px;\n  border: 1px solid var(--line);\n  border-radius: 7px;\n  background-color: var(--card);\n  background-image: url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\");\n  background-repeat: no-repeat;\n  background-position: right 7px center;\n  color: var(--fg);\n  font-size: 12px;\n  cursor: pointer;\n}\n.select:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }\n\n/* ---------- 开关 ---------- */\n.switch {\n  appearance: none;\n  -webkit-appearance: none;\n  position: relative;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  flex: none;\n  border-radius: 999px;\n  background: #dfe2e8;\n  cursor: pointer;\n  transition: background .18s;\n  outline: none;\n}\n\n@media (prefers-color-scheme: dark) {\n  .switch { background: #34383f; }\n}\n\n.switch::after {\n  content: \"\";\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);\n  transition: transform .2s cubic-bezier(.3, .8, .4, 1);\n}\n\n.switch:checked { background: var(--accent); }\n.switch:checked::after { transform: translateX(16px); }\n.switch:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); }\n\n/* ---------- 分段 ---------- */\n.seg {\n  display: flex;\n  gap: 2px;\n  padding: 3px;\n  margin: 2px 0 2px;\n  border-radius: 10px;\n  background: var(--soft);\n}\n\n.seg label {\n  flex: 1;\n  position: relative;\n  cursor: pointer;\n}\n\n.seg input {\n  position: absolute;\n  opacity: 0;\n  pointer-events: none;\n}\n\n.seg span {\n  display: block;\n  padding: 6px 4px;\n  border-radius: 8px;\n  text-align: center;\n  font-size: 12px;\n  color: var(--muted);\n  transition: background .16s, color .16s, box-shadow .16s;\n}\n\n.seg input:checked + span {\n  background: var(--card);\n  color: var(--fg);\n  font-weight: 600;\n  box-shadow: 0 1px 3px rgba(16, 18, 24, .1);\n}\n\n.seg input:focus-visible + span {\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n/* ---------- 手动屏蔽：关键词输入与规则列表 ---------- */\n.rule-add {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 2px 0 6px;\n}\n\n.rule-input {\n  flex: 1;\n  min-width: 0;\n  height: 30px;\n  padding: 0 10px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--soft);\n  color: inherit;\n  font-size: 12px;\n  outline: none;\n}\n\n.rule-input:focus {\n  border-color: var(--accent);\n}\n\n.rule-input::placeholder {\n  color: var(--muted);\n}\n\n.rule-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin: 2px 0 8px;\n}\n\n.rule-list:empty {\n  display: none;\n}\n\n.rule-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 3px 4px 3px 8px;\n  border-radius: 999px;\n  background: var(--soft);\n  font-size: 11px;\n  max-width: 100%;\n}\n\n.rule-item > span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  max-width: 160px;\n}\n\n.rule-item button {\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--muted);\n  font-size: 12px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.rule-item button:hover {\n  background: var(--line);\n  color: inherit;\n}\n\n/* 「页面元素」折叠卡片：标题 + 一键开关 + 展开箭头 */\n.card-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 1px 0 4px;\n}\n\n.card-head h2 {\n  flex: 1;\n  margin: 0;\n}\n\n.mini-switch {\n  display: inline-flex;\n  align-items: center;\n}\n\n.mini-switch input {\n  width: 14px;\n  height: 14px;\n  margin: 0;\n  accent-color: var(--accent);\n  cursor: pointer;\n}\n\n.arrow-btn {\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--muted);\n  cursor: pointer;\n}\n\n.arrow-btn:hover {\n  border-color: var(--muted);\n}\n\n.arrow-btn svg {\n  transition: transform .18s ease;\n}\n\n.arrow-btn[aria-expanded=\"true\"] svg {\n  transform: rotate(180deg);\n}\n\n.fold {\n  margin: 4px 0 8px;\n  padding: 10px 11px;\n  border-radius: 10px;\n  background: var(--soft);\n}\n\n.fold-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  margin-bottom: 8px;\n  font-size: 11px;\n  color: var(--muted);\n}\n\n.link-btn {\n  padding: 0;\n  border: 0;\n  background: none;\n  color: var(--accent);\n  font-size: 11px;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.link-btn:hover { text-decoration: underline; }\n\n.nav-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 5px 9px;\n  border: 1px solid var(--line);\n  border-radius: 999px;\n  background: var(--card);\n  font-size: 12px;\n  cursor: pointer;\n  user-select: none;\n  transition: border-color .15s, background .15s, color .15s;\n}\n\n.chip:hover { border-color: #cfd2dc; }\n\n.chip input {\n  width: 12px;\n  height: 12px;\n  margin: 0;\n  accent-color: var(--accent);\n  cursor: pointer;\n}\n\n.chip:has(input:checked) {\n  border-color: rgba(254, 44, 85, .4);\n  background: var(--accent-soft);\n}\n\n/* 依赖项被隐藏时（例如勾「顶栏」后「搜索框」失去意义），整枚 chip 灰显禁用 */\n.chip.is-disabled {\n  opacity: .4;\n  pointer-events: none;\n}\n\n/* ---------- 颜色 ---------- */\n.hex {\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 10px;\n  letter-spacing: .04em;\n  color: var(--muted);\n}\n\n.color-line {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n/* 自定义取色：外圈彩虹环 + 内圈当前颜色，和预设色块区分开，也不会出现两个相同的圆 */\n.color-pick {\n  width: 26px;\n  height: 26px;\n  flex: none;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: conic-gradient(from 90deg, #ff4d4f, #ffb020, #ffe600, #00e676, #25f4ee, #3b82f6, #a855f7, #ff4d4f);\n  cursor: pointer;\n  transition: transform .15s;\n}\n\n.color-pick:hover { transform: scale(1.08); }\n\n.color-input {\n  width: 18px;\n  height: 18px;\n  padding: 0;\n  border: 2px solid var(--card);\n  border-radius: 50%;\n  background: var(--card);\n  cursor: pointer;\n}\n\n.color-input::-webkit-color-swatch-wrapper { padding: 0; }\n.color-input::-webkit-color-swatch {\n  border: 0;\n  border-radius: 50%;\n}\n\n.presets {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 7px;\n}\n\n.swatch {\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 1px solid rgba(18, 18, 24, .12);\n  border-radius: 50%;\n  background: var(--sw);\n  cursor: pointer;\n  transition: transform .15s, box-shadow .15s;\n}\n\n.swatch:hover { transform: scale(1.12); }\n\n.swatch[aria-pressed=\"true\"] {\n  box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--sw);\n}\n\n.swatch:focus-visible {\n  outline: none;\n  box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--accent);\n}\n\n/* ---------- 提示 ---------- */\n.hint {\n  margin: 6px 0 8px;\n  font-size: 11px;\n  line-height: 1.5;\n  color: var(--muted);\n}\n\n/* ---------- 底部 ---------- */\n.foot {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 10px 16px 14px;\n  border-top: 1px solid var(--line-soft);\n}\n\n.ghost {\n  padding: 6px 11px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--fg);\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: border-color .15s, background .15s;\n}\n\n.ghost:hover {\n  border-color: #cfd2dc;\n  background: var(--soft);\n}\n\n.foot-note {\n  font-size: 10px;\n  color: var(--muted);\n}\n\n/* ---------- 轻提示 ---------- */\n.toast {\n  position: fixed;\n  left: 50%;\n  bottom: 52px;\n  transform: translateX(-50%) translateY(4px);\n  padding: 6px 14px;\n  border-radius: 999px;\n  background: rgba(18, 18, 24, .9);\n  color: #fff;\n  font-size: 12px;\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity .18s, transform .18s;\n}\n\n.toast:not([hidden]) {\n  opacity: 1;\n  transform: translateX(-50%) translateY(0);\n}\n\n.toast[hidden] { display: none; }\n\n\n/* ---------- 油猴版：悬浮面板外观 ---------- */\n:host { all: initial; display: block; }\n:host([hidden]) { display: none !important; }\n.panel {\n  width: 384px;\n  border-radius: 14px;\n  overflow: hidden;\n  border: 1px solid var(--line);\n  box-shadow: 0 18px 48px rgba(0, 0, 0, .34);\n}\n";
+  const PANEL_HTML = "\n  <header class=\"top\">\n    <div class=\"top-row\">\n      <div class=\"brand\">\n        <img class=\"logo\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFSUlEQVR4nN2aW2wUVRjHf2fO7G633bKtLa0QQCBcTCPFGrzfEhUw+GQQ5cknY4IanggPJpKgIUqID2hIjIlEHwxqjMGooTE+iHJJCDE+KA0Xa6EoKKX0Qrvt7pz5zDk7bRalKtvdpeVLvt2Z3bn8/+e7njMDV4ou2F4KbAUOA71ACEiFNIzueTjCsHQCjFcFXw/sBAYqCFj+QwciTPUTkRj7YQVwsuDEADAVHn0psIKJMIz9djLCeAWJsY22glHPXifQ8i9ksgXWaCvE7gF1QGd0QG4KAJYJdAxbZ4TZYnfy1jQAL3/DaDE7WQRkrqOvSxHuZCLMi6wJngWqoj8VpRClQGvw8hbWSqFLdGnyGCXCbLFzpICVTBM1EeYjlk0fkC6JBezIi6Dr66hqu4Ns9xlyv3RyX/ImfBSHhnsIxN5m0iIR1v6xndKo1u67+rFH5DYRad79rtv/Y/lTIsuelpTni4dyWqp7eqUYjn+Oj5AzWapXrSTZ0sKF7m4knmRj42JCe19l819pYsKjHKI88ATd0MCCr7+kbv0T0NPDtqZWts++HSXiiGjrclOSgAsHhUhIormZ5K6XUW+8hGjYnF7C/sUraUnMwMjkSZTNhRQe2ZOnMD0X0SZkZP1qej98DRpquF+nObxkNWtqZzkSk3Gn8hAIDQqfoX3tdD66mlzXWQKTY13LXPbu2gRxzQzx+Gz+g7Ql6xAEr0hLlM2FrOjaFJePdTC4bhOJo8e5GAQ817qYzQ8sINd3iUSsitebl7l0kv+YYgQwoavGeiDD6IZtcPwUTeKzY/ks3uw57urGXckGGv2EC2o15QhYCUOorSH47Rz9ez5BlKKxeTbvjZzF5EZI6xiNOu4OVUVQKD+BMRK+T3Cm23mKNoaLGAbDnAvg3CSqc2UIWLEgbYNnDCMn7MQK4p7P+SDD74FtLG0YyBQl4PrHkKo7V6C1ZnDv5yz0ElRXpdk3eJ5MaFw9KMYOPpUQE+KlUgzs+Zjc6V+RI0c5o+Js7jrIV/1n3SHFelFlCNjClkgwfPAAQwcPOINckCw7/jw2fojrkaZ6DHh+HOXnx8yS8FUxeaecFrDVNKqoqkDHJQyRMBifUgUlmBuUhoDNLhZMkAenRdxiTlaKySuVJmDnvcbO8CCWTpPzFIO+T8peXMcYVV5R6bEyBCz4MKTm8VU0vLCBkWUttPoxns9keQihZuYiemc9zM1+ksHsSNENW3kIROAbt75C05atDBCwJpvlHeWTcANu48EjFasBpTFlsoJfzElKa8QYUmufZOaWVxke6GEO8LZfRYIcgQnR8YTjYCTEL7JRKxsBO9Oy2aZ+44uoMMuQCM/EEqSUcsFr06Mb8JydF1hRDIfGVdxSi3fNZ1hwoeDVpojNvwUJRlHaYz75ViAPOD9xl44uQjv/9Tw6RgfISlh0y1DyQia5AAkCh9Vl0LF1Dtd5xqCvD9n/A2EyjieK3Ze63HmldiWv2K5SMhky336HTtTiGcP3Qc59e77GVCUJdn6EnD5HoraeL3o7+bS/27XOJVrYukKufUFJKae6uUnmftMut4ajslAC2SNGzKU+ke0fiCxZK0Hrenl/zt1S7fliPSqKjJKqKno2Gi0jWkneew/+vHkMDfaz9McOWs5fxk/X8lOmj59H3OrfePtQalGTum4BiYnEuo2UsRarSS/uWhKe5xayXNtsu86IVCjFt8n/d3HXBvGJAp+6drFgjXEZyRa3MAxdoFotE3gK8J6wBNrL6KLlEokwt0/7R0zcCA/5vOn+mFVP9wfd0/5VgxviZQ+u8se0eN3mL9k9m1fKFsTLAAAAAElFTkSuQmCC\" alt=\"\">\n        <div class=\"brand-text\">\n          <span class=\"name\">抖音净播</span>\n          <span id=\"ver\" class=\"ver\"></span>\n        </div>\n      </div>\n      <a id=\"repoLink\" class=\"icon-btn\" href=\"https://github.com/XLNC-L/douyin-clean\" target=\"_blank\" rel=\"noopener\" title=\"GitHub 仓库\" aria-label=\"打开 GitHub 仓库\">\n        <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\">\n          <path d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z\"/>\n        </svg>\n      </a>\n      <button id=\"dycPanelClose\" class=\"icon-btn\" type=\"button\" title=\"关闭面板\" aria-label=\"关闭设置面板\">\n        <svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>\n      </button>\n    </div>\n    <div class=\"status\">\n      <i class=\"dot\"></i>\n      <span id=\"status\">正在读取当前页面…</span>\n    </div>\n    <button id=\"updateBar\" class=\"update-bar\" type=\"button\" hidden>\n      <span class=\"update-dot\" aria-hidden=\"true\"></span>\n      <span id=\"updateText\" class=\"update-text\">发现新版本</span>\n      <svg class=\"update-arrow\" viewBox=\"0 0 12 12\" width=\"11\" height=\"11\" aria-hidden=\"true\"><path d=\"M4.5 2.5 8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n    </button>\n  </header>\n\n  <main class=\"stack\">\n    <section class=\"card\">\n      <h2>播放</h2>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">自动最高清晰度</span>\n          <span class=\"row-desc\">每条视频切到可用最高档，有 4K 就上 4K</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"quality\">\n      </label>\n      <label class=\"row\" id=\"qualityCapRow\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">清晰度上限</span>\n          <span class=\"row-desc\">默认最高；压到 1080P 可避免 4K 换流带来的卡顿</span>\n        </span>\n        <select class=\"select\" id=\"qualityCap\">\n          <option value=\"max\">最高</option>\n          <option value=\"1080\">1080P</option>\n          <option value=\"720\">720P</option>\n        </select>\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">失焦自动暂停</span>\n          <span class=\"row-desc\">切到后台时暂停，回到页面不自动续播</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"pause\">\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">屏蔽双击点赞</span>\n          <span class=\"row-desc\">双击画面不再点赞，单击暂停等操作不受影响</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"noDoubleLike\">\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">底部进度细线</span>\n          <span class=\"row-desc\">视频底边常驻一条细线，直播不显示</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"progress\">\n      </label>\n      <div id=\"progressStyle\" class=\"fold\" hidden>\n        <div class=\"fold-head\">\n          <span>线条颜色</span>\n          <span id=\"progressHex\" class=\"hex\">#FE2C55</span>\n        </div>\n        <div class=\"color-line\">\n          <label class=\"color-pick\" title=\"自定义颜色\">\n            <input id=\"progressColor\" class=\"color-input\" type=\"color\" value=\"#fe2c55\" aria-label=\"自定义进度条颜色\">\n          </label>\n          <div id=\"colorPresets\" class=\"presets\">\n            <button class=\"swatch\" type=\"button\" data-color=\"#fe2c55\" style=\"--sw:#fe2c55\" title=\"抖音红\" aria-label=\"抖音红\"></button>\n            <button class=\"swatch\" type=\"button\" data-color=\"#25f4ee\" style=\"--sw:#25f4ee\" title=\"青色\" aria-label=\"青色\"></button>\n            <button class=\"swatch\" type=\"button\" data-color=\"#00e676\" style=\"--sw:#00e676\" title=\"绿色\" aria-label=\"绿色\"></button>\n            <button class=\"swatch\" type=\"button\" data-color=\"#ffd400\" style=\"--sw:#ffd400\" title=\"黄色\" aria-label=\"黄色\"></button>\n            <button class=\"swatch\" type=\"button\" data-color=\"#a855f7\" style=\"--sw:#a855f7\" title=\"紫色\" aria-label=\"紫色\"></button>\n            <button class=\"swatch\" type=\"button\" data-color=\"#ffffff\" style=\"--sw:#ffffff\" title=\"白色\" aria-label=\"白色\"></button>\n          </div>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"card\">\n      <h2>过滤</h2>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">广告 / 带货过滤</span>\n          <span class=\"row-desc\">识别商品卡与店铺账号并切下一条</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"filter\">\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">直播过滤</span>\n          <span class=\"row-desc\">推荐流里的直播间自动切到下一条</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"live\">\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">手动返回不再跳</span>\n          <span class=\"row-desc\">手动滑回后，这一条在刷新页面前都不会再跳过</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"respectBack\">\n      </label>\n    </section>\n\n    <section class=\"card\">\n      <h2>界面</h2>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">浮层自动隐藏</span>\n          <span class=\"row-desc\">标题与互动栏静止 2 秒后淡出</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"overlay\">\n      </label>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">游戏推广卡片</span>\n          <span class=\"row-desc\">独立于浮层自动隐藏：左下角「游戏 XX · 评分」推广卡（暂停时出现的也一并隐藏）</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"hideGame\">\n      </label>\n      <div class=\"row row-head\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">直播间精简</span>\n          <span class=\"row-desc\">按需隐藏礼物栏、榜单入口等板块</span>\n        </span>\n        <input class=\"switch\" type=\"checkbox\" data-key=\"liveClean\" aria-label=\"直播间精简\">\n        <button id=\"liveToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"liveCustom\" aria-label=\"展开直播间精简选项\">\n          <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n        </button>\n      </div>\n      <div id=\"liveCustom\" class=\"fold\" hidden>\n        <div class=\"fold-head\">\n          <span>勾选要隐藏的板块</span>\n        </div>\n        <div id=\"liveList\" class=\"nav-list\">\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"gifts\"><span>礼物栏</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"ranks\"><span>榜单入口</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"activity\"><span>活动挂件</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"anchor\"><span>主播信息条</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"footer\"><span>首页页脚</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"promo\"><span>下载引导</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"head\"><span>顶栏推广</span></label>\n        </div>\n        <p class=\"hint\">右侧聊天区、观众榜与播放器控制始终保留。</p>\n      </div>\n    </section>\n\n    <section class=\"card\" id=\"uiCard\">\n      <div class=\"card-head\">\n        <h2>页面元素</h2>\n        <label class=\"mini-switch\" title=\"一键全部隐藏\">\n          <input id=\"uiAll\" type=\"checkbox\" aria-label=\"一键全部隐藏页面元素\">\n        </label>\n        <button id=\"uiToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"uiFold\" aria-label=\"展开页面元素\">\n          <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n        </button>\n      </div>\n      <p id=\"uiHint\" class=\"hint\">勾选即隐藏，取消立即恢复；开关可一键全选。展开后逐项勾选。</p>\n      <div id=\"uiFold\" class=\"fold\" hidden>\n        <div class=\"nav-list\">\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"topbar\"><span>顶栏</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"search\"><span>搜索框</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"author\"><span>作者信息</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"desc\"><span>标题文案</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"product\"><span>商品卡片</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"ai\"><span>AI 延伸阅读</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"aiRecog\"><span>识别画面</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"recommend\"><span>推荐标签</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"avatar\"><span>头像关注</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"digg\"><span>点赞</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"comment\"><span>评论</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"collect\"><span>收藏</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"share\"><span>分享</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"more\"><span>更多</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"music\"><span>听抖音</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"related\"><span>看相关</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"controls\"><span>控制条</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"progress\"><span>原生进度</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"arrows\"><span>切换箭头</span></label>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"card\" id=\"cmCard\">\n      <div class=\"card-head\">\n        <h2>评论区</h2>\n        <label class=\"mini-switch\" title=\"一键隐藏全部\">\n          <input id=\"cmAll\" type=\"checkbox\" aria-label=\"一键隐藏全部评论区元素\">\n        </label>\n        <button id=\"cmToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"cmFold\" aria-label=\"展开评论区元素\">\n          <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n        </button>\n      </div>\n      <p id=\"cmHint\" class=\"hint\">逐项隐藏评论区顶部元素；全部隐藏时评论列表自动上移贴顶，右上角关闭按钮始终保留。</p>\n      <div id=\"cmFold\" class=\"fold\" hidden>\n        <div class=\"nav-list\">\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmai\" data-cm><span>AI tab</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmworks\" data-cm><span>TA的作品</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmcomment\" data-cm><span>评论 tab</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmmix\" data-cm><span>合集</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmrec\" data-cm><span>相关推荐</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmhot\" data-cm><span>热点</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmsearch\" data-cm><span>大家都在搜</span></label>\n          <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmall\" data-cm><span>全部评论标题</span></label>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"card\">\n      <h2>左侧导航</h2>\n      <div class=\"seg\" role=\"radiogroup\" aria-label=\"左侧导航模式\">\n        <label><input type=\"radio\" name=\"navMode\" value=\"hide\"><span>整条隐藏</span></label>\n        <label><input type=\"radio\" name=\"navMode\" value=\"drawer\"><span>抽屉</span></label>\n        <label><input type=\"radio\" name=\"navMode\" value=\"custom\"><span>自定义保留</span></label>\n        <label><input type=\"radio\" name=\"navMode\" value=\"off\"><span>保持原样</span></label>\n      </div>\n      <p class=\"hint\">「抽屉」：侧栏收起，鼠标移到屏幕最左边（约 12px）时滑出。</p>\n      <div id=\"navCustom\" class=\"fold\" hidden>\n        <div class=\"fold-head\">\n          <span>勾选要保留的板块，其余隐藏</span>\n          <button id=\"onlyMine\" class=\"link-btn\" type=\"button\">仅保留「我的」</button>\n        </div>\n        <div id=\"navList\" class=\"nav-list\"></div>\n        <p id=\"navHint\" class=\"hint\"></p>\n      </div>\n    </section>\n\n    <section class=\"card\">\n      <h2>顶栏</h2>\n      <label class=\"row\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">顶栏精简</span>\n          <span class=\"row-desc\">只留勾选的图标与头像，其余隐藏</span>\n        </span>\n        <input id=\"headerSimple\" class=\"switch\" type=\"checkbox\">\n      </label>\n      <div id=\"headerCustom\" class=\"fold\" hidden>\n        <div class=\"fold-head\">\n          <span>勾选要保留的图标，头像始终保留</span>\n          <button id=\"headerDefaults\" class=\"link-btn\" type=\"button\">恢复推荐</button>\n        </div>\n        <div id=\"headerList\" class=\"nav-list\"></div>\n        <p id=\"headerHint\" class=\"hint\"></p>\n      </div>\n    </section>\n\n    <section class=\"card\">\n      <h2>手动屏蔽</h2>\n      <div class=\"rule-add\">\n        <input id=\"ruleInput\" class=\"rule-input\" type=\"text\" maxlength=\"40\" placeholder=\"文案关键词，或以 # 开头的话题\">\n        <button id=\"ruleAdd\" class=\"link-btn\" type=\"button\">添加</button>\n      </div>\n      <p class=\"hint\">关键词在文案（标题 / 描述 / 话题）里出现即跳过；以 # 开头的按话题精确匹配。刷视频时 Alt + Shift + X 仍可一键屏蔽当前视频的话题 / 作者，再按一次取消。</p>\n      <div id=\"ruleList\" class=\"rule-list\"></div>\n      <div class=\"row row-static\">\n        <span class=\"row-main\">\n          <span class=\"row-title\">屏蔽规则</span>\n          <span class=\"row-desc\" id=\"ruleDesc\">读取中…</span>\n        </span>\n        <button id=\"clearRules\" class=\"link-btn\" type=\"button\">清空</button>\n      </div>\n    </section>\n\n  </main>\n\n  <footer class=\"foot\">\n    <button id=\"reset\" class=\"ghost\" type=\"button\">恢复默认</button>\n    <span class=\"foot-note\">改动即时生效，无需刷新</span>\n  </footer>\n\n  <div id=\"toast\" class=\"toast\" hidden>已保存</div>\n\n  \n  \n";
   let panelHost = null;
   let panelRoot = null;
   let panelEl = null;

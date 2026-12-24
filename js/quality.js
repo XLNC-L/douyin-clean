@@ -236,8 +236,8 @@
 
   async function attempt(id, gen0) {
     // 早退时必须把排队标记清掉，否则这条视频再也排不上队
-    if (!enabled() || running || got4K || id !== job) { queuedGen = -1; return; }
-    if (gen0 !== qGen) { queuedGen = -1; return; }          // 视频已经换了，这一轮作废
+    if (id !== job || gen0 !== qGen) return;
+    if (!enabled() || running || got4K) { queuedGen = -1; return; }          // 视频已经换了，这一轮作废
     if (!D.route.player) { queuedGen = -1; return; }
 
     const v = (curVideo instanceof HTMLVideoElement) ? curVideo : D.playingVideo();
@@ -260,13 +260,13 @@
     openMenu(g);
     for (let i = 0; i < 6 && !itemsOf(g).length; i++) {
       await D.sleep(250);
-      if (id !== job) { closeMenu(g); queuedGen = -1; return; }
+      if (id !== job) { closeMenu(g); return; }
     }
     if (!itemsOf(g).length) {
       closeMenu(g);
       queuedGen = -1;
       // 档位表可能还没请求回来：1.5 秒后再排一次，别像上一版那样一次失败就彻底不管
-      setTimeout(() => { if (!got4K && !running) D.quality.schedule(v); }, 1500);
+      setTimeout(() => { if (id === job && !got4K && !running && v.isConnected) D.quality.schedule(v); }, 1500);
       return D.log('quality: 档位列表还没建好（按钮点了但没渲染出档位）');
     }
     D.log('quality: 档位节点', itemsOf(g).length, '个');
@@ -274,7 +274,8 @@
     // 弹层从这里一直保持展开到 finally，中途绝不收起：
     // 收起会触发抖音卸载 .virtual 里的档位节点，之后再点按钮时已经完全找不到 item。
     const s = await stableSnap(g);
-    if (id !== job || got4K) { closeMenu(g); queuedGen = -1; return; }
+    if (id !== job) { closeMenu(g); return; }
+    if (got4K) { closeMenu(g); queuedGen = -1; return; }
 
     // 清晰度上限：面板可选「最高 / 1080P / 720P」，默认最高。
     // 上限不仅限制我们往上切，也用于把已经更高的画质主动降下来——
@@ -322,6 +323,7 @@
         const budget = top.rk >= R4K ? 15000 : 8000;
         D.log('quality: 菜单已是', s.cur, '，等换流（最多', budget / 1000, '秒）');
         const after = await waitFor(v, top.nom, budget, id);
+        if (id !== job) return;
         if (top.nom > 0 && after >= top.nom * 0.9) {
           maxedGen = gen0;
           if (after >= 3400) {
@@ -355,6 +357,7 @@
 
           const budget = row.rk >= R4K ? 15000 : 8000;
           const after = await waitFor(v, row.nom, budget, id);
+          if (id !== job) return;
           const nowCur = currentOf(g);
 
           // 达标：停手（只有实测到 4K 才整场 stop）
@@ -394,10 +397,12 @@
       }
     } finally {
       closeMenu(g);
-      running = false;
-      queuedGen = -1;
-      lastDone = Date.now();
-      flushPending();
+      if (id === job) {
+        running = false;
+        queuedGen = -1;
+        lastDone = Date.now();
+        flushPending();
+      }
     }
   }
 
@@ -414,9 +419,9 @@
       // 以前 got4K 是整场会话一次性的 —— 只要有任何一条视频到过 4K，
       // 后面所有视频都不再调清晰度，这正是"后面的视频不往高画质切"的原因。
       if (D.gen !== qGen) {
+        // 清晰度切换可能等待数秒。换卡就使旧任务失效，避免操作新卡的菜单。
+        this.reset();
         qGen = D.gen;
-        got4K = false;
-        dead.clear();
       }
       if (got4K) return;
       // 这条视频已经确认过"实测已是最高档"：别再重复点开档位菜单
@@ -468,7 +473,7 @@
         组件: !!g,
         当前: g ? currentOf(g) : null,
         档位: rows.map(r => r.txt + (r.selected ? '(当前)' : '') + (isDead(r.txt) ? '(冷却)' : '')),
-        实测: actualMax(v) + 'p',
+        实测: v?.videoWidth && v.videoHeight ? v.videoWidth + '×' + v.videoHeight : '未就绪',
         已到4K: got4K,
         组件结构: g ? g.outerHTML.replace(/\s+/g, ' ').slice(0, 800) : ''
       };
