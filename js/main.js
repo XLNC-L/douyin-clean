@@ -860,63 +860,133 @@
     if (D.syncRailHeight && uh) D.syncRailHeight();
   }, 1000);
 
-  // ---------- 失焦自动暂停（不自动恢复） ----------
-  // 搜索页（含推荐页搜索的 /root/search）以前整页没有播放器能力，
-  // pauseActive 第一行就 return，失焦了照播。路由修好后这里再补两点：
-  //   ① 不再用 document.hasFocus() 复核 —— blur 事件本身就是"窗口已失焦"的证据，
-  //      而 hasFocus 在 blur 回调里偶尔还是 true，会把这次暂停吞掉；
-  //   ② 暂停所有"在画面里还在播"的视频，而不是只暂停 D.playingVideo() 挑出来的那一条。
-  //      搜索页常有多张卡片同时挂着视频，只暂停一条看起来就像"没生效"。
+  // ---------- 窗口焦点与鼠标进出页面 ----------
   let pausedByBlurAt = 0;
-  // 图文：抖音把轮播挂在一个 0×0 的 <video> 上（图片按它的 currentTime 切换），
-  // 这种视频可见面积是 0，上面的规则会跳过，所以之前切到后台图片仍在自动翻页。
-  // 这里只处理"卡片里没有可见视频、但有大幅图片"的活动卡片。
-  function pauseGallery() {
-    const card = document.querySelector('[data-e2e="feed-active-video"]');
-    if (!card) return 0;
-    const videos = Array.from(card.querySelectorAll('video'));
-    if (!videos.length) return 0;
-    if (videos.some(v => D.visibleArea(v) >= 40000)) return 0;   // 普通视频，交给上面的规则
-    const hasBigPic = Array.from(card.querySelectorAll('img')).some(img => {
+  let mouseOutside = false;
+  let focusLost = false;
+  const pendingResume = new Map();
+
+  // 两个触发条件共享一次暂停。切换标签时可能先触发鼠标离开，再失焦、隐藏。
+  // 所有生效的暂停条件都解除后才可以播放，换清晰度时也遵循相同规则。
+  D.playbackBlocked = () => document.hidden || mouseOutside ||
+    (D.settings.pause && (focusLost || !document.hasFocus()));
+
+  D.syncPlaybackSettings = () => {
+    const s = D.settings;
+    if (!s.pause) focusLost = false;
+    if (!s.pauseOnLeave) mouseOutside = false;
+    for (const [v, prev] of pendingResume) {
+      if ((prev.focus && (!s.resumeOnFocus || (prev.manual && s.excludeManualFocus))) ||
+          (prev.mouse && (!s.resumeOnEnter || (prev.manual && s.excludeManualMouse)))) {
+        pendingResume.delete(v);
+      }
+    }
+  };
+
+  function focusMediaVisible(v) {
+    if (D.visibleArea(v) >= 40000) return true;
+    // 图文轮播用活动卡里的 0×0 视频计时，排除普通视频旁的预加载媒体。
+    const card = v.closest('[data-e2e="feed-active-video"]');
+    if (!card || Array.from(card.querySelectorAll('video')).some(el => D.visibleArea(el) >= 40000)) return false;
+    return Array.from(card.querySelectorAll('img')).some(img => {
       const r = img.getBoundingClientRect();
       return r.width >= 300 && r.height >= 300;
     });
-    if (!hasBigPic) return 0;
-    let n = 0;
-    for (const v of videos) {
-      if (v.paused || v.ended) continue;
-      try { v.pause(); n++; } catch (e) { /* 忽略 */ }
-    }
-    return n;
   }
 
-  function pauseActive() {
-    if (!D.route.player) return;
-    if (!D.settings || D.settings.pause === false) return;
+  function pauseActive(reason) {
+    const s = D.settings;
+    const mouse = reason === 'mouse';
+    if (!D.route.player || !(mouse ? s.pauseOnLeave : s.pause)) return;
+    const resume = mouse ? s.resumeOnEnter : s.resumeOnFocus;
+    const exclude = mouse ? s.excludeManualMouse : s.excludeManualFocus;
+    const alreadyAway = mouseOutside || focusLost;
+    if (mouse) mouseOutside = true;
+    else focusLost = true;
+
+    // 关闭「排除手动暂停」后也仅放行当前主视频，避免启动搜索页上其他静止的预览。
+    const manualTarget = resume && !exclude && !alreadyAway ? D.playingVideo() : null;
     let hit = 0;
     for (const v of document.querySelectorAll('video')) {
-      if (v.paused || v.ended) continue;
-      if (D.visibleArea(v) < 40000) continue;      // 只暂停真正显示在画面上的
-      try { v.pause(); hit++; } catch (e) { /* 忽略 */ }
+      const prev = pendingResume.get(v);
+      if (prev && v.paused) {
+        prev[reason] = true;
+        if (!resume || (prev.manual && exclude)) pendingResume.delete(v);
+        continue;
+      }
+      pendingResume.delete(v);
+      const manual = v.paused;
+      if (manual && (v !== manualTarget || !v.readyState)) continue;
+      if (v.ended || !focusMediaVisible(v)) continue;
+      if (!manual) {
+        try { v.pause(); } catch (e) { continue; }
+        if (!v.paused) continue;
+        hit++;
+      }
+      if (resume) {
+        const card = cardOfVideo(v);
+        pendingResume.set(v, {
+          card, id: videoIdOf(card), path: location.pathname, at: performance.now(),
+          manual, [reason]: true
+        });
+      }
     }
-    hit += pauseGallery();
     if (hit) {
+      D.log(mouse ? '鼠标离开页面，已自动暂停' : '页面失焦，已自动暂停', hit, '条');
       pausedByBlurAt = Date.now();
-      D.log('pause: 页面失去焦点，已自动暂停', hit, '条');
-      // 调试探针（同 data-dyc-nav-state / data-dyc-judge 的用法）：
-      // 外部不用进隔离世界就能确认"这一次失焦暂停到底执行了没有"。
-      try { document.documentElement.setAttribute('data-dyc-pause', String(pausedByBlurAt)); } catch (e) { /* 忽略 */ }
+      html.setAttribute('data-dyc-pause', String(pausedByBlurAt));
     }
   }
-  window.addEventListener('blur', pauseActive);
+
+  function resumeActive() {
+    if (!pendingResume.size || D.playbackBlocked()) return;
+    const paused = Array.from(pendingResume);
+    pendingResume.clear();
+    if (!D.route.player) return;
+    for (const [v, prev] of paused) {
+      if (!v.isConnected || !v.paused || v.ended || prev.path !== location.pathname) continue;
+      if (prev.card !== cardOfVideo(v) || prev.id !== videoIdOf(prev.card) ||
+          v.closest('[data-e2e="feed-video"]') || !focusMediaVisible(v)) continue;
+      v.play().catch(err => D.log('自动播放失败', err.message));
+    }
+  }
+
+  function regainFocus() {
+    if (!document.hidden && document.hasFocus()) focusLost = false;
+    resumeActive();
+  }
+
+  window.addEventListener('blur', () => pauseActive('focus'));
+  window.addEventListener('focus', regainFocus);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pauseActive();
+    if (document.hidden) pauseActive('focus');
+    else regainFocus();
   });
+  // 只监听文档边界，鼠标在播放器、评论区、设置面板之间移动时不切换。
+  html.addEventListener('mouseleave', e => {
+    if (!e.relatedTarget && !mouseOutside) pauseActive('mouse');
+  });
+  html.addEventListener('mouseenter', () => {
+    if (!mouseOutside) return;
+    mouseOutside = false;
+    resumeActive();
+  });
+  window.addEventListener('pagehide', () => {
+    pendingResume.clear();
+    mouseOutside = focusLost = false;
+  });
+  // 媒体被替换、播放结束或另行播放后，后续暂停由用户或播放器接管。
+  for (const type of ['emptied', 'ended', 'play']) {
+    document.addEventListener(type, e => {
+      const prev = pendingResume.get(e.target);
+      if (prev && e.timeStamp >= prev.at) pendingResume.delete(e.target);
+    }, true);
+  }
   // 失焦暂停后 3 秒内视频又自己播起来：说明是播放器自己续播的（不是用户点的），
   // 记一笔探针，用来区分"暂停没生效"和"暂停了又被自动恢复"。
   document.addEventListener('play', e => {
     if (!(e.target instanceof HTMLVideoElement)) return;
-    if (!pausedByBlurAt || Date.now() - pausedByBlurAt > 3000) return;
+    if (!pausedByBlurAt || Date.now() - pausedByBlurAt > 3000 || document.hasFocus()) return;
     try { document.documentElement.setAttribute('data-dyc-replay', String(Date.now())); } catch (err) { /* 忽略 */ }
   }, true);
 

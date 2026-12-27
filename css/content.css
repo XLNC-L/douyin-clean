@@ -1,4 +1,4 @@
-/* 抖音净播 v2.3.4
+/* 抖音净播 v2.4.1
  * 全部视觉改动都在这一份静态 CSS 里完成：进入页面后运行时零成本。
  * 除左侧导航（dyc-nav-hidden / data-dyc-nav-hide）与顶栏精简（data-dyc-hide）外，
  * 其余规则都以 html.dyc-player 为前提：只要有播放器就生效（信息流、视频详情、影院、
@@ -445,6 +445,14 @@ html.dyc-h-more [data-e2e="video-play-more"],
 html.dyc-h-music [data-dyc-wrap="music"],
 html.dyc-h-avatar .slider-video :not([data-e2e*="comment"]) [data-e2e*="avatar"],
 html.dyc-h-avatar .slider-video :not([data-e2e*="comment"]) [data-e2e*="follow"] {
+  display: none !important;
+}
+
+/* 头像上方的 AI 入口。真实结构（Firefox DevTools 实测，2026-12）：
+ * .slider-video > … > div.G3RBOn14.ai-douyin-entry[aria-describedby][data-popupid] > svg.qwWZ7wks，
+ * 入口自身就是互动栏的弹性项目，只折叠它（及旧结构里只包着它的弹层容器），保留互动栏。 */
+html.dyc-h-aiEntry .slider-video .ai-douyin-entry,
+html.dyc-h-aiEntry .slider-video [data-popupid]:has(> .ai-douyin-entry:only-child) {
   display: none !important;
 }
 

@@ -53,7 +53,7 @@
     <circle cx="390" cy="206" r="8" fill="#ffffff"/>
 
     <text class="t title" x="60" y="248">失焦自动暂停</text>
-    <text class="t desc" x="60" y="264">切到后台暂停，回到页面不自动恢复</text>
+    <text class="t desc" x="60" y="264">切到后台暂停，可选聚焦后自动续播</text>
     <rect x="364" y="240" width="36" height="20" rx="10" class="accent"/>
     <circle cx="390" cy="250" r="8" fill="#ffffff"/>
 

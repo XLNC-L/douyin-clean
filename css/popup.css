@@ -287,6 +287,11 @@ h2 {
   border-top: 1px solid var(--line-soft);
 }
 
+.row.sub-row { padding-left: 18px; }
+.row.sub-row[hidden] { display: none; }
+.row.sub-row:has(input:disabled) { opacity: .55; cursor: default; }
+.row.sub-row input:disabled { cursor: default; }
+
 .row-static { cursor: default; }
 
 /* 带箭头展开的标题行：整行不再可点，避免误切开关 */

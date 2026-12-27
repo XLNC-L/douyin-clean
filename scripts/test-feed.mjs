@@ -100,6 +100,11 @@ async function setup(sequence, mode = 'move', settings = {}, saved = []) {
       const track = (k) => {
         if (JSON.stringify(k)?.includes('dyc_noSkip')) window.returnStorageCalls++;
       };
+      window.GM_addStyle = css => {
+        const style = document.createElement('style');
+        style.textContent = css;
+        document.head.append(style);
+      };
       window.GM_getValue = (k, d) => {
         track(k);
         return storage[k.split('.').pop()] ?? d;
@@ -126,6 +131,202 @@ async function setup(sequence, mode = 'move', settings = {}, saved = []) {
   await page.mouse.move(400, 300);
 }
 try {
+  // Firefox 截图中的头像上方 AI 入口。真实结构（Firefox DevTools 实测）：
+  // .slider-video 内 div.G3RBOn14.ai-douyin-entry[aria-describedby][data-popupid] > svg.qwWZ7wks，
+  // 入口自己就是互动栏的弹性项目；另外再挂一个不在 .slider-video 里的同名类，确认不会误伤。
+  await setup(['plain'], 'move', { overlay: false });
+  await page.waitForFunction(() => window.__DYC?.settingsReady);
+  if (process.argv[2] === 'ext') {
+    await page.addStyleTag({ content: read('css/content.css') });
+  }
+  const aiEntry = await page.evaluate(() => {
+    const D = window.__DYC;
+    const rail = document.createElement('div');
+    rail.className = 'rDq18Sjg immersive-player-switch-on';
+    document.querySelector('.slider-video').append(rail);
+    rail.innerHTML = '<div><div class="G3RBOn14 ai-douyin-entry" aria-describedby="19v63i2" data-popupid="19v63i2"><svg class="qwWZ7wks" width="32" height="32"></svg></div></div>' +
+      '<div data-e2e="avatar">头像</div><div data-e2e="follow">关注</div><div data-e2e="video-info">识别画面</div>';
+    const nav = document.createElement('div');
+    nav.className = 'ai-douyin-entry';
+    document.body.append(nav);
+    const visible = el => getComputedStyle(el).display !== 'none';
+    // 自己被 display:none 或祖先被隐藏时都不占布局
+    const rendered = el => el.getClientRects().length > 0;
+    const btn = rail.querySelector('.ai-douyin-entry');
+    const wrap = btn.parentElement;
+    const set = aiEntry => {
+      D.settings = D.normalizeSettings({ ...D.settings, uiHide: { aiEntry } });
+      D.applySettings();
+    };
+    const before = visible(btn) && rendered(btn) && rendered(btn.querySelector('svg'));
+    set(true);
+    const hidden = !visible(btn) && !rendered(btn) && !rendered(btn.querySelector('svg'));
+    // 换片 / 重渲染后同一位置重新插入按钮，样式仍然命中
+    wrap.innerHTML = '<div class="G3RBOn14 ai-douyin-entry" data-popupid="new"><svg class="qwWZ7wks"></svg></div>';
+    const remount = !visible(wrap.firstElementChild) && !rendered(wrap.firstElementChild);
+    wrap.append(btn);
+    const scoped = !visible(btn) && !rendered(btn) && visible(nav) && visible(rail) && visible(wrap) &&
+      [...rail.querySelectorAll('[data-e2e]')].every(visible);
+    set(false);
+    return { before, hidden, remount, scoped, restored: visible(btn) && rendered(btn) && rendered(btn.querySelector('svg')) };
+  });
+  for (const [name, ok] of Object.entries(aiEntry)) assert.ok(ok, name);
+  await check('avatar AI entry only, remount and restore', 0);
+  // 用真实 video 和内存画布流验证暂停/播放，模拟不同顺序的焦点与可见性通知。
+  await setup(['plain'], 'move', { quality: false, progress: false });
+  await page.waitForFunction(() => window.__DYC?.settingsReady);
+  const focusCases = await page.evaluate(async () => {
+    const D = window.__DYC;
+    const v = document.querySelector('video');
+    const canvas = document.createElement('canvas');
+    canvas.getContext('2d').fillRect(0, 0, 80, 80);
+    v.muted = true;
+    v.srcObject = canvas.captureStream(10);
+    const play = async () => {
+      const p = v.play();
+      v.srcObject.getVideoTracks()[0].requestFrame();
+      await p;
+    };
+    let focused = true;
+    let hidden = false;
+    document.hasFocus = () => focused;
+    Object.defineProperty(document, 'hidden', { get: () => hidden });
+    const focus = value => {
+      focused = value;
+      window.dispatchEvent(new Event(value ? 'focus' : 'blur'));
+    };
+    const hide = value => {
+      hidden = value;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    const checks = {};
+    const set = (pause, resumeOnFocus) => {
+      D.settings = window.__DYC_NORMALIZE({ ...D.settings, pause, resumeOnFocus });
+      D.applySettings();
+    };
+    await play();
+    focus(false);
+    focus(true);
+    checks.defaultOff = v.paused && !D.settings.resumeOnFocus;
+    set(true, true);
+    focus(false);
+    focus(true);
+    checks.manualPauseExcluded = v.paused;
+    await play();
+    focus(false);
+    hide(true);
+    hide(false);
+    checks.visibleWithoutFocus = v.paused;
+    focus(true);
+    checks.resumed = !v.paused;
+    v.pause();
+    focus(false);
+    focus(true);
+    checks.secondManualPause = v.paused;
+    await play();
+    hide(true);
+    focus(false);
+    focus(true);
+    checks.focusWhileHidden = v.paused;
+    hide(false);
+    checks.reverseOrder = !v.paused;
+    focus(false);
+    v.closest('.card').dataset.e2eVid = '123456789';
+    focus(true);
+    checks.changedCard = v.paused;
+    await play();
+    focus(false);
+    set(false, true);
+    checks.dependency = !D.settings.resumeOnFocus;
+    set(true, true);
+    focus(true);
+    checks.cancelled = v.paused;
+    await play();
+    focus(false);
+    await play();
+    v.pause();
+    focus(true);
+    checks.repaused = v.paused;
+    set(false, true);
+    await play();
+    focus(false);
+    checks.parentOff = !v.paused;
+    focus(true);
+    const setMouse = (pauseOnLeave, resumeOnEnter, excludeManualMouse = true) => {
+      D.settings = window.__DYC_NORMALIZE({
+        ...D.settings, pauseOnLeave, resumeOnEnter, excludeManualMouse
+      });
+      D.applySettings();
+    };
+    const move = (inside) => document.documentElement.dispatchEvent(
+      new MouseEvent(inside ? 'mouseenter' : 'mouseleave')
+    );
+    move(false);
+    checks.mouseDefaultOff = !v.paused;
+    move(true);
+    setMouse(true, true);
+    move(false);
+    checks.leavePauses = v.paused;
+    move(true);
+    checks.enterResumes = !v.paused;
+    v.pause();
+    move(false);
+    move(true);
+    checks.mouseManualExcluded = v.paused;
+    setMouse(true, true, false);
+    move(false);
+    move(true);
+    checks.mouseManualAllowed = !v.paused;
+    setMouse(true, false);
+    move(false);
+    move(true);
+    checks.mousePauseOnly = v.paused;
+    setMouse(false, false);
+    D.settings.excludeManualFocus = false;
+    set(true, true);
+    focus(false);
+    focus(true);
+    checks.focusManualAllowed = !v.paused;
+    D.settings.excludeManualFocus = true;
+    setMouse(true, true);
+    move(false);
+    focus(false);
+    focus(true);
+    checks.waitForMouse = v.paused;
+    move(true);
+    checks.bothInside = !v.paused;
+    focus(false);
+    move(false);
+    move(true);
+    checks.waitForFocus = v.paused;
+    focus(true);
+    checks.bothFocused = !v.paused;
+    set(true, false);
+    move(false);
+    focus(false);
+    focus(true);
+    move(true);
+    checks.focusPauseOnlyWins = v.paused;
+    set(false, false);
+    await play();
+    move(false);
+    setMouse(false, false);
+    move(true);
+    checks.mouseCancelled = v.paused;
+    setMouse(true, true);
+    await play();
+    return checks;
+  });
+  for (const [name, ok] of Object.entries(focusCases)) assert.ok(ok, name);
+  const mouseVideo = page.locator('video').first();
+  await page.mouse.move(1170, 385);
+  assert.equal(await mouseVideo.evaluate(v => v.paused), false, '页面内移动不暂停');
+  await page.mouse.move(-12, 250);
+  assert.equal(await mouseVideo.evaluate(v => v.paused), true, '移出页面时暂停');
+  await page.mouse.move(400, 300);
+  assert.equal(await mouseVideo.evaluate(v => v.paused), false, '移回页面时播放');
+  await mouseVideo.evaluate(v => v.srcObject.getTracks().forEach(t => t.stop()));
+  await check('focus and mouse, manual pause and overlapping events', 0);
   await setup(['ad', 'plain', 'plain']);
   await page.waitForFunction(() => index === 1, null, { timeout: 1500 });
   await page.mouse.wheel(0, -120);
@@ -335,6 +536,44 @@ try {
     const panel = page.locator('#dyc-panel-host');
     await page.evaluate(() => window.openPanel());
     await panel.waitFor({ state: 'visible', timeout: 1500 });
+    await panel.locator('#uiToggle').click({ timeout: 1500 });
+    const ai = panel.locator('[data-ui="aiEntry"]');
+    assert.equal(await ai.isChecked(), false);
+    await ai.check({ timeout: 1500 });
+    await page.waitForFunction(() => document.documentElement.classList.contains('dyc-h-aiEntry'), null, { timeout: 1500 });
+    await ai.uncheck({ timeout: 1500 });
+    await page.waitForFunction(() => !document.documentElement.classList.contains('dyc-h-aiEntry'), null, { timeout: 1500 });
+    console.log('PASS avatar AI panel toggle');
+    const pause = panel.locator('[data-key="pause"]');
+    const resume = panel.locator('[data-key="resumeOnFocus"]');
+    assert.equal(await resume.isChecked(), false);
+    await resume.check({ timeout: 1500 });
+    await page.waitForFunction(() => window.__DYC.settings.resumeOnFocus, null, { timeout: 1500 });
+    await pause.uncheck({ timeout: 1500 });
+    assert.equal(await resume.isVisible(), false);
+    assert.equal(await resume.isDisabled(), true);
+    await pause.check({ timeout: 1500 });
+    assert.equal(await resume.isVisible(), true);
+    assert.equal(await resume.isEnabled(), true);
+    assert.equal(await resume.isChecked(), false);
+    const excludeFocus = panel.locator('[data-key="excludeManualFocus"]');
+    const leave = panel.locator('[data-key="pauseOnLeave"]');
+    const enter = panel.locator('[data-key="resumeOnEnter"]');
+    const excludeMouse = panel.locator('[data-key="excludeManualMouse"]');
+    assert.equal(await excludeFocus.isDisabled(), true);
+    await resume.check({ timeout: 1500 });
+    assert.equal(await excludeFocus.isChecked(), true);
+    await excludeFocus.uncheck({ timeout: 1500 });
+    assert.equal(await enter.isVisible(), false);
+    await leave.check({ timeout: 1500 });
+    assert.equal(await enter.isChecked(), true);
+    assert.equal(await excludeMouse.isChecked(), true);
+    assert.equal(await excludeFocus.isChecked(), false);
+    await enter.uncheck({ timeout: 1500 });
+    assert.equal(await excludeMouse.isDisabled(), true);
+    await leave.uncheck({ timeout: 1500 });
+    assert.equal(await excludeMouse.isVisible(), false);
+    console.log('PASS focus and mouse panel dependency');
     await page.keyboard.press('Escape');
     await panel.waitFor({ state: 'hidden', timeout: 1500 });
     await page.evaluate(() => window.openPanel());

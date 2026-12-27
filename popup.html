@@ -54,12 +54,47 @@
           <option value="720">720P</option>
         </select>
       </label>
-      <label class="row">
+      <label class="row" id="pauseRow">
         <span class="row-main">
           <span class="row-title">失焦自动暂停</span>
-          <span class="row-desc">切到后台时暂停，回到页面不自动续播</span>
+          <span class="row-desc">切到其他窗口或标签页时暂停播放</span>
         </span>
-        <input class="switch" type="checkbox" data-key="pause">
+        <input class="switch" type="checkbox" data-key="pause" aria-controls="resumeOnFocusRow excludeManualFocusRow">
+      </label>
+      <label class="row sub-row" id="resumeOnFocusRow" data-parent="pause" hidden>
+        <span class="row-main">
+          <span class="row-title">聚焦自动播放</span>
+          <span class="row-desc">回到当前窗口和标签页时播放</span>
+        </span>
+        <input class="switch" type="checkbox" data-key="resumeOnFocus" disabled>
+      </label>
+      <label class="row sub-row" id="excludeManualFocusRow" data-parent="pause" hidden>
+        <span class="row-main">
+          <span class="row-title">排除手动暂停</span>
+          <span class="row-desc">手动暂停后，重新聚焦也不播放</span>
+        </span>
+        <input class="switch" type="checkbox" data-key="excludeManualFocus" disabled>
+      </label>
+      <label class="row" id="pauseOnLeaveRow">
+        <span class="row-main">
+          <span class="row-title">鼠标离开页面自动暂停</span>
+          <span class="row-desc">鼠标移出网页内容区域时暂停播放</span>
+        </span>
+        <input class="switch" type="checkbox" data-key="pauseOnLeave" aria-controls="resumeOnEnterRow excludeManualMouseRow">
+      </label>
+      <label class="row sub-row" id="resumeOnEnterRow" data-parent="pauseOnLeave" hidden>
+        <span class="row-main">
+          <span class="row-title">鼠标进入页面自动播放</span>
+          <span class="row-desc">鼠标移回网页内容区域时播放</span>
+        </span>
+        <input class="switch" type="checkbox" data-key="resumeOnEnter" disabled>
+      </label>
+      <label class="row sub-row" id="excludeManualMouseRow" data-parent="pauseOnLeave" hidden>
+        <span class="row-main">
+          <span class="row-title">排除手动暂停</span>
+          <span class="row-desc">手动暂停后，鼠标移回也不播放</span>
+        </span>
+        <input class="switch" type="checkbox" data-key="excludeManualMouse" disabled>
       </label>
       <label class="row">
         <span class="row-main">
@@ -185,6 +220,7 @@
           <label class="chip"><input type="checkbox" data-ui="ai"><span>AI 延伸阅读</span></label>
           <label class="chip"><input type="checkbox" data-ui="aiRecog"><span>识别画面</span></label>
           <label class="chip"><input type="checkbox" data-ui="recommend"><span>推荐标签</span></label>
+          <label class="chip"><input type="checkbox" data-ui="aiEntry"><span>头像上方 AI</span></label>
           <label class="chip"><input type="checkbox" data-ui="avatar"><span>头像关注</span></label>
           <label class="chip"><input type="checkbox" data-ui="digg"><span>点赞</span></label>
           <label class="chip"><input type="checkbox" data-ui="comment"><span>评论</span></label>

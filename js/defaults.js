@@ -12,6 +12,11 @@
     live: true,             // 推荐流中的直播间自动跳过
     respectBack: true,      // 手动滑回后，当前页面刷新前放行这一条广告或直播
     pause: true,            // 失焦自动暂停
+    resumeOnFocus: false,   // 聚焦后自动播放
+    excludeManualFocus: true,
+    pauseOnLeave: false,    // 鼠标离开页面时暂停
+    resumeOnEnter: false,   // 开启鼠标暂停时默认同时开启
+    excludeManualMouse: true,
     overlay: true,          // 标题 / 互动栏自动隐藏
     hideGame: true,         // 隐藏左下角游戏推广卡片（暂停时出现的也一起隐藏）
     noDoubleLike: true,     // 屏蔽双击视频画面点赞
@@ -52,6 +57,7 @@
       more: false,          // 互动栏：更多
       music: false,         // 互动栏：听抖音
       related: false,       // 互动栏：看相关（部分视频才有）
+      aiEntry: false,       // 互动栏：头像上方的 AI 按钮
       avatar: false,        // 互动栏：作者头像与关注
       recommend: false,     // 「共 N 人推荐」标签
       controls: false,      // 底部播放控制条
@@ -122,6 +128,11 @@
       filter: r.filter !== false,
       live: r.live !== false,
       pause: r.pause !== false,
+      resumeOnFocus: r.pause !== false && r.resumeOnFocus === true,
+      excludeManualFocus: r.excludeManualFocus !== false,
+      pauseOnLeave: r.pauseOnLeave === true,
+      resumeOnEnter: r.pauseOnLeave === true && r.resumeOnEnter !== false,
+      excludeManualMouse: r.excludeManualMouse !== false,
       overlay: r.overlay !== false,
       hideGame: r.hideGame !== false,
       noDoubleLike: r.noDoubleLike !== false,

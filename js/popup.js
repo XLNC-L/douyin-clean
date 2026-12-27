@@ -43,6 +43,13 @@
     $$('input[name="navMode"]').forEach(el => {
       el.checked = el.value === settings.nav.mode;
     });
+    $$('.sub-row[data-parent]').forEach(row => {
+      row.hidden = !settings[row.dataset.parent];
+      const input = row.querySelector('input');
+      const needsResume = input.dataset.key === 'excludeManualFocus' ? !settings.resumeOnFocus
+        : input.dataset.key === 'excludeManualMouse' && !settings.resumeOnEnter;
+      input.disabled = row.hidden || needsResume;
+    });
     $('#progressStyle').hidden = !settings.progress;
     $('#qualityCapRow').hidden = !settings.quality;
     $('#qualityCap').value = settings.qualityCap || 'max';
@@ -424,12 +431,12 @@
     $$('input[data-key]').forEach(el => {
       el.addEventListener('change', () => {
         settings[el.dataset.key] = el.checked;
-        // 进度条 / 直播间精简的开关会带出 / 收起对应的设置块
-        if (el.dataset.key === 'progress' || el.dataset.key === 'liveClean') {
+        if (el.dataset.key === 'pauseOnLeave') settings.resumeOnEnter = el.checked;
+        save();
+        if (['pause', 'resumeOnFocus', 'pauseOnLeave', 'resumeOnEnter', 'progress', 'liveClean'].includes(el.dataset.key)) {
           if (el.dataset.key === 'liveClean') liveOpen = el.checked;
           render();
         }
-        save();
       });
     });
 
