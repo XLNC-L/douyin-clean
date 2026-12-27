@@ -5,11 +5,18 @@
 ![manifest](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![platform](https://img.shields.io/badge/Chrome-Desktop-34A853)
 
-当前版本：v2.3.3 · [下载 / Releases](https://github.com/XLNC-L/douyin-clean/releases) · [更新日志](CHANGELOG.md)
+当前版本：v2.3.4 · [下载 / Releases](https://github.com/XLNC-L/douyin-clean/releases) · [更新日志](CHANGELOG.md)
 
 ![界面示意：左为默认界面，右为启用扩展后](docs/preview.svg)
 
 一个针对**网页版抖音**（`www.douyin.com` 与 `live.douyin.com`）的 Chrome 扩展：**自动最高清晰度**、**带货广告自动跳过**、**失焦暂停**、**纯净布局**、**视频底部进度细线**、**直播站精简**，所有功能都能在扩展面板里分项开关。不做列表轮询、不全站监听、不删 DOM 节点 —— 刷视频不卡。
+
+## 最新变化（v2.3.4）
+
+- **修复「只有第一个视频会变，后续视频不铺满」**：
+  - 主视频选择不再调用 `isOverlayVideo()` 做排除——信息流切到后面的卡片时，若新卡片结构没命中 `inFeedCard`，主视频会被误判成前景弹层而直接清掉铺满；铺满只是视觉处理，不该受这个启发式影响；
+  - 活动卡片里的视频只在「确实有可见面积」时才采用；如果 `feed-active-video` 标记还停在旧卡片/离屏卡片上（面积为 0），自动退回「全页面积最大的可见视频」，找到真正在播的那条；
+  - 新增容器兜底选择器：播放器根节点（`.xgplayer` / `.douyin-player` / `[class*="basePlayerContainer"]`）下包含 `video` 的直接子层，即使新版容器类名不是 `.xg-video-container` 也会铺满并使用 cover。
 
 ## 最新变化（v2.3.3）
 

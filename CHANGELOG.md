@@ -6,6 +6,19 @@
 > `1.4.x` 与 `1.5.x` 是本地迭代版本，未单独发布 Release，其改动已并入 `1.6.0`。
 > `1.6.2` ~ `1.6.4` 同样是本地迭代版本，未单独发布 Release，其改动已并入 `1.7.0`。
 
+## [2.3.4] - 2026-12-27
+
+### 修复
+
+- **只有第一个视频会铺满、后续视频不生效**：
+  - `fillVideo()` 不再调用 `D.isOverlayVideo()` 排除主视频：切到后续卡片时如果新卡片结构没命中 `inFeedCard`，主视频会被误判成前景弹层，`syncVideoFill()` 直接 `clearVideoFill()`，铺满从此失效；
+  - 活动卡片里的视频只在可见面积 > 0 时才采用；`feed-active-video` 标记停在旧卡片/离屏卡片上（面积 0）时，自动退回「全页面积最大的可见视频」，选到真正在播的那条；
+  - 新增播放器容器兜底：`.xgplayer` / `.douyin-player` / `[class*="basePlayerContainer"]` 下包含 `video` 的直接子层也会 `bottom: 0`，并在 `dyc-vcover` 时一起 `object-fit: cover`，不再只认 `.xg-video-container`。
+
+### 工程
+
+- 版本号统一到 `2.3.4`，README / CHANGELOG / release-notes 与油猴脚本同步更新。
+
 ## [2.3.3] - 2026-12-27
 
 ### 修复

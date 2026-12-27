@@ -1,4 +1,4 @@
-/* 抖音净播 v2.3.3
+/* 抖音净播 v2.3.4
  * 全部视觉改动都在这一份静态 CSS 里完成：进入页面后运行时零成本。
  * 除左侧导航（dyc-nav-hidden / data-dyc-nav-hide）与顶栏精简（data-dyc-hide）外，
  * 其余规则都以 html.dyc-player 为前提：只要有播放器就生效（信息流、视频详情、影院、
@@ -501,6 +501,26 @@ html.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) .xg-video-container {
 
 html.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container video,
 html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .xg-video-container video {
+  object-fit: cover !important;
+}
+
+/* 兜底：新版 .douyin-player / 其他播放器变体的视频容器类名可能不是 .xg-video-container。
+ * 直接把"播放器根节点下、包含 video 的直接子层"拉到底（同样只在隐藏 / 浮层收起时）。 */
+html.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xgplayer > :has(video),
+html.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .douyin-player > :has(video),
+html.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) [class*="basePlayerContainer"] > :has(video),
+html.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) .xgplayer > :has(video),
+html.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) .douyin-player > :has(video),
+html.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) [class*="basePlayerContainer"] > :has(video) {
+  bottom: 0 !important;
+}
+
+html.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xgplayer > :has(video) video,
+html.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .douyin-player > :has(video) video,
+html.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) [class*="basePlayerContainer"] > :has(video) video,
+html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .xgplayer > :has(video) video,
+html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .douyin-player > :has(video) video,
+html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) [class*="basePlayerContainer"] > :has(video) video {
   object-fit: cover !important;
 }
 

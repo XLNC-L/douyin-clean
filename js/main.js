@@ -481,39 +481,43 @@
     html.classList.remove('dyc-vfill');
   }
 
-  // 当前主视频：优先活动卡片，其次面积最大的非弹层视频。
-  // 不用 D.playingVideo() 当唯一依据：主视频暂停时，旁边的直播预览 / 小窗只要在播
-  // 就会被 playingVideo 选中，按它的宽高比算会把主视频的 dyc-vcover 去掉。
+  // 当前主视频：优先活动卡片里"面积最大"的视频，其次面积最大的非弹层视频。
+  // - 不能只用 active.querySelector('video')：活动卡片里可能同时有预加载 / 直播预览的
+  //   video，文档序第一个不一定是正在播的那条，按它的宽高比会把主视频的 cover 去掉。
+  // - 不用 D.playingVideo()：主视频暂停时旁边小预览在播会被选中，同样算错。
+  // - 这里也不调用 D.isOverlayVideo()：铺满只是视觉处理，不该因为弹层启发式判定
+  //   把信息流后面的卡片误认成前景弹层，导致只有第一条视频生效。
   function fillVideo() {
     const active = document.querySelector('[data-e2e="feed-active-video"]');
     if (active) {
-      const v = active.querySelector('video');
-      if (v) return v;
+      let best = null;
+      let bestA = 0;
+      for (const v of active.querySelectorAll('video')) {
+        const a = D.visibleArea(v);
+        if (a > bestA) { bestA = a; best = v; }
+      }
+      // 只认真正可见的活动卡片视频；如果 active 标记还停在旧卡片/离屏卡片上，
+      // 面积是 0，继续走下面的"全页面积最大可见视频"兜底，找到真正在播的那条。
+      if (bestA > 0) return best;
     }
     let best = null;
     let bestA = 0;
     for (const v of document.querySelectorAll('video')) {
-      if (D.isOverlayVideo(v)) continue;
       const a = D.visibleArea(v);
       if (a > bestA) { bestA = a; best = v; }
     }
     return bestA > 40000 ? best : null;
   }
 
-  function syncVideoFill(video) {
+  function syncVideoFill() {
     if (!D.route.player) {
       html.classList.remove('dyc-live-video');
       clearVideoFill();
       return;
     }
-    const v = video || fillVideo() || D.playingVideo();
+    const v = fillVideo();
     // 过渡 / 暂停遮挡时拿不到主视频：保留上一次状态，别把铺满类清掉（清了就会"过一会失效"）
     if (!v) return;
-    if (D.isOverlayVideo(v)) {
-      html.classList.remove('dyc-live-video');
-      clearVideoFill();
-      return;
-    }
     // 直播页 / 直播房间不铺满；注意只按"当前这条视频"判断，不能因为页面里
     // 有直播预览就把普通视频也排除掉。
     const live = D.route.page === 'live' ||
