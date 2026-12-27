@@ -6,6 +6,21 @@
 > `1.4.x` 与 `1.5.x` 是本地迭代版本，未单独发布 Release，其改动已并入 `1.6.0`。
 > `1.6.2` ~ `1.6.4` 同样是本地迭代版本，未单独发布 Release，其改动已并入 `1.7.0`。
 
+## [2.3.3] - 2026-12-27
+
+### 修复
+
+- **隐藏标题后画面铺满“过一会失效”**：
+  - 底部 48px 的铺满规则改为纯 CSS 生效（`html.dyc-player:not(.dyc-live-video)` + 隐藏状态 / `:not(.dyc-ui-on)`），不再依赖 JS 的 `dyc-vfill` 类；
+  - `dyc-vfill` / `dyc-vcover` 改为粘性状态：换片 / 换流瞬间 `videoWidth=0`、播放器重渲染、拿不到主视频时只保留上次状态，不再 `clearVideoFill()`；
+  - 主视频选择改用 `fillVideo()`：优先 `[data-e2e="feed-active-video"]` 里的视频，否则取面积最大的非弹层视频；主视频暂停时旁边的小预览在播，也不再被 `playingVideo()` 带偏导致去掉 `dyc-vcover`；
+  - 铺满不再因为页面上有直播预览（`html.dyc-live`）整体失效；由 JS 按当前视频是否在 `living-container` / `LivePlayer_` / `webcast-chatroom` 里单独判断，真正直播房间才退出铺满；
+  - 每秒看门狗无条件调用一次自愈并单独 try/catch，外部误清状态类会在 1 秒内恢复。
+
+### 工程
+
+- 版本号统一到 `2.3.3`，README / CHANGELOG / release-notes 与油猴脚本同步更新。
+
 ## [2.3.2] - 2026-12-27
 
 ### 界面

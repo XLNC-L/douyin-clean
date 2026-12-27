@@ -1,4 +1,4 @@
-/* 抖音净播 v2.3.2
+/* 抖音净播 v2.3.3
  * 全部视觉改动都在这一份静态 CSS 里完成：进入页面后运行时零成本。
  * 除左侧导航（dyc-nav-hidden / data-dyc-nav-hide）与顶栏精简（data-dyc-hide）外，
  * 其余规则都以 html.dyc-player 为前提：只要有播放器就生效（信息流、视频详情、影院、
@@ -494,13 +494,13 @@ html.dyc-h-controls .player-position-box-bottom {
  * 控制条隐藏后这一截会变成一条空白。这里把容器拉到播放器底部。
  * 画面比容器更宽（上下有黑边）时，JS 会给 html 加 dyc-vcover，用 cover 裁两侧填满；
  * 竖屏 / 4:3 这类比容器更高的视频继续 contain，只放大到占满高度，不裁切主体。 */
-html.dyc-player.dyc-vfill:not(.dyc-live):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container,
-html.dyc-player.dyc-vfill:not(.dyc-live):not(.dyc-ui-on) .xg-video-container {
+html.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container,
+html.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) .xg-video-container {
   bottom: 0 !important;
 }
 
-html.dyc-player.dyc-vfill:not(.dyc-live).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container video,
-html.dyc-player.dyc-vfill:not(.dyc-live).dyc-vcover:not(.dyc-ui-on) .xg-video-container video {
+html.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container video,
+html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .xg-video-container video {
   object-fit: cover !important;
 }
 

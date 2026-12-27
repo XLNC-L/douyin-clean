@@ -14,7 +14,7 @@
   'use strict';
 
   const D = (window.__DYC = {
-    VER: '2.3.2',
+    VER: '2.3.3',
     debug: false,
 
     // 视频代次：每换一条视频 +1。

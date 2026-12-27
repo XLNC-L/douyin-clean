@@ -5,11 +5,18 @@
 ![manifest](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![platform](https://img.shields.io/badge/Chrome-Desktop-34A853)
 
-当前版本：v2.3.2 · [下载 / Releases](https://github.com/XLNC-L/douyin-clean/releases) · [更新日志](CHANGELOG.md)
+当前版本：v2.3.3 · [下载 / Releases](https://github.com/XLNC-L/douyin-clean/releases) · [更新日志](CHANGELOG.md)
 
 ![界面示意：左为默认界面，右为启用扩展后](docs/preview.svg)
 
 一个针对**网页版抖音**（`www.douyin.com` 与 `live.douyin.com`）的 Chrome 扩展：**自动最高清晰度**、**带货广告自动跳过**、**失焦暂停**、**纯净布局**、**视频底部进度细线**、**直播站精简**，所有功能都能在扩展面板里分项开关。不做列表轮询、不全站监听、不删 DOM 节点 —— 刷视频不卡。
+
+## 最新变化（v2.3.3）
+
+- **修复隐藏标题后画面铺满“过一会失效”**：铺满状态的底部规则改为纯 CSS 生效（不再依赖 JS 状态类），JS 状态类改为粘性保留——换片 / 换流瞬间 `videoWidth=0`、播放器重渲染、暂停遮挡都不会再把铺满清掉；
+- 主视频判定改为「活动卡片视频 → 面积最大的非弹层视频」，不再用 `playingVideo()`：主视频暂停时旁边的小预览在播，也不会按预览的宽高比把 16:9 的 cover 状态去掉；
+- 铺满不再因为页面里出现直播预览（`html.dyc-live`）而整体失效；只有当前正在播的这条视频属于直播房间时才不铺满；
+- 每秒自愈一次并单独兜底，外部清掉状态类会在 1 秒内恢复。
 
 ## 最新变化（v2.3.2）
 

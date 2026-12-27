@@ -481,27 +481,56 @@
     html.classList.remove('dyc-vfill');
   }
 
+  // 当前主视频：优先活动卡片，其次面积最大的非弹层视频。
+  // 不用 D.playingVideo() 当唯一依据：主视频暂停时，旁边的直播预览 / 小窗只要在播
+  // 就会被 playingVideo 选中，按它的宽高比算会把主视频的 dyc-vcover 去掉。
+  function fillVideo() {
+    const active = document.querySelector('[data-e2e="feed-active-video"]');
+    if (active) {
+      const v = active.querySelector('video');
+      if (v) return v;
+    }
+    let best = null;
+    let bestA = 0;
+    for (const v of document.querySelectorAll('video')) {
+      if (D.isOverlayVideo(v)) continue;
+      const a = D.visibleArea(v);
+      if (a > bestA) { bestA = a; best = v; }
+    }
+    return bestA > 40000 ? best : null;
+  }
+
   function syncVideoFill(video) {
-    if (!D.route.player || html.classList.contains('dyc-live')) {
+    if (!D.route.player) {
+      html.classList.remove('dyc-live-video');
       clearVideoFill();
       return;
     }
-    const v = video || D.playingVideo();
-    if (!v || D.isOverlayVideo(v) || !v.videoWidth || !v.videoHeight) {
+    const v = video || fillVideo() || D.playingVideo();
+    // 过渡 / 暂停遮挡时拿不到主视频：保留上一次状态，别把铺满类清掉（清了就会"过一会失效"）
+    if (!v) return;
+    if (D.isOverlayVideo(v)) {
+      html.classList.remove('dyc-live-video');
       clearVideoFill();
       return;
     }
+    // 直播页 / 直播房间不铺满；注意只按"当前这条视频"判断，不能因为页面里
+    // 有直播预览就把普通视频也排除掉。
+    const live = D.route.page === 'live' ||
+      !!v.closest('[data-e2e="living-container"], [class*="LivePlayer_"], [class*="webcast-chatroom"]');
+    if (live) {
+      html.classList.add('dyc-live-video');
+      clearVideoFill();
+      return;
+    }
+    html.classList.remove('dyc-live-video');
     const player = v.closest(D.PLAYER_SEL) || v.parentElement;
-    if (!player) {
-      clearVideoFill();
-      return;
-    }
+    if (!player) return;
     const r = player.getBoundingClientRect();
-    if (!r.width || !r.height) {
-      clearVideoFill();
-      return;
-    }
+    if (!r.width || !r.height) return;      // 播放器重渲染中，保留上次状态
     html.classList.add('dyc-vfill');
+    // 换流 / 换片瞬间 videoWidth 可能为 0：保留上一次 cover 判断，等尺寸就绪再更新
+    if (!v.videoWidth || !v.videoHeight) return;
     const videoAspect = v.videoWidth / v.videoHeight;
     const boxAspect = r.width / r.height;
     html.classList.toggle('dyc-vcover', videoAspect > boxAspect + 0.005);
@@ -518,6 +547,7 @@
 
   function teardown() {
     html.classList.remove('dyc-ui-on');
+    html.classList.remove('dyc-live-video');
     clearVideoFill();
     clearCmPanel();
     if (imW) {
@@ -556,7 +586,7 @@
           D.overlay.sync(pv);
           D.progress.attach(pv);
           D.quality.schedule(pv);
-          syncVideoFill(pv);
+          syncVideoFill();
         }
         return;
       }
@@ -571,7 +601,7 @@
       lastVideo = v;
       D.overlay.sync(v);
       D.progress.attach(v);
-      syncVideoFill(v);
+      syncVideoFill();
     } else if (v) {
       overlayVideo = v;
       pauseFeedFor(v);
@@ -720,7 +750,7 @@
     lastVideo = v;
     D.overlay.sync(v);
     D.progress.attach(v);
-    syncVideoFill(v);
+    syncVideoFill();
     if (D.route.feed) D.filter.checkAd();   // 只有信息流页面才做过滤 / 切条
     D.quality.schedule(v);
   }
@@ -778,13 +808,15 @@
     if (D.header && D.header.verify) D.header.verify();
     if (D.live && D.live.verify) D.live.verify();
     if (!D.route.player) return;
+    // 铺满状态自愈：不依赖 playingVideo 选到哪条（暂停时可能选到旁边的小预览），
+    // 按活动卡片 / 面积最大视频算；单独 try 住，前面任何同步抛错都不会让它停摆。
+    try { syncVideoFill(); } catch (e) { /* 单个同步异常不影响其他功能 */ }
     const v = D.playingVideo();
     if (v && !D.isOverlayVideo(v)) {
       const sig = v.paused ? '' : videoSig(v);
       if (v !== lastVideo || (sig && sig !== lastSig)) onNewVideo(v);
       // 播放器重渲染 / 暂停期间可能把自绘进度条清掉；这里只做幂等补挂，没有就重建
       if (D.progress) D.progress.sync(v);
-      syncVideoFill(v);
     }
     // 游戏卡片 / 推荐卡片经常比视频晚一步渲染：换片时标一次会漏，这里有限次补标
     if (D.overlay && D.overlay.tick) D.overlay.tick();
