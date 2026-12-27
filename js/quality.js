@@ -19,7 +19,8 @@
  *   1) 点击用原生 HTMLElement.click()，走 app 自己的事件委托链（合成坐标事件不被接受）；
  *   2) 点击后一律用 <video> 的 videoWidth/videoHeight（真实解码分辨率）复验，不以菜单文字为准；
  *   3) 某档点完分辨率反而变低 = 该档不可用并触发顺延降级，立即点回原档止损；
- *   4) 单条视频只做一轮，不无限点、不抖动；真正实测到 4K 才对本条视频停手（换下一条会重新判断）；
+ *   4) 单条视频只做一轮，不无限点、不抖动；真正实测到 4K 后，本页会话内不再重复切
+ *      （避免刷几个视频又突然换一次清晰度）；只有换页 / 关开清晰度 / 改清晰度上限才重置；
  *   5) 4K 换流比低档慢得多，等待期间绝不能转去点别的档（会把换流打断）。
  */
 (() => {
@@ -30,6 +31,8 @@
   // popup 设置：关闭后不再调度、不再开档位菜单（正在进行的一轮会自行收尾）
   const enabled = () => !D.settings || D.settings.quality !== false;
   let got4K = false;           // 【当前这条视频】已实测到 4K，本轮不再调整
+  let ever4K = false;          // 【本页会话】成功切到过 4K：后续视频不再重复切清晰度
+  let lastCap = null;          // 上次看到的清晰度上限，用于判断用户是否改了上限
   let timer = 0;
   let running = false;
   let lastRun = 0;             // 上次调度的时刻（节流用）
@@ -47,6 +50,12 @@
     return !!t && Date.now() < t;
   };
   const markDead = txt => dead.set(txt, Date.now() + 30000);
+
+  // 实测到 4K：既锁住当前视频，也锁住本页会话，后续视频不再重复开清晰度菜单。
+  function mark4K() {
+    got4K = true;
+    ever4K = true;
+  }
 
   // 以分辨率为准，兼顾中文档位名（D.textOf 会压掉空格，所以只匹配数字和关键字）
   // 注意：数字必须优先于"高清/标清"这类文字判断，否则"高清 720P"会被当成 1080P 同档。
@@ -299,8 +308,8 @@
     if (top.nom > 0 && before >= top.nom * 0.9 && !overCap) {
       maxedGen = gen0;                 // 这条视频到此为止，后续 emptied 不再重开菜单
       if (top.rk >= R4K) {
-        got4K = true;
-        D.log('quality: 实测已是 4K(' + before + ')，本条视频不再调整');
+        mark4K();
+        D.log('quality: 实测已是 4K(' + before + ')，本页后续不再重复切清晰度');
       } else {
         D.log('quality: 实测已是该视频最高档(' + before + ')，等下一条');
       }
@@ -327,8 +336,8 @@
         if (top.nom > 0 && after >= top.nom * 0.9) {
           maxedGen = gen0;
           if (after >= 3400) {
-            got4K = true;
-            D.log('quality: 实测已到 4K(' + after + ')，本条视频不再调整');
+            mark4K();
+            D.log('quality: 实测已到 4K(' + after + ')，本页后续不再重复切清晰度');
           } else {
             D.log('quality: 实测已到', after + 'p（' + (currentOf(g) || '') + '）');
           }
@@ -364,8 +373,8 @@
           if (row.nom > 0 && after >= row.nom * 0.9) {
             maxedGen = gen0;
             if (after >= 3400) {
-              got4K = true;
-              D.log('quality: 实测已到 4K(' + after + ')，本条视频不再调整');
+              mark4K();
+              D.log('quality: 实测已到 4K(' + after + ')，本页后续不再重复切清晰度');
             } else {
               D.log('quality: 已切到', nowCur || after + 'p', '（实测 ' + after + 'p）');
             }
@@ -406,6 +415,23 @@
     }
   }
 
+  // 换视频时的重置：只清"当前这条视频"的状态，不动本页会话的 ever4K 闩锁。
+  function resetVideo() {
+    clearTimeout(timer);
+    timer = 0;
+    lastRun = 0;
+    lastDone = 0;
+    got4K = false;
+    curVideo = null;
+    qGen = -1;
+    maxedGen = -1;
+    queuedGen = -1;
+    pending = false;
+    running = false;   // 路由切换 teardown 时强制解锁，避免 attempt 卡死后全场不再调度
+    dead.clear();
+    job++;
+  }
+
   D.quality = {
     // 抖音用一个 <video> 元素播所有视频，src 也可能是不变的 blob:，
     // 所以不按 src 去重：每次媒体重新加载都重新判断一次。
@@ -415,14 +441,15 @@
       if (!(video instanceof HTMLVideoElement)) return;
       if (!enabled()) return;
 
-      // 换了视频：4K 闩锁和档位冷却都只对"那一条视频"有效，必须一起重置。
-      // 以前 got4K 是整场会话一次性的 —— 只要有任何一条视频到过 4K，
-      // 后面所有视频都不再调清晰度，这正是"后面的视频不往高画质切"的原因。
+      // 换了视频：档位冷却 / 单条闩锁只对"那一条视频"有效，必须重置。
+      // 注意 ever4K 是整页会话级的：只要本页已经成功切到过 4K，后续视频就
+      // 不再重复开清晰度菜单，避免刷几个视频又突然换一次清晰度。
       if (D.gen !== qGen) {
         // 清晰度切换可能等待数秒。换卡就使旧任务失效，避免操作新卡的菜单。
-        this.reset();
+        resetVideo();
         qGen = D.gen;
       }
+      if (ever4K) return;                // 本页已到过 4K：后续一律不再切
       if (got4K) return;
       // 这条视频已经确认过"实测已是最高档"：别再重复点开档位菜单
       // （抖音的 emptied 事件会反复触发，不拦一下会每隔几秒就白开一次菜单）
@@ -458,6 +485,11 @@
       }, wait);
     },
     applySettings() {
+      const cap = (D.settings && D.settings.qualityCap) || 'max';
+      // 只有用户改了清晰度上限才让 4K 闩锁作废（例如从「最高」调到 1080 要允许降档）；
+      // 其他设置（浮层 / 过滤等）变化不应该让已经切好的 4K 又重切一次。
+      if (lastCap !== null && cap !== lastCap) this.reset();
+      lastCap = cap;
       if (!enabled() || !D.route.player) {
         this.reset();
         return;
@@ -475,23 +507,14 @@
         档位: rows.map(r => r.txt + (r.selected ? '(当前)' : '') + (isDead(r.txt) ? '(冷却)' : '')),
         实测: v?.videoWidth && v.videoHeight ? v.videoWidth + '×' + v.videoHeight : '未就绪',
         已到4K: got4K,
+        本页已到4K: ever4K,
         组件结构: g ? g.outerHTML.replace(/\s+/g, ' ').slice(0, 800) : ''
       };
     },
     reset() {
-      clearTimeout(timer);
-      timer = 0;
-      lastRun = 0;
-      lastDone = 0;
-      got4K = false;
-      curVideo = null;
-      qGen = -1;
-      maxedGen = -1;
-      queuedGen = -1;
-      pending = false;
-      running = false;   // 路由切换 teardown 时强制解锁，避免 attempt 卡死后全场不再调度
-      dead.clear();
-      job++;
+      resetVideo();
+      ever4K = false;
+      lastCap = null;
     }
   };
 })();

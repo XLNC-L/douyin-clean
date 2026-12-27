@@ -470,8 +470,55 @@
     if (p && p.catch) p.catch(() => { /* 被播放器策略拒绝时忽略 */ });
   }, true);
 
+  // ---------- 隐藏底部浮层后，让画面填满控制条腾出的 48px ----------
+  // 抖音播放器的画面容器（.xg-video-container）默认 bottom:48px，把底部留给控制条。
+  // 隐藏标题 / 作者 / 控制条，或浮层自动收起时，CSS 会把容器 bottom 拉到 0 把空间还给画面；
+  // 这里只判断画面与播放器容器的宽高比：
+  //   画面比容器更宽 -> 上下会留黑边，加 dyc-vcover 用 object-fit:cover 裁两侧填满；
+  //   画面比容器更高 -> contain 本来就能填满高度，保持原样不裁切主体。
+  function clearVideoFill() {
+    html.classList.remove('dyc-vcover');
+    html.classList.remove('dyc-vfill');
+  }
+
+  function syncVideoFill(video) {
+    if (!D.route.player || html.classList.contains('dyc-live')) {
+      clearVideoFill();
+      return;
+    }
+    const v = video || D.playingVideo();
+    if (!v || D.isOverlayVideo(v) || !v.videoWidth || !v.videoHeight) {
+      clearVideoFill();
+      return;
+    }
+    const player = v.closest(D.PLAYER_SEL) || v.parentElement;
+    if (!player) {
+      clearVideoFill();
+      return;
+    }
+    const r = player.getBoundingClientRect();
+    if (!r.width || !r.height) {
+      clearVideoFill();
+      return;
+    }
+    html.classList.add('dyc-vfill');
+    const videoAspect = v.videoWidth / v.videoHeight;
+    const boxAspect = r.width / r.height;
+    html.classList.toggle('dyc-vcover', videoAspect > boxAspect + 0.005);
+  }
+
+  let fillRaf = 0;
+  window.addEventListener('resize', () => {
+    if (fillRaf) return;
+    fillRaf = requestAnimationFrame(() => {
+      fillRaf = 0;
+      if (D.route.player) syncVideoFill();
+    });
+  }, { passive: true });
+
   function teardown() {
     html.classList.remove('dyc-ui-on');
+    clearVideoFill();
     clearCmPanel();
     if (imW) {
       imW = 0;
@@ -509,6 +556,7 @@
           D.overlay.sync(pv);
           D.progress.attach(pv);
           D.quality.schedule(pv);
+          syncVideoFill(pv);
         }
         return;
       }
@@ -523,6 +571,7 @@
       lastVideo = v;
       D.overlay.sync(v);
       D.progress.attach(v);
+      syncVideoFill(v);
     } else if (v) {
       overlayVideo = v;
       pauseFeedFor(v);
@@ -671,6 +720,7 @@
     lastVideo = v;
     D.overlay.sync(v);
     D.progress.attach(v);
+    syncVideoFill(v);
     if (D.route.feed) D.filter.checkAd();   // 只有信息流页面才做过滤 / 切条
     D.quality.schedule(v);
   }
@@ -734,6 +784,7 @@
       if (v !== lastVideo || (sig && sig !== lastSig)) onNewVideo(v);
       // 播放器重渲染 / 暂停期间可能把自绘进度条清掉；这里只做幂等补挂，没有就重建
       if (D.progress) D.progress.sync(v);
+      syncVideoFill(v);
     }
     // 游戏卡片 / 推荐卡片经常比视频晚一步渲染：换片时标一次会漏，这里有限次补标
     if (D.overlay && D.overlay.tick) D.overlay.tick();

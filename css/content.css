@@ -1,4 +1,4 @@
-/* 抖音净播 v1.9.16
+/* 抖音净播 v2.3.2
  * 全部视觉改动都在这一份静态 CSS 里完成：进入页面后运行时零成本。
  * 除左侧导航（dyc-nav-hidden / data-dyc-nav-hide）与顶栏精简（data-dyc-hide）外，
  * 其余规则都以 html.dyc-player 为前提：只要有播放器就生效（信息流、视频详情、影院、
@@ -489,8 +489,22 @@ html.dyc-h-controls .player-position-box-bottom {
   bottom: 0 !important;
 }
 
-/* 注意：这里不能用 object-fit: cover —— 竖屏视频会被裁成横屏、主体被切掉。
- * 容器撑满即可，画面按原比例居中，多余部分留黑（与抖音原生一致）。 */
+/* 隐藏标题 / 作者 / 控制条（或浮层自动收起）后，把控制条占用的底部 48px 让给画面：
+ * 抖音的 .xg-video-container 默认 bottom:48px（实测详情页/信息流播放器都一样），
+ * 控制条隐藏后这一截会变成一条空白。这里把容器拉到播放器底部。
+ * 画面比容器更宽（上下有黑边）时，JS 会给 html 加 dyc-vcover，用 cover 裁两侧填满；
+ * 竖屏 / 4:3 这类比容器更高的视频继续 contain，只放大到占满高度，不裁切主体。 */
+html.dyc-player.dyc-vfill:not(.dyc-live):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container,
+html.dyc-player.dyc-vfill:not(.dyc-live):not(.dyc-ui-on) .xg-video-container {
+  bottom: 0 !important;
+}
+
+html.dyc-player.dyc-vfill:not(.dyc-live).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container video,
+html.dyc-player.dyc-vfill:not(.dyc-live).dyc-vcover:not(.dyc-ui-on) .xg-video-container video {
+  object-fit: cover !important;
+}
+
+/* 只在 dyc-vcover 时用 cover；其余情况保持 contain，避免竖屏视频被裁成横屏。 */
 
 /* 文案下方的 AI 按钮（同一行两个胶囊）：
  *   read  = 延伸阅读 / 相关搜索（文案随视频变化，部分视频才有）；
