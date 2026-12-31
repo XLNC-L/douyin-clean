@@ -249,6 +249,40 @@
     }
   }
 
+  // 抽屉保留原有结构和氛围画布，只过滤入口及底部两块内容。
+  function filterDrawer(nav) {
+    const selected = D.settings.nav.drawerKeep;
+    if (!selected) return;
+    const keep = new Set(selected);
+    const summary = nav.querySelector('[data-e2e="nav-compliance-summary"]');
+    const bar = summary?.nextElementSibling || bottomBar(nav);
+    const all = rows().filter(it => !it.footer && !summary?.contains(it.el));
+    const tabs = all.filter(it => it.viaTab);
+    for (const it of tabs.length ? tabs : all) {
+      it.row.toggleAttribute(HIDE_ATTR, !keepMatch(it.label, keep));
+    }
+    // 原站用空 div 分隔各组，避免隐藏整组后留下首尾或连续分隔线。
+    const tabRows = new Set(tabs.map(it => it.row));
+    for (const parent of new Set(tabs.map(it => it.row.parentElement))) {
+      let seen = false, divider;
+      for (const child of parent.children) {
+        if (tabRows.has(child)) {
+          if (child.hasAttribute(HIDE_ATTR) || child.hasAttribute(FORCE_ATTR)) continue;
+          if (seen && divider) divider.removeAttribute(HIDE_ATTR);
+          seen = true;
+          divider = null;
+        } else if (child.matches('div:empty') && tabRows.has(child.previousElementSibling) &&
+            tabRows.has(child.nextElementSibling)) {
+          child.setAttribute(HIDE_ATTR, '');
+          divider = child;
+        }
+      }
+    }
+    summary?.toggleAttribute(HIDE_ATTR, !keep.has('备案信息'));
+    bar?.toggleAttribute(HIDE_ATTR, !keep.has('底部工具栏'));
+    nav.querySelectorAll('footer').forEach(el => el.toggleAttribute(HIDE_ATTR, !keep.has('备案信息')));
+  }
+
   function hideItems() {
     const nav = navOf();
     if (!nav || D.settings.nav.mode !== 'custom' || fullHidden()) return;
@@ -303,7 +337,7 @@
       while (cur && cur.parentElement && cur.parentElement !== nav) {
         const p = cur.parentElement;
         for (const sib of p.children) {
-          if (sib === cur) continue;
+          if (sib === cur || sib.matches('canvas.dyc-ambient-layer')) continue;
           if (keepRows.some(k => sib.contains(k))) continue;
           sib.setAttribute(HIDE_ATTR, '');
         }
@@ -313,6 +347,7 @@
 
     // 3) 顶层：保留 logo 和包含保留入口的分支，其余（推广 / 页脚）隐藏
     for (const sib of nav.children) {
+      if (sib.matches('canvas.dyc-ambient-layer')) continue;
       if (sib === nav.firstElementChild && sib.tagName === 'A') continue;  // 左上角 logo
       if (sib.tagName === 'A' && !D.textOf(sib)) continue;
       if (keepRows.some(k => sib.contains(k))) continue;
@@ -334,6 +369,7 @@
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
+        if (D.settings.nav.mode === 'drawer') filterDrawer(nav);
         if (D.settings.nav.mode === 'custom' && !fullHidden()) hideItems();
         hideForced();
       });
@@ -383,6 +419,7 @@
 
       if (nav) {
         retries = 0;
+        if (drawer) filterDrawer(nav);
         if (D.settings.nav.mode === 'custom' && !hidden) hideItems();
       } else if (!hidden) {
         retryLater();

@@ -131,7 +131,7 @@
     if (e.type === 'pointerdown' && e.pointerType !== 'touch' &&
         !e.target.closest?.('[data-e2e="video-switch-prev-arrow"], [data-e2e="video-switch-next-arrow"]')) return;
     if (e.target.closest?.('input, textarea, [contenteditable="true"]')) return;
-    if (e.type === 'wheel' && e.target.closest?.('[data-e2e="comment-list"], [class*="comment-panel"]')) return;
+    if (e.type === 'wheel' && e.target.closest?.(D.SIDE_SEL + ', [data-e2e="comment-list"], [class*="comment-panel"]')) return;
     const card = activeCard();
     if (card) syncCard(card);
     if (e.type === 'pointerdown' && e.pointerType === 'touch') touchY = e.clientY;

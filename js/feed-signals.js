@@ -7,7 +7,7 @@
   const BADGES = ['广告', '推广', '赞助'];
   // 评论区是用户主动打开的面板：里面的"广告/推广"字样、¥价格、店铺名都不是视频本身，
   // 必须排除出扫描范围，否则打开评论后很容易把正常视频判成带货。
-  const COMMENT_PANEL_SEL = '[data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"]';
+  const COMMENT_PANEL_SEL = D.SIDE_SEL + ', [data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"]';
   // 带货视频没有"广告"徽标，但左下角会有"购物"卡片、账号名常是"XX旗舰店/专卖店"
   // 卡片样式：购物车图标 + "购物/商品名"，所以关键词后面通常紧跟分隔符；没有分隔符时
   // 必须带图标才算，避免把"购物分享"这种普通文案误判成带货。

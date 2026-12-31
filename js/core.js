@@ -14,7 +14,7 @@
   'use strict';
 
   const D = (window.__DYC = {
-    VER: '2.4.1',
+    VER: '3.0.0',
     debug: false,
 
     // 视频代次：每换一条视频 +1。
@@ -122,22 +122,16 @@
   // 按 rect 面积排序时 `sort` 会选中先出现的那条 —— 常常是滚出屏幕的预加载视频，
   // 于是过滤 / 清晰度 / 进度条 / 浮层全部作用在错误的对象上，表现为"时好时坏"。
   D.playingVideo = () => {
-    const all = Array.from(document.querySelectorAll('video'));
-    if (!all.length) return null;
-    const playing = all.filter(v => !v.paused && v.readyState >= 2);
-    const pool = playing.length ? playing : all.filter(v => D.visibleArea(v) > 40000);
-    if (!pool.length) return null;
-    pool.sort((a, b) => D.visibleArea(b) - D.visibleArea(a));
-    const best = pool[0];
-    // 在播的候选全部在屏幕外时（切标签 / 预加载），退回"所有可见视频里最大的那条"
-    if (D.visibleArea(best) < 10000) {
-      const visible = all.filter(v => D.visibleArea(v) > 40000);
-      if (visible.length) {
-        visible.sort((a, b) => D.visibleArea(b) - D.visibleArea(a));
-        return visible[0];
-      }
+    // 单次遍历，避免排序比较器反复读取同一播放器的布局。
+    let playing = null, visible = null, playingArea = -1, visibleArea = 40000;
+    for (const v of document.querySelectorAll('video')) {
+      const active = !v.paused && v.readyState >= 2;
+      if (!active && playingArea >= 10000) continue;
+      const area = D.visibleArea(v);
+      if (active && area > playingArea) { playing = v; playingArea = area; }
+      if (area > visibleArea) { visible = v; visibleArea = area; }
     }
-    return best;
+    return playingArea >= 10000 ? playing : visible || playing;
   };
 
   D.textOf = el => (el && el.textContent ? el.textContent.replace(/\s+/g, '').trim() : '');
@@ -152,6 +146,69 @@
   // 优先取外层卡片。内层 .slider-video 常常只有播放器，没有视频 ID 和作者信息。
   D.feedCard = v => v?.closest('[data-e2e="feed-active-video"], [data-e2e="feed-video"], [data-e2e="feed-item"]') ||
     v?.closest('.slider-video') || null;
+
+  // 文案详情、评论、章节等是播放器旁并列的容器，关闭后仍可能保留内容。
+  // 先检查前台卡片的布局，再兼容没有卡片外框的旧版评论区。
+  const SIDE_HOST = '#videoSideBar, #videoSideCard, #chapterVideoSideCard';
+  const SIDE_FRAME = SIDE_HOST + ', #relatedVideoCard, #chapterVideoCard, [class*="LookModalFrame"]';
+  D.SIDE_SEL = SIDE_FRAME + ', [data-dyc-side-pane]';
+
+  function paneVisible(el, r) {
+    // 导航隐藏时初次展开的侧栏可能暂时在视口右边，需要先让位。
+    if (r.width <= 200 || r.height <= 100 || r.right <= 0 || r.left >= innerWidth + 600 ||
+        r.bottom <= 0 || r.top >= innerHeight || el.closest('[aria-hidden="true"], [data-e2e="feed-video"]')) return false;
+    const style = getComputedStyle(el);
+    return style.visibility === 'visible' && Number(style.opacity) > 0;
+  }
+
+  D.findSidePane = () => {
+    if (!D.route.player) return null;
+    const cards = document.querySelectorAll('[data-e2e="feed-active-video"]');
+    // 精选弹层与底下的列表可能同时保留活动卡片，优先最上层的可见播放器。
+    let active = null;
+    for (let i = cards.length - 1; i >= 0; i--) {
+      const card = cards[i];
+      if (!D.visibleArea(card) || card.closest('[aria-hidden="true"]')) continue;
+      if (!active) active = card;
+      if (card.closest('[data-e2e="modal-video-container"]')) { active = card; break; }
+    }
+    if (active) {
+      const player = active.querySelector(':scope > .playerContainer, :scope > .slider-video, :scope > .basePlayerContainer');
+      const box = player?.getBoundingClientRect();
+      const panes = [];
+      for (const el of active.children) {
+        if (el === player || el.tagName === 'CANVAS') continue;
+        const r = el.getBoundingClientRect();
+        if (!paneVisible(el, r)) continue;
+        if (el.matches(SIDE_HOST)) { panes.push(el); continue; }
+        // 未知入口也按布局识别。要求紧贴播放器右缘、等高且和卡片右边对齐，
+        // 避免把全屏背景、浮动工具条和小窗误认为侧栏。
+        if (box && box.width > 0 && Math.abs(r.left - box.right) < 12 &&
+            Math.abs(r.top - box.top) < 12 && Math.abs(r.bottom - box.bottom) < 12 &&
+            Math.abs(r.right - active.getBoundingClientRect().right) < 12) panes.push(el);
+      }
+      // 章节可叠在合集或评论之上，过渡期间两层都可能有宽度和透明度。
+      if (panes.length === 1) return panes[0];
+      if (panes.length > 1) {
+        const r = panes[panes.length - 1].getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return panes.find(el => el.contains(top)) || panes[panes.length - 1];
+      }
+    }
+    for (const el of document.querySelectorAll(SIDE_FRAME + ', [data-e2e="comment-list"]')) {
+      const owner = el.closest('[data-e2e="feed-active-video"]');
+      if (owner && owner !== active) continue;
+      const host = el.closest(SIDE_HOST);
+      if (host && el !== host) continue;
+      if (el.matches('[data-e2e="comment-list"]') &&
+          (el.closest(SIDE_FRAME) || el.closest('[data-e2e="video-detail"]'))) continue;
+      if (!paneVisible(el, el.getBoundingClientRect())) continue;
+      if (!host && !el.matches('#relatedVideoCard, #chapterVideoCard') &&
+          el.querySelector('[data-e2e="feed-active-video"], .xgplayer')) continue;
+      return el;
+    }
+    return null;
+  };
 
   // 播放器根节点。真机（2026-10）上抖音详情页的播放器根是
   // 「xgpUb0ay basePlayerContainer ...」这类哈希类名，**不带 .xgplayer / .douyin-player**，

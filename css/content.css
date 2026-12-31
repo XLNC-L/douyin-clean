@@ -1,4 +1,4 @@
-/* 抖音净播 v2.4.1
+/* 抖音净播 v3.0.0
  * 全部视觉改动都在这一份静态 CSS 里完成：进入页面后运行时零成本。
  * 除左侧导航（dyc-nav-hidden / data-dyc-nav-hide）与顶栏精简（data-dyc-hide）外，
  * 其余规则都以 html.dyc-player 为前提：只要有播放器就生效（信息流、视频详情、影院、
@@ -63,6 +63,11 @@ html.dyc-nav-drawer .dyc-nav-zone {
   background: transparent;
 }
 
+/* 备案与工具栏共用固定底板，让左侧氛围画布直接透出。 */
+#douyin-navigation[data-dyc-ambient="side"] :has(> [data-e2e="nav-compliance-summary"]) {
+  background: transparent !important;
+}
+
 /* 逐项保留：JS 只给"要隐藏的入口行"打标记，保留项（例如「我的」）不受影响 */
 #douyin-navigation [data-dyc-nav-hide] {
   display: none !important;
@@ -110,7 +115,7 @@ html.dyc-player [data-dyc-instant] * {
  *      这两个挂在互动栏最底部，类名全是哈希；点赞等按钮有静态规则兜底，
  *      它们没有，所以这里按 data-e2e 和相邻关系直接命中，不依赖 JS 标记。
  * 评论区是用户手动开关的，用 [data-e2e="comment-list"] 从①里排除掉。 */
-html.dyc-player:not(.dyc-ui-on) .slider-video > *:not(:has(video)):not(:has([data-e2e="comment-list"], [data-e2e*="comment-panel"], [class*="comment-list"], [class*="comment-panel"])):not([class*="basePlayerContainer"]):not([class*="playerContainer"]):not([class*="xgplayer"]),
+html.dyc-player:not(.dyc-ui-on) .slider-video > *:not(:has(video)):not([data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard, #relatedVideoCard, #chapterVideoCard, [class*="LookModalFrame"]):not(:has([data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard, [class*="LookModalFrame"], [data-e2e="comment-list"], [data-e2e*="comment-panel"], [class*="comment-list"], [class*="comment-panel"])):not([class*="basePlayerContainer"]):not([class*="playerContainer"]):not([class*="xgplayer"]),
 html.dyc-player:not(.dyc-ui-on) .video-info-detail,
 html.dyc-player:not(.dyc-ui-on) [data-e2e="video-player-digg"],
 html.dyc-player:not(.dyc-ui-on) [data-e2e="feed-comment-icon"],
@@ -211,7 +216,7 @@ html.dyc-player [class*="playclarity-setting"].dyc-open * {
 /* ========== 5. 视频底部进度细线 ========== */
 /* 线条挂在播放器根节点（.xgplayer / .douyin-player）里贴底，随播放器缩放、开评论、全屏自动对齐。
  * 默认不显示，只有 html.dyc-progress-on 时才出现；直播 / 时长未知时由 JS 打 data-dyc-unknown 隐藏。
- * 填充部分由 progress.js 逐帧写 transform: scaleX()（合成层，不触发重排）。 */
+ * 填充部分由 progress.js 按播放位置更新缩放动画（合成层，不触发重排）。 */
 html.dyc-player.dyc-progress-on .dyc-progress {
   display: block;
   position: absolute;
@@ -229,6 +234,7 @@ html.dyc-player.dyc-progress-on .dyc-progress-fill {
   position: absolute;
   inset: 0;
   transform-origin: 0 50%;
+  will-change: transform;
   transform: scaleX(0);
   background: var(--dyc-progress-color, #fe2c55);
 }
@@ -475,6 +481,34 @@ html.dyc-h-progress [class*="mini-progress"] {
   display: none !important;
 }
 
+/* 好友视频的关闭键和搜索框挂在弹层的兄弟节点。只淡化各自的固定定位层，保留原有层级。 */
+html.dyc-player [data-dyc-friend-head] > div:first-child,
+html.dyc-player [data-dyc-friend-head] div:has(> div > input[data-e2e="searchbar-input"]) {
+  transition: opacity .18s ease !important;
+}
+html.dyc-player:not(.dyc-ui-on) [data-dyc-friend-head]:not(:focus-within) > div:first-child,
+html.dyc-player:not(.dyc-ui-on) [data-dyc-friend-head]:not(:focus-within) div:has(> div > input[data-e2e="searchbar-input"]) {
+  opacity: 0 !important;
+}
+html.dyc-player:not(.dyc-ui-on) [data-dyc-friend-head]:not(:focus-within) * {
+  pointer-events: none !important;
+}
+
+/* 好友视频弹层的翻页控件位于播放器内，随浮层收起，避免透明按钮拦截点击。 */
+html.dyc-player [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) .xgplayer-playswitch {
+  transition: opacity 0.18s ease !important;
+}
+html.dyc-player:not(.dyc-ui-on) [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) .xgplayer-playswitch {
+  opacity: 0 !important;
+}
+html.dyc-player:not(.dyc-ui-on) [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) .xgplayer-playswitch,
+html.dyc-player:not(.dyc-ui-on) [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) .xgplayer-playswitch * {
+  pointer-events: none !important;
+}
+html.dyc-h-arrows [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) .xgplayer-playswitch {
+  display: none !important;
+}
+
 /* 左右切换箭头：外层那个带边框 / 圆角的空框由 JS 打标记一起隐藏，
  * 只藏箭头本身会留下一个方框（实测 x≈1996 处 36×40 的箭头包在更大的圆角容器里）。 */
 html.dyc-h-arrows [data-e2e^="video-switch-"],
@@ -532,7 +566,11 @@ html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) [class*="basePla
   object-fit: cover !important;
 }
 
-/* 只在 dyc-vcover 时用 cover；其余情况保持 contain，避免竖屏视频被裁成横屏。 */
+/* 右侧评论占用宽度时优先保留完整画面。保留 vcover 判定，关评论即恢复。 */
+html.dyc-player:not(.dyc-live-video).dyc-cm.dyc-fit-on-comment.dyc-vfill .xg-video-container video,
+html.dyc-player:not(.dyc-live-video).dyc-cm.dyc-fit-on-comment.dyc-vfill :is(.xgplayer, .douyin-player, [class*="basePlayerContainer"]) > :has(video) video {
+  object-fit: contain !important;
+}
 
 /* 文案下方的 AI 按钮（同一行两个胶囊）：
  *   read  = 延伸阅读 / 相关搜索（文案随视频变化，部分视频才有）；
@@ -566,6 +604,12 @@ html.dyc-h-aiRecog:not(.dyc-h-ai) [data-e2e="video-info"] .title + div > div:las
   display: none !important;
 }
 
+/* 长评论列表只延迟屏外行的渲染。保留浏览器测得的高度，悬停和键盘操作时允许菜单溢出。 */
+html.dyc-player [data-e2e="comment-list"] > div:has(> [data-e2e="comment-item"]):not(:hover):not(:focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 160px;
+}
+
 /* 评论区顶部：AI / TA的作品 / 评论 / 合集 / 相关推荐 / 热点 / 大家都在搜
  * 每个元素各自独立开关（右上角关闭按钮始终保留）。
  * tab 的文案与顺序会变（AI 那个只有图标），所以由 JS 按文案打 data-dyc-cm-tab。 */
@@ -595,3 +639,140 @@ html.dyc-cm-allhidden div:has(> div > [role="tablist"]) {
   z-index: 20 !important;
 }
 
+
+/* 独立背景层只放在选中的容器内部，不覆盖视频、控件或文字。 */
+[data-dyc-ambient] { isolation: isolate; }
+[data-dyc-amb-static] { position: relative !important; }
+/* 推荐页私信抽屉只透出外框和页面底色，保留气泡、搜索框和菜单。 */
+aside[data-dyc-ambient="messages"] :has([data-e2e="im-dialog"]),
+aside[data-dyc-ambient="messages"] [data-e2e="im-dialog"],
+aside[data-dyc-ambient="messages"] [data-e2e="im-dialog"] :is(.imContainer, .StackLayoutpagespageRoot, .StackLayoutStackTitleBartitleBar) {
+  background-color: transparent !important;
+}
+/* 私信页按打开顺序叠放，透明背景下只显示最上层。返回时自动恢复上一层。 */
+aside[data-dyc-ambient="messages"] [data-e2e="im-dialog"] .StackLayoutStackLayoutV2stackLayer:has(~ .StackLayoutStackLayoutV2stackLayer) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+aside[data-dyc-ambient="messages"] img.dyc-im-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  pointer-events: none;
+}
+[data-dyc-ambient="bars"] > video { background-color: transparent !important; }
+[data-dyc-ambient] > canvas.dyc-ambient-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  border-radius: inherit;
+}
+
+/* 抽屉或隐藏导航时，顶栏仍保留左侧导航占位。背景和紧随 header 的原生渐变层一起向左延伸。 */
+html:is(.dyc-nav-drawer, .dyc-nav-hidden) #douyin-header [data-dyc-ambient="top"] > canvas.dyc-ambient-layer,
+html:is(.dyc-nav-drawer, .dyc-nav-hidden) #douyin-header header[data-dyc-ambient="top"] + div:empty:last-child {
+  pointer-events: none !important;
+  left: auto !important;
+  right: 0 !important;
+  width: 100vw !important;
+  max-width: none !important;
+}
+
+/* 好友视频弹层与底下的推荐流共用全局铺满类，避免竖屏视频误用底片的裁切比例。 */
+html.dyc-player.dyc-fit-on-comment [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) [data-e2e="feed-active-video"] [data-dyc-ambient="bars"] > video {
+  object-fit: contain !important;
+}
+
+/* 外层卡片也会裁剪子元素，内层播放器去圆角后仍需处理这一层。 */
+html.dyc-player [data-e2e="feed-active-video"],
+html.dyc-player [data-e2e="feed-active-video"] :is(.playerContainer, .slider-video, .basePlayerContainer, .xgplayer, .xg-video-container, video, [data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard),
+html.dyc-player [data-dyc-ambient="bars"],
+html.dyc-player [data-dyc-ambient="bars"] > video {
+  border-radius: 0 !important;
+}
+
+/* 精选弹层会把渐变直接画在文案外框上，即使子遮罩隐藏仍残留 16px 黑边。
+ * 控制条收起或当前播放器使用氛围背景时清除两层渐变，保留进度与交互。 */
+html.dyc-player:is(.dyc-h-controls, :not(.dyc-ui-on)) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap),
+html.dyc-player :is(.xgplayer, .douyin-player, .slider-video):has([data-dyc-ambient="bars"], [data-dyc-ambient="controls"]) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap) {
+  background-image: none !important;
+}
+html.dyc-player :is(.xgplayer, .douyin-player, .slider-video):has([data-dyc-ambient="bars"], [data-dyc-ambient="controls"]) .video-info-detail {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+}
+html.dyc-player :is(.xgplayer, .douyin-player, .slider-video):has([data-dyc-ambient="bars"], [data-dyc-ambient="controls"]) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap) > .video-info-mask,
+html.dyc-player:is(.dyc-h-controls, :not(.dyc-ui-on)) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap) > .video-info-mask {
+  display: none !important;
+}
+
+/* 仅替换原生控制栏的黑色底板，保留轨道、缓存、进度、拖动及悬停预览。 */
+html.dyc-player :is(.xgplayer, .douyin-player, .slider-video) :is(.xgplayer-controls, .douyin-player-controls, xg-controls)[data-dyc-ambient="controls"],
+html.dyc-player [data-dyc-ambient="controls"] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html.dyc-player [data-dyc-ambient="controls"] :is(.xg-inner-controls, .douyin-player-controls) {
+  background: transparent !important;
+}
+html.dyc-player [data-dyc-ambient="controls"] .xgplayer-progress-inner {
+  background-color: rgba(255, 255, 255, .28) !important;
+}
+html.dyc-player [data-dyc-ambient="controls"] .xgplayer-progress-played {
+  background-color: rgba(255, 255, 255, .9) !important;
+}
+
+/* 原生按钮在非悬停时仅有 30% 不透明度，明亮背景下保留文字和图标对比。 */
+html.dyc-player [data-dyc-ambient="controls"] :is(.xg-left-grid, .xg-right-grid) > xg-icon:not([aria-disabled="true"]):not([disabled]):not(:hover) {
+  opacity: .92 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .75);
+}
+
+/* 翻页按钮有时由播放器移到 slidelist 外，仍与推荐流共用页面背景。 */
+[data-dyc-ambient="comments"] .comment-input-inner-container,
+[data-dyc-ambient="surround"] .xgplayer-playswitch-tab,
+.parent-route-container:has(> [data-dyc-ambient="surround"]) > .recommend-out-switch-btn .xgplayer-playswitch-tab {
+  background-color: rgba(12, 14, 24, .32) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+}
+[data-dyc-ambient="comments"] .comment-input-inner-container:focus-within {
+  background-color: rgba(12, 14, 24, .48) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45);
+}
+[data-dyc-ambient="comments"] .comment-input-linear-bg {
+  background-image: none !important;
+}
+[data-dyc-ambient="comments"] .comment-input-inner-container .public-DraftEditorPlaceholder-inner {
+  color: rgba(255, 255, 255, .75) !important;
+}
+html[light] [data-dyc-ambient="comments"] .comment-input-inner-container,
+html[light] [data-dyc-ambient="surround"] .xgplayer-playswitch-tab,
+html[light] .parent-route-container:has(> [data-dyc-ambient="surround"]) > .recommend-out-switch-btn .xgplayer-playswitch-tab {
+  background-color: rgba(255, 255, 255, .48) !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);
+}
+html[light] [data-dyc-ambient="comments"] .comment-input-inner-container:focus-within {
+  background-color: rgba(255, 255, 255, .68) !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .32);
+}
+html[light] [data-dyc-ambient="comments"] .comment-input-inner-container .public-DraftEditorPlaceholder-inner {
+  color: rgba(0, 0, 0, .65) !important;
+}
+
+/* AI 侧栏独立渲染，挂载容器、应用根和对话区各有一层不透明底色。
+ * 仅处理通往对话区的背景层，保留答案高亮、图片和操作按钮。 */
+[data-dyc-ambient="comments"] :has(.flower-chatbot-sidecard),
+[data-dyc-ambient="comments"] .flower-chatbot-sidecard,
+[data-dyc-ambient="comments"] .flower-chatbot-sidecard .flower-chat-panel {
+  background: transparent !important;
+}
+[data-dyc-ambient="comments"] .flower-chatbot-sidecard .douyin-chat-input-container {
+  background-color: rgba(20, 22, 32, .44) !important;
+}
+[data-dyc-ambient="comments"] .flower-chatbot-sidecard .round-answer {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
+}

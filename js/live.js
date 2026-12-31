@@ -21,6 +21,7 @@
   if (!D) return;
 
   const HIDE_ATTR = 'data-dyc-live-hide';
+  const BACK = '[data-e2e="fullscreen-back"]';
   const GIFT_E2E = ['gifts-container', 'gifts-switch', 'recharge-btn'];
   const RANK_E2E = ['hour-rank-entrance', 'game-rank-entrance', 'exhibition-banner'];
   // 顶栏里的宣传入口（通知 / 消息 / 头像不在其中，保持原样）
@@ -55,7 +56,7 @@
 
   function hide(el) {
     if (!el || el.nodeType !== 1) return;
-    if (el.hasAttribute(HIDE_ATTR)) return;
+    if (el.hasAttribute(HIDE_ATTR) || el.matches(BACK) || el.querySelector(BACK)) return;
     el.setAttribute(HIDE_ATTR, '');
     marks.push(el);
   }
@@ -123,7 +124,8 @@
       let box = el;
       while (box.parentElement && box.parentElement !== document.body) {
         const pr = box.parentElement.getBoundingClientRect();
-        if (pr.width > 260 || pr.height > 60) break;
+        // 主播信息条也会显示本场点赞。不能跨过同级的退出按钮或主播头像。
+        if (pr.width > 260 || pr.height > 60 || box.parentElement.childElementCount > 1) break;
         box = box.parentElement;
       }
       hide(box);
@@ -214,6 +216,8 @@
     }
     const p = parts();
     if (onRoom()) {
+      // 退出按钮可能在精简标记之后才挂载。
+      if (document.querySelector(BACK)?.closest('[' + HIDE_ATTR + ']')) { apply(); return; }
       if (p.gifts) {
         for (const e2e of GIFT_E2E) {
           const el = document.querySelector('[data-e2e="' + e2e + '"]');

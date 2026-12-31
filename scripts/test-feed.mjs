@@ -139,6 +139,77 @@ try {
   if (process.argv[2] === 'ext') {
     await page.addStyleTag({ content: read('css/content.css') });
   }
+  // 模拟横屏视频在右侧评论区展开后的窄播放器，验证真实 CSS 层叠和即时切换。
+  await page.evaluate(() => {
+    const box = document.querySelector('.slider-video');
+    box.classList.add('xg-video-container');
+    box.style.width = '850px';
+    const v = box.querySelector('video');
+    Object.defineProperties(v, { videoWidth: { value: 1920 }, videoHeight: { value: 1080 } });
+    window.__DYC.settings.uiHide.controls = true;
+    window.__DYC.applySettings();
+    window.dispatchEvent(new Event('resize'));
+  });
+  const expectFit = fit => page.waitForFunction(
+    value => getComputedStyle(document.querySelector('.slider-video video')).objectFit === value,
+    fit, { timeout: 3000 });
+  await expectFit('cover');
+  await page.evaluate(() => document.body.insertAdjacentHTML('beforeend',
+    '<div data-e2e="comment-list" style="position:fixed;right:0;width:360px;height:600px"></div>'));
+  await expectFit('contain');
+  for (const enabled of [false, true]) {
+    await page.evaluate(fitOnComment => {
+      const D = window.__DYC;
+      D.settings = D.normalizeSettings({ ...D.settings, fitOnComment });
+      D.applySettings();
+    }, enabled);
+    await expectFit(enabled ? 'contain' : 'cover');
+  }
+  await page.evaluate(() => document.querySelector('[data-e2e="comment-list"]').remove());
+  await expectFit('cover');
+  console.log('PASS 评论区等比显示、开关切换和关闭恢复');
+  await page.evaluate(() => document.querySelector('.card').insertAdjacentHTML('beforeend',
+    '<div id="videoSideCard" style="position:absolute;right:0;width:360px;height:600px"><div class="LookModalFrameFast" id="relatedVideoCard"><div data-e2e="comment-list"></div></div></div>'));
+  await expectFit('contain');
+  for (const title of ['TA的作品', '相关推荐', '合集', '热点', 'AI', '章节']) {
+    await page.evaluate(title => {
+      document.querySelector('#relatedVideoCard').innerHTML = '<div role="tab" aria-selected="true">' + title + '</div>';
+    }, title);
+    await delay(240);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('video')).objectFit), 'contain', title);
+  }
+  await page.evaluate(() => document.querySelector('#videoSideCard').style.width = '0px');
+  await expectFit('cover');
+  console.log('PASS side tabs without comment list and collapsed container');
+  // 精选弹层保留已关闭的评论框，文案详情、章节、其他侧栏在同一级轮换。
+  await page.evaluate(() => {
+    const card = document.querySelector('.card');
+    card.querySelector('.slider-video').style.width = '880px';
+    card.insertAdjacentHTML('beforeend', '<div id="videoSideBar" style="position:absolute;right:0;width:360px;height:100%">详情</div>');
+  });
+  await expectFit('contain');
+  for (const id of ['videoSideBar', 'chapterVideoSideCard', 'newPane']) {
+    await page.evaluate(id => {
+      const old = document.querySelector('[data-dyc-side-pane]');
+      const next = old.cloneNode(false);
+      next.removeAttribute('data-dyc-side-pane');
+      next.id = id;
+      old.style.width = '0px';
+      old.after(next);
+    }, id);
+    await page.waitForFunction(id => window.__DYC.sidePane?.id === id &&
+      window.__DYC.sidePane.clientWidth > 0 && document.querySelectorAll('[data-dyc-side-pane]').length === 1,
+      id, { timeout: 2000 });
+    await expectFit('contain');
+  }
+  await page.evaluate(() => document.querySelector('#newPane').style.inset = '0 auto auto 0');
+  await expectFit('cover');
+  console.log('PASS caption detail, chapter, unknown sibling and non-panel overlay');
+
+
+  await setup(['plain'], 'move', { overlay: false });
+  await page.waitForFunction(() => window.__DYC?.settingsReady);
+  if (process.argv[2] === 'ext') await page.addStyleTag({ content: read('css/content.css') });
   const aiEntry = await page.evaluate(() => {
     const D = window.__DYC;
     const rail = document.createElement('div');
@@ -172,6 +243,422 @@ try {
   });
   for (const [name, ok] of Object.entries(aiEntry)) assert.ok(ok, name);
   await check('avatar AI entry only, remount and restore', 0);
+  await setup(['plain'], 'move', { quality: false, progress: false, pause: false });
+  await page.waitForFunction(() => window.__DYC?.settingsReady);
+  if (process.argv[2] === 'ext') await page.addStyleTag({ content: read('css/content.css') });
+  const atmosphere = await page.evaluate(async () => {
+    const D = window.__DYC;
+    const v = document.querySelector('video');
+    document.querySelector('[data-e2e=slideList]').classList.add('recommend-slidelist');
+    const source = document.createElement('canvas');
+    source.width = 3840;
+    source.height = 2160;
+    const c = source.getContext('2d');
+    c.fillStyle = '#fa2010';
+    c.fillRect(0, 0, source.width, source.height);
+    v.muted = true;
+    v.srcObject = source.captureStream(0);
+    const track = v.srcObject.getVideoTracks()[0];
+    const play = v.play();
+    track.requestFrame();
+    await play;
+    let focus = true;
+    document.hasFocus = () => focus;
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const set = (ambient, opts = {}) => {
+      D.settings = D.normalizeSettings({ ...D.settings, ambient, atmosphere: { fps: 12, ...opts } });
+      D.applySettings();
+    };
+    const count = () => document.querySelectorAll('.dyc-ambient-layer').length;
+    const disabled = !count();
+    document.body.insertAdjacentHTML('beforeend', '<div id="douyin-header" style="position:relative;margin-left:160px"><header style="height:60px"></header><div style="position:absolute;inset:0 0 auto;height:8px;background:linear-gradient(#0009,transparent)"></div></div>');
+    const card = v.closest('.card');
+    card.style.borderRadius = '16px';
+    card.classList.add('xgplayer');
+    document.head.insertAdjacentHTML('beforeend', '<style>.card.xgplayer .xgplayer-controls{background-image:linear-gradient(black,black)!important}</style>');
+    card.insertAdjacentHTML('beforeend', '<xg-controls class="xgplayer-controls" style="position:absolute;bottom:0;width:100%;height:48px;background:black"><div class="xgplayer-progress"></div></xg-controls><div id="videoSideCard" style="position:absolute;right:0;width:360px;height:600px"><div id="relatedVideoCard">TA的作品</div></div>');
+    card.insertAdjacentHTML('beforeend', '<div class="xgplayer-video-info-wrap fullscreen no-video-info-mask" style="height:16px;background-image:linear-gradient(black,transparent)"><div class="video-info-mask" style="background:linear-gradient(black,transparent)"></div></div>');
+    const mask = card.querySelector('.video-info-mask');
+    const root = document.documentElement;
+    root.classList.remove('dyc-ui-on');
+    const square = getComputedStyle(card).borderRadius === '0px';
+    const noGradient = () => getComputedStyle(mask.parentElement).backgroundImage === 'none';
+    const hiddenMask = getComputedStyle(mask).display === 'none' && noGradient();
+    root.classList.add('dyc-ui-on');
+    const restoredMask = getComputedStyle(mask).display !== 'none' && !noGradient();
+    const original = CanvasRenderingContext2D.prototype.drawImage;
+    const crops = {};
+    let draws = 0;
+    CanvasRenderingContext2D.prototype.drawImage = function(img, ...args) {
+      if (img === v) draws++;
+      const type = this.canvas.parentElement?.dataset.dycAmbient;
+      if (type && args.length === 8) crops[type] = args.slice(0, 4);
+      return original.call(this, img, ...args);
+    };
+    set(true);
+    await delay(150);
+    root.classList.add('dyc-ui-on');
+    const ambientMask = noGradient() && getComputedStyle(mask).display === 'none';
+    const layer = document.querySelector('[data-dyc-ambient="bars"] canvas');
+    const controls = card.querySelector('.xgplayer-controls');
+    const right = card.querySelector('#videoSideCard');
+    const originalBar = controls.dataset.dycAmbient === 'controls' &&
+      getComputedStyle(controls).backgroundImage === 'none' &&
+      getComputedStyle(controls).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+      getComputedStyle(controls.querySelector('canvas')).pointerEvents === 'none';
+    const works = right.dataset.dycAmbient === 'comments' && !!right.querySelector('canvas');
+    // 切换到 AI 标签时动态挂载三层深色背景，不影响回答高亮及侧栏外的相同组件。
+    const aiHost = right.querySelector('#relatedVideoCard');
+    aiHost.innerHTML = '<div style="background:black"><div class="flower-chatbot-sidecard" style="background:black"><section class="flower-chat-panel" style="background:black"><mark style="background:yellow">重点</mark><div class="douyin-chat-input-container" style="background:black"></div></section></div></div>';
+    const bg = el => getComputedStyle(el).backgroundColor;
+    const inputBox = document.createElement('div');
+    inputBox.className = 'comment-input-inner-container';
+    inputBox.style.background = 'black';
+    inputBox.innerHTML = '<input>';
+    right.append(inputBox);
+    const switcher = document.createElement('div');
+    switcher.className = 'recommend-out-switch-btn';
+    switcher.innerHTML = '<div class="xgplayer-playswitch-tab" style="background:black"></div>';
+    const arrow = switcher.firstElementChild;
+    const surround = document.querySelector('[data-dyc-ambient="surround"]');
+    surround.append(switcher);
+    const tint = bg(inputBox);
+    const tinted = tint.startsWith('rgba(') && bg(arrow) === tint;
+    inputBox.firstChild.focus();
+    const focusedInput = bg(inputBox) !== tint;
+    inputBox.firstChild.blur();
+    const routeHost = surround.parentElement;
+    routeHost.classList.add('parent-route-container');
+    routeHost.prepend(switcher);
+    const movedArrow = bg(arrow) === tint;
+    const originalAI = aiHost.firstElementChild.cloneNode(true);
+    document.body.appendChild(originalAI);
+    const aiPanel = aiHost.querySelector('section');
+    const aiPaint = [aiPanel, aiPanel.parentElement, aiHost.firstElementChild].every(el => bg(el) === 'rgba(0, 0, 0, 0)') &&
+      bg(aiPanel.querySelector('mark')) === 'rgb(255, 255, 0)' &&
+      bg(aiPanel.lastElementChild).startsWith('rgba(') && bg(originalAI.querySelector('section')) === 'rgb(0, 0, 0)';
+    originalAI.remove();
+    const pixel = layer.getContext('2d').getImageData(24, 14, 1, 1).data;
+    const colored = pixel[0] > pixel[1] + 20 && layer.width === 48 && layer.height === 28;
+    document.documentElement.classList.add('dyc-nav-drawer');
+    const top = document.querySelector('header canvas').getBoundingClientRect();
+    const shadow = document.querySelector('#douyin-header header + div');
+    const rect = shadow.getBoundingClientRect();
+    const fullTop = rect.left === 0 && rect.right === innerWidth && rect.height === 8 &&
+      getComputedStyle(shadow).pointerEvents === 'none' && top.left === 0 && top.right === innerWidth && document.querySelector('header').getBoundingClientRect().left === 160;
+    const push = setInterval(() => { c.fillRect(0, 0, 4, 4); track.requestFrame(); }, 65);
+    await delay(1000);
+    const viewportCrop = Math.abs(crops.top[3] - 28 * 60 / innerHeight) < .01 &&
+      Math.abs(crops.top[2] - 48) < .01 && crops.bars[3] > crops.top[3];
+    const limited = draws >= 2 && draws <= 4 && v.videoWidth === 3840;
+    focus = false;
+    window.dispatchEvent(new Event('blur'));
+    const before = draws;
+    await delay(420);
+    const frozen = draws === before;
+    focus = true;
+    window.dispatchEvent(new Event('focus'));
+    const resumed = draws > before;
+    const classicDefault = D.settings.atmosphere.mode === 'classic';
+    let paints = 0;
+    const counted = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function(img, ...args) {
+      if (this.canvas === layer) paints++;
+      return counted.call(this, img, ...args);
+    };
+    const startReads = draws;
+    const startPaints = paints;
+    await delay(700);
+    const classicSmooth = paints - startPaints > draws - startReads + 2;
+    set(true, { mode: 'flow', fps: 2, animationFps: 120 });
+    // 在相邻取样之间验证多次独立绘制及像素变化，慢机器上不依赖固定的计时窗口。
+    const flowPixels = () => layer.getContext('2d').getImageData(0, 0, 48, 28).data;
+    let reads = draws, rendered = paints, startPixels, interpolated = false;
+    const deadline = performance.now() + 2500;
+    while (!interpolated && performance.now() < deadline) {
+      await new Promise(requestAnimationFrame);
+      if (draws !== reads) {
+        reads = draws;
+        rendered = paints;
+        startPixels = flowPixels();
+      } else if (startPixels && paints > rendered + 1) {
+        interpolated = flowPixels().some((value, index) => Math.abs(value - startPixels[index]) > 2);
+      }
+    }
+    focus = false;
+    window.dispatchEvent(new Event('blur'));
+    const stopped = paints;
+    await delay(120);
+    const flowFrozen = paints === stopped;
+    focus = true;
+    window.dispatchEvent(new Event('focus'));
+    clearInterval(push);
+    v.pause();
+    await delay(80);
+    const idle = paints;
+    await delay(100);
+    const flowPaused = paints === idle;
+    CanvasRenderingContext2D.prototype.drawImage = counted;
+    set(true, { vivid: false });
+    await delay(160);
+    const normal = layer.getContext('2d').getImageData(24, 14, 1, 1).data;
+    const vivid = pixel[0] > normal[0] + 15;
+    set(true, { controls: false });
+    const barOff = !controls.querySelector('canvas') && getComputedStyle(controls).backgroundColor === 'rgb(0, 0, 0)' && !!right.querySelector('canvas');
+    set(true, { surround: false });
+    const arrowOff = bg(arrow) === 'rgb(0, 0, 0)' && bg(inputBox) === tint;
+    set(true, { comments: false, top: false });
+    const inputOff = bg(inputBox) === 'rgb(0, 0, 0)' && bg(arrow) === tint;
+    switcher.remove();
+    inputBox.remove();
+    routeHost.classList.remove('parent-route-container');
+    const aiRestored = [aiPanel, aiPanel.parentElement, aiHost.firstElementChild, aiPanel.lastElementChild]
+      .every(el => bg(el) === 'rgb(0, 0, 0)');
+    const sideOff = !right.querySelector('canvas') && !!controls.querySelector('canvas');
+    const scoped = shadow.getBoundingClientRect().left === 160 && !document.querySelector('header canvas') && !!document.querySelector('[data-dyc-ambient="bars"]');
+    await delay(150);
+    const pausedDraws = draws;
+    await delay(410);
+    const paused = pausedDraws === draws;
+    set(true);
+    await delay(150);
+    right.style.width = '0px';
+    await delay(90);
+    right.style.width = '360px';
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const commentFirstPaint = right.querySelector('canvas')?.style.visibility === '';
+    right.style.width = '0px';
+    card.insertAdjacentHTML('beforeend', '<div id="videoSideBar" style="position:absolute;right:0;width:360px;height:100%">详情</div>');
+    set(true);
+    await delay(450);
+    const detail = card.querySelector('#videoSideBar');
+    const detailPaint = detail.dataset.dycAmbient === 'comments' && !right.querySelector('canvas') &&
+      detail.querySelector('canvas')?.style.visibility === '';
+    set(true, { comments: false });
+    const detailOff = !detail.querySelector('canvas');
+    set(true);
+    detail.style.width = '0px';
+    right.style.width = '360px';
+    await delay(350);
+    right.style.opacity = '0';
+    card.insertAdjacentHTML('beforeend', '<div id="chapterVideoSideCard" style="position:absolute;right:0;width:360px;height:100%">章节要点</div>');
+    const chapter = card.querySelector('#chapterVideoSideCard');
+    await delay(450);
+    const upperPane = D.sidePane === chapter && !!chapter.querySelector('canvas') && !right.querySelector('canvas');
+    right.style.opacity = '1';
+    await delay(300);
+    const stackedPane = D.sidePane === chapter;
+    chapter.style.width = '0px';
+    await delay(350);
+    const restoredPane = D.sidePane === right && !!right.querySelector('canvas') && !chapter.querySelector('canvas');
+    const nav = document.createElement('div');
+    nav.id = 'douyin-navigation';
+    nav.innerHTML = '<div><div class="tab-recommend"><a>推荐</a></div><div></div><div class="tab-me"><a>我的</a></div></div><div style="background:black"><div data-e2e="nav-compliance-summary">备案</div><div>工具</div></div>';
+    document.body.append(nav);
+    const oldNav = D.settings.nav;
+    const summary = nav.querySelector('[data-e2e="nav-compliance-summary"]');
+    const show = el => !el.closest('[data-dyc-nav-hide]');
+    D.settings.nav = D.normalizeSettings({ nav: { mode: 'drawer', keep: ['推荐'] } }).nav;
+    set(true);
+    const fullDrawer = show(summary) && show(nav.querySelector('.tab-me')) &&
+      bg(summary.parentElement) === 'rgba(0, 0, 0, 0)' && !!nav.querySelector('canvas');
+    D.settings.nav.drawerKeep = ['我的', '底部工具栏'];
+    set(true, { side: false });
+    const filtered = !show(nav.querySelector('.tab-me').previousElementSibling) && !show(summary) && show(summary.nextElementSibling) && show(nav.querySelector('.tab-me')) &&
+      !show(nav.querySelector('.tab-recommend')) && bg(summary.parentElement) === 'rgb(0, 0, 0)' &&
+      !!document.querySelector('.dyc-nav-zone');
+    nav.querySelector('.tab-recommend').replaceWith(nav.querySelector('.tab-recommend').cloneNode(true));
+    nav.querySelector('.tab-recommend').removeAttribute('data-dyc-nav-hide');
+    await delay(120);
+    const remounted = !show(nav.querySelector('.tab-recommend'));
+    D.settings.nav.mode = 'off';
+    D.nav.apply();
+    const navOff = show(summary) && show(nav.querySelector('.tab-recommend')) && !document.querySelector('.dyc-nav-zone');
+    D.settings.nav = oldNav;
+    nav.remove();
+    const drawer = document.createElement('aside');
+    drawer.style.cssText = 'position:fixed;right:0;top:56px;width:356px;height:600px';
+    drawer.innerHTML = '<div style="background:black"><div data-e2e="im-dialog" style="background:black"><div class="imContainer" style="background:black"><div class="StackLayoutpagespageRoot" style="background:black"><div class="StackLayoutStackTitleBartitleBar" style="background:black"><input style="background:white"></div></div></div></div></div>';
+    document.body.append(drawer);
+    const surfaces = [...drawer.querySelectorAll('div')];
+    drawer.style.display = 'none';
+    const dialogShell = drawer.firstElementChild;
+    dialogShell.remove();
+    D.ambient.sync(v);
+    await delay(100);
+    drawer.append(dialogShell);
+    drawer.style.display = '';
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const firstPaint = drawer.querySelector('canvas')?.style.visibility === '';
+    set(true, { comments: false });
+    await delay(350);
+    const messages = drawer.dataset.dycAmbient === 'messages' && drawer.querySelector('canvas')?.style.visibility === '' &&
+      surfaces.every(el => bg(el) === 'rgba(0, 0, 0, 0)') && bg(drawer.querySelector('input')) === 'rgb(255, 255, 255)';
+    const list = document.createElement('div');
+    list.className = 'StackLayoutStackLayoutV2stackLayer';
+    const page = drawer.querySelector('.StackLayoutpagespageRoot');
+    page.replaceWith(list);
+    list.append(page);
+    const chat = list.cloneNode(true);
+    const info = list.cloneNode(true);
+    list.after(chat, info);
+    const visible = el => getComputedStyle(el.querySelector('input')).visibility === 'visible';
+    const stackedMessages = !visible(list) && !visible(chat) && visible(info);
+    info.remove();
+    const thread = document.createElement('div');
+    thread.className = 'messageMessageListlist';
+    const empty = '<div class="messageMessageBoxstackLayoutHideAvatar"></div>';
+    const own = '<div class="messageMessageBoxcontentBox messageMessageBoxisFromMe">';
+    thread.innerHTML = own + empty + '</div><div class="messageMessageBoxcontentBox">' + empty + '</div>' +
+      own + '<span><span class="commonIMAvataravatarContainer"><img></span></span></div>';
+    chat.append(thread);
+    const originalAvatar = thread.querySelector('img');
+    originalAvatar.src = source.toDataURL();
+    await originalAvatar.decode();
+    await delay(60);
+    const mineOnly = thread.querySelectorAll('.dyc-im-avatar').length === 1 &&
+      !!thread.firstElementChild.querySelector('.dyc-im-avatar');
+    thread.firstElementChild.classList.remove('messageMessageBoxisFromMe');
+    await delay(40);
+    const recycled = !thread.querySelector('.dyc-im-avatar');
+    thread.firstElementChild.classList.add('messageMessageBoxisFromMe');
+    const chatOnly = !visible(list) && visible(chat) && getComputedStyle(list).pointerEvents === 'none';
+    chat.remove();
+    const listBack = visible(list);
+    list.after(chat);
+    await delay(50);
+    const avatarBack = !!thread.querySelector('.dyc-im-avatar');
+    set(true, { messages: false });
+    const stackOff = !thread.querySelector('.dyc-im-avatar') && visible(list) && visible(chat);
+    const messagesOff = !drawer.querySelector('canvas') && surfaces.every(el => bg(el) === 'rgb(0, 0, 0)');
+    set(true);
+    for (const path of ['/im', '/message', '/follow', '/following', '/friend', '/jingxuan', '/channel', '/hot', '/discover',
+      '/root/search/q', '/aisearch', '/user/x', '/video/1', '/mix/2', '/vs', '/playlet', '/?modal_id=1',
+      '/?recommend=1&modal_id=2', '/?recommend=0', '/live']) {
+      history.replaceState(null, '', path);
+      D.route = D.routeOf(location.pathname, path === '/live' ? 'live.douyin.com' : 'www.douyin.com');
+      window.dispatchEvent(new Event('popstate'));
+      if (count()) throw Error('跳转未清除 ' + path);
+      set(true, { feed: true, follow: true, search: true, live: true });
+      if (count()) throw Error('非推荐页仍有背景 ' + path);
+      history.replaceState(null, '', '/?recommend=1&from_nav=1');
+      D.route = D.routeOf('/');
+      window.dispatchEvent(new Event('popstate'));
+      D.ambient.sync(v);
+      if (!drawer.querySelector('canvas')) throw Error('返回推荐页未恢复');
+    }
+    history.replaceState(null, '', '/?recommend=1&modal_id=3');
+    const modal = document.createElement('div');
+    modal.dataset.e2e = 'modal-video-container';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:1000';
+    modal.innerHTML = '<div class="slidelist" style="height:100%"><div data-e2e="feed-active-video" class="slider-video"><div class="xg-video-container" style="width:500px;height:400px"><video muted style="width:500px;height:400px"></video></div><xg-controls style="display:block;height:36px"></xg-controls></div><div id="layoutSideCard"></div></div>';
+    const host = document.createElement('div');
+    host.innerHTML = '<div><div><svg></svg></div><div><div><div><input data-e2e="searchbar-input"></div></div></div></div><div></div>';
+    const close = host.firstChild.firstChild;
+    const search = host.querySelector('input');
+    const field = search.parentElement.parentElement;
+    const topVisible = () => [close, field].every(el => {
+      for (const a of el.getAnimations()) a.finish();
+      return getComputedStyle(el).opacity === '1' && getComputedStyle(el).pointerEvents === 'auto';
+    });
+    host.append(modal);
+    document.body.append(host);
+    const share = modal.querySelector('video');
+    share.muted = true;
+    share.srcObject = v.srcObject;
+    const playShared = share.play();
+    track.requestFrame();
+    await playShared;
+    share.pause();
+    D.ambient.sync(v);
+    const arrows = document.createElement('div');
+    arrows.className = 'xgplayer-playswitch';
+    arrows.innerHTML = '<button data-e2e="video-switch-prev-arrow"></button><button data-e2e="video-switch-next-arrow"></button>';
+    modal.querySelector('.slider-video').append(arrows);
+    root.classList.remove('dyc-ui-on');
+    const plainModal = topVisible() && !count() && getComputedStyle(arrows).opacity === '1';
+    const im = drawer.cloneNode(true);
+    im.querySelectorAll('canvas').forEach(el => el.remove());
+    modal.querySelector('#layoutSideCard').append(im);
+    D.ambient.sync(v);
+    await delay(250);
+    const cornerHidden = [close, field].every(el => getComputedStyle(el).opacity === '0') &&
+      getComputedStyle(search).pointerEvents === 'none';
+    search.focus();
+    const searchActive = topVisible();
+    search.blur();
+    const arrowsHidden = getComputedStyle(arrows).opacity === '0' &&
+      [...arrows.children].every(el => getComputedStyle(el).pointerEvents === 'none');
+    root.classList.add('dyc-ui-on');
+    // 同步结束淡入，避免后台暂停视频的自检在断言前收回浮层。
+    for (const animation of arrows.getAnimations()) animation.finish();
+    const arrowsShown = topVisible() && getComputedStyle(arrows).opacity === '1' &&
+      [...arrows.children].every(el => getComputedStyle(el).pointerEvents === 'auto');
+    root.classList.add('dyc-h-arrows');
+    const arrowsDisabled = getComputedStyle(arrows).display === 'none';
+    root.classList.remove('dyc-h-arrows');
+    const sharedVideo = share.parentElement.dataset.dycAmbient === 'bars' &&
+      share.parentElement.querySelector('canvas')?.style.visibility === '' &&
+      im.dataset.dycAmbient === 'messages' && modal.querySelector('.slidelist').dataset.dycAmbient === 'surround' &&
+      !drawer.querySelector('canvas') && !card.querySelector('canvas') && !document.querySelector('header canvas');
+    set(true, { friendVideo: false });
+    const sharedOff = !count();
+    set(true, { messages: false });
+    D.ambient.sync(v);
+    const sharedNoChat = !im.querySelector('canvas') && !!share.parentElement.querySelector('canvas');
+    host.remove();
+    history.replaceState(null, '', '/?recommend=1');
+    set(true);
+    D.ambient.sync(v);
+    const backToFeed = !modal.querySelector('canvas') && !!drawer.querySelector('canvas');
+    // 图文使用隐藏的计时视频。预加载图和模糊背景不应参与取色。
+    const gallery = document.createElement('div');
+    gallery.className = 'focusPanel';
+    gallery.style.cssText = 'position:absolute;inset:0;overflow:hidden';
+    const trackBox = document.createElement('div');
+    trackBox.style.cssText = 'display:flex;height:100%';
+    gallery.append(trackBox);
+    card.append(gallery);
+    v.style.display = 'none';
+    const photos = [];
+    for (const color of ['red', 'blue']) {
+      const slide = document.createElement('div');
+      slide.className = 'dySwiperSlide';
+      slide.style.cssText = 'flex:0 0 100%;height:100%';
+      trackBox.append(slide);
+      const img = new Image();
+      img.style.cssText = 'width:300px;height:300px';
+      img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="' + color + '"/></svg>');
+      const blur = img.cloneNode();
+      blur.style.filter = 'blur(60px)';
+      slide.append(blur, img);
+      photos.push(img);
+      await img.decode();
+    }
+    const picks = [];
+    CanvasRenderingContext2D.prototype.drawImage = function(img, ...args) {
+      if (img instanceof HTMLImageElement) picks.push(photos.indexOf(img));
+      return original.call(this, img, ...args);
+    };
+    D.ambient.stop();
+    D.ambient.sync(null);
+    D.ambient.sync(v);
+    trackBox.style.transform = 'translateX(-100%)';
+    trackBox.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }));
+    const galleryColors = picks.join() === '0,1' && !!photos[1].parentElement.querySelector('canvas');
+    gallery.remove();
+    v.style.removeProperty('display');
+    D.ambient.sync(v);
+    if (D.normalizeSettings({ ambient: true, atmosphere: { feed: false } }).ambient) throw Error('旧版已关闭推荐背景');
+    set(false);
+    track.stop();
+    CanvasRenderingContext2D.prototype.drawImage = original;
+    drawer.remove();
+    return { galleryColors, classicSmooth, commentFirstPaint, classicDefault, interpolated, flowFrozen, flowPaused, firstPaint, cornerHidden, searchActive, arrowsHidden, arrowsShown, arrowsDisabled, plainModal, sharedVideo, sharedOff, sharedNoChat, backToFeed, tinted, focusedInput, movedArrow, arrowOff, inputOff, fullDrawer, filtered, remounted, navOff, mineOnly, recycled, avatarBack, stackedMessages, chatOnly, listBack, stackOff, messages, messagesOff, disabled, aiPaint, aiRestored, upperPane, stackedPane, restoredPane, detailPaint, detailOff, originalBar, works, barOff, sideOff, colored, fullTop, vivid, square, hiddenMask, restoredMask, ambientMask, viewportCrop, limited, frozen, resumed, scoped, paused,
+      cleaned: !count() && !document.querySelector('[data-dyc-ambient],[data-dyc-amb-static]') };
+  });
+  for (const [key, ok] of Object.entries(atmosphere)) assert.ok(ok, 'ambient ' + key);
+  await check('ambient 4K stream, routes, focus, pause and cleanup', 0);
   // 用真实 video 和内存画布流验证暂停/播放，模拟不同顺序的焦点与可见性通知。
   await setup(['plain'], 'move', { quality: false, progress: false });
   await page.waitForFunction(() => window.__DYC?.settingsReady);
@@ -219,6 +706,21 @@ try {
     checks.visibleWithoutFocus = v.paused;
     focus(true);
     checks.resumed = !v.paused;
+    const click = target => target.dispatchEvent(new PointerEvent('click', {
+      bubbles: true, cancelable: true, pointerId: 7, detail: 1, clientX: 400, clientY: 300
+    }));
+    v.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7 }));
+    checks.resumeClickMerged = !click(v) && !v.paused;
+    checks.followupClickAllowed = click(v);
+    focus(false);
+    focus(true);
+    const control = v.parentElement.appendChild(document.createElement('button'));
+    checks.controlAllowed = click(control);
+    control.remove();
+    focus(false);
+    focus(true);
+    await new Promise(resolve => setTimeout(resolve, 320));
+    checks.laterClickAllowed = click(v);
     v.pause();
     focus(false);
     focus(true);
@@ -265,10 +767,44 @@ try {
     checks.mouseDefaultOff = !v.paused;
     move(true);
     setMouse(true, true);
+    const liveBox = v.parentElement;
+    const saved = liveBox.dataset.e2e;
+    liveBox.dataset.e2e = 'living-container';
+    liveBox.insertAdjacentHTML('beforeend', '<div id="roomHead" style="width:220px;height:40px"><button data-e2e="fullscreen-back">退出直播间</button><div class="__leftContainer" style="display:inline-block"><span data-e2e="rooom-info-bar-anchor"></span><span>123本场点赞</span></div></div>');
+    set(true, true);
+    const back = liveBox.querySelector('[data-e2e="fullscreen-back"]');
+    checks.exitVisible = !back.closest('[data-dyc-live-hide]') && !!liveBox.querySelector('.__leftContainer[data-dyc-live-hide]');
+    move(false);
+    focus(false);
+    hide(true);
+    checks.liveKeepsPlaying = !v.paused;
+    hide(false);
+    focus(true);
+    move(true);
+    v.pause();
+    setMouse(true, true, false);
+    move(false);
+    move(true);
+    checks.liveManual = v.paused;
+    await play();
+    D.settings.excludeLivePause = false;
+    focus(false);
+    checks.liveOptOut = v.paused;
+    D.settings.excludeLivePause = true;
+    D.syncPlaybackSettings();
+    focus(true);
+    checks.liveCancelled = v.paused;
+    liveBox.querySelector('#roomHead').remove();
+    if (saved == null) delete liveBox.dataset.e2e;
+    else liveBox.dataset.e2e = saved;
+    set(false, false);
+    setMouse(true, true);
+    await play();
     move(false);
     checks.leavePauses = v.paused;
     move(true);
     checks.enterResumes = !v.paused;
+    checks.mouseClickMerged = !click(v) && !v.paused;
     v.pause();
     move(false);
     move(true);
@@ -524,6 +1060,33 @@ try {
     [false, false, 1]
   );
   await check('route and detail player with drawer', 0);
+  if (process.argv[2] === 'ext') await page.addStyleTag({ content: read('css/content.css') });
+  await page.mouse.move(1100, 750);
+  const timing = await page.evaluate(async () => {
+    const list = document.querySelector('[data-e2e="comment-list"]');
+    list.innerHTML = '<div><div data-e2e="comment-item"><button>回复</button></div></div><div>更多</div>';
+    list.style.width = '320px';
+    const row = list.firstElementChild;
+    const visibility = () => getComputedStyle(row).contentVisibility;
+    const idle = visibility();
+    row.querySelector('button').focus();
+    const focused = visibility();
+    const v = document.querySelector('video');
+    Object.defineProperties(v, {
+      duration: {value: 20, configurable: true}, currentTime: {value: 4, writable: true, configurable: true},
+      readyState: {value: 4, configurable: true}, paused: {value: false, writable: true, configurable: true}
+    });
+    v.dispatchEvent(new Event('timeupdate'));
+    const scale = document.querySelector('.dyc-progress-fill').getAnimations()[0];
+    const running = scale.playState;
+    v.paused = true;
+    v.currentTime = 2;
+    v.dispatchEvent(new Event('seeked'));
+    await scale.ready;
+    return [idle, focused, getComputedStyle(list.lastElementChild).contentVisibility, running, scale.playState, scale.currentTime];
+  });
+  assert.deepEqual(timing, ['auto', 'visible', 'visible', 'running', 'paused', 1000]);
+  console.log('PASS comment visibility and progress playback / seek');
   if (process.argv[2] === 'user') {
     // 在文档根节点还未生成时安装脚本，并检查 Shadow DOM 面板能真正关闭。
     await page.addInitScript({
@@ -536,6 +1099,46 @@ try {
     const panel = page.locator('#dyc-panel-host');
     await page.evaluate(() => window.openPanel());
     await panel.waitFor({ state: 'visible', timeout: 1500 });
+    await panel.locator('#tab-ambient').click();
+    const ambient = panel.locator('[data-key="ambient"]');
+    assert.equal(await ambient.isChecked(), false);
+    await ambient.check({ timeout: 2000 });
+    const mode = panel.locator('[data-amb="mode"]');
+    assert.equal(await mode.inputValue(), 'classic');
+    const rate = panel.locator('[data-amb="animationFps"]');
+    assert.equal(await rate.inputValue(), '60');
+    await rate.selectOption('120');
+    await page.waitForFunction(() => window.__DYC.settings.atmosphere.animationFps === 120, null, {timeout: 2000});
+    await mode.selectOption('flow');
+    assert.equal(await panel.locator('#flowSettings').isVisible(), true);
+    await page.waitForFunction(() => window.__DYC.settings.atmosphere.mode === 'flow', null, {timeout: 2000});
+    const vivid = panel.locator('[data-amb="vivid"]');
+    assert.equal(await vivid.isChecked(), true);
+    await vivid.uncheck();
+    await page.waitForFunction(() => !window.__DYC.settings.atmosphere.vivid);
+    await panel.locator('[data-amb="fps"]').selectOption('12');
+    await panel.locator('[data-amb="controls"]').uncheck();
+    await panel.locator('[data-amb="comments"]').uncheck();
+    await page.waitForFunction(() => !window.__DYC.settings.atmosphere.controls);
+    assert.equal(await panel.locator('[data-amb="chat"], [data-amb="feed"], [data-amb="follow"]').count(), 0);
+    await page.waitForFunction(() => window.__DYC.settings.ambient &&
+      window.__DYC.settings.atmosphere.fps === 12 && !window.__DYC.settings.atmosphere.comments);
+    await panel.locator('#ambientReset').click();
+    assert.equal(await panel.locator('[data-amb="fps"]').inputValue(), '6');
+    assert.equal(await panel.locator('[data-amb="comments"]').isChecked(), true);
+    await ambient.uncheck();
+    assert.equal(await panel.locator('#ambientStyle').isVisible(), false);
+    assert.equal(await mode.inputValue(), 'classic');
+    console.log('PASS ambient controls and reset');
+    await panel.locator('#tab-nav').click();
+    await panel.locator('[name="navMode"][value="drawer"]').check({ force: true, timeout: 2000 });
+    await panel.locator('#onlyMine').click({ timeout: 2000 });
+    await page.waitForFunction(() => window.__DYC.settings.nav.mode === 'drawer' &&
+      window.__DYC.settings.nav.drawerKeep?.join() === '我的', null, { timeout: 2000 });
+    await panel.locator('#drawerAll').click({ timeout: 2000 });
+    await page.waitForFunction(() => window.__DYC.settings.nav.drawerKeep === null, null, { timeout: 2000 });
+    console.log('PASS drawer selections and reset');
+    await panel.locator('#tab-ui').click();
     await panel.locator('#uiToggle').click({ timeout: 1500 });
     const ai = panel.locator('[data-ui="aiEntry"]');
     assert.equal(await ai.isChecked(), false);
@@ -544,6 +1147,34 @@ try {
     await ai.uncheck({ timeout: 1500 });
     await page.waitForFunction(() => !document.documentElement.classList.contains('dyc-h-aiEntry'), null, { timeout: 1500 });
     console.log('PASS avatar AI panel toggle');
+    await panel.locator('#tab-play').click();
+    const quality = panel.locator('[data-key="quality"]');
+    await quality.uncheck();
+    assert.equal(await panel.locator('#qualityCap').isVisible(), false);
+    await quality.check();
+    assert.equal(await panel.locator('#qualityCap').isVisible(), true);
+    const finder = panel.locator('#findSetting');
+    await finder.fill('顶栏');
+    await panel.locator('#matches button').filter({hasText:'页面元素'}).first().click();
+    await panel.locator('[data-ui="topbar"]').check();
+    assert.equal(await panel.locator('[data-ui="search"]').isDisabled(), true);
+    assert.equal(await panel.locator('#headerSimple').isDisabled(), true);
+    assert.equal(await panel.locator('[data-amb="top"]').isDisabled(), true);
+    await panel.locator('[data-ui="topbar"]').uncheck();
+    assert.equal(await panel.locator('#headerSimple').isEnabled(), true);
+    await panel.locator('#tab-filter').click();
+    await panel.locator('[data-key="filter"]').uncheck();
+    await panel.locator('[data-key="live"]').uncheck();
+    assert.equal(await panel.locator('[data-key="respectBack"]').isDisabled(), true);
+    assert.equal(await panel.locator('#ruleNote').isVisible(), true);
+    await panel.locator('[data-key="filter"]').check();
+    await panel.locator('[data-key="live"]').check();
+    await panel.locator('#tab-play').click();
+    console.log('PASS panel tabs, search and dependencies');
+    const livePause = panel.locator('[data-key="excludeLivePause"]');
+    assert.equal(await livePause.isChecked(), true);
+    await livePause.uncheck();
+    await page.waitForFunction(() => window.__DYC.settings.excludeLivePause === false, null, { timeout: 2000 });
     const pause = panel.locator('[data-key="pause"]');
     const resume = panel.locator('[data-key="resumeOnFocus"]');
     assert.equal(await resume.isChecked(), false);

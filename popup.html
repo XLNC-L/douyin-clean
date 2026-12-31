@@ -16,16 +16,18 @@
           <span id="ver" class="ver"></span>
         </div>
       </div>
+      <div class="finder">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="findSetting" placeholder="搜索设置" aria-label="搜索设置" autocomplete="off" aria-controls="matches">
+        <div id="matches" hidden></div>
+      </div>
       <a id="repoLink" class="icon-btn" href="https://github.com/XLNC-L/douyin-clean" target="_blank" rel="noopener" title="GitHub 仓库" aria-label="打开 GitHub 仓库">
         <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
         </svg>
       </a>
     </div>
-    <div class="status">
-      <i class="dot"></i>
-      <span id="status">正在读取当前页面…</span>
-    </div>
+
     <button id="updateBar" class="update-bar" type="button" hidden>
       <span class="update-dot" aria-hidden="true"></span>
       <span id="updateText" class="update-text">发现新版本</span>
@@ -33,297 +35,397 @@
     </button>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="设置分类">
+    <button type="button" role="tab" id="tab-play" aria-controls="page-play" aria-selected="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z M3 5v14"/></svg>播放</button>
+    <button type="button" role="tab" id="tab-ambient" aria-controls="page-ambient" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 2v6m-3-3h6"/></svg>氛围</button>
+    <button type="button" role="tab" id="tab-ui" aria-controls="page-ui" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h18 M15 9v11"/></svg>界面</button>
+    <button type="button" role="tab" id="tab-nav" aria-controls="page-nav" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3z M10 4v16 M6 8h1m-1 4h1m-1 4h1"/></svg>导航</button>
+    <button type="button" role="tab" id="tab-filter" aria-controls="page-filter" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>过滤</button>
+  </nav>
   <main class="stack">
-    <section class="card">
-      <h2>播放</h2>
-      <label class="row">
-        <span class="row-main">
-          <span class="row-title">自动最高清晰度</span>
-          <span class="row-desc">每条视频切到可用最高档，有 4K 就上 4K</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="quality">
-      </label>
-      <label class="row" id="qualityCapRow">
-        <span class="row-main">
-          <span class="row-title">清晰度上限</span>
-          <span class="row-desc">默认最高；压到 1080P 可避免 4K 换流带来的卡顿</span>
-        </span>
-        <select class="select" id="qualityCap">
-          <option value="max">最高</option>
-          <option value="1080">1080P</option>
-          <option value="720">720P</option>
-        </select>
-      </label>
-      <label class="row" id="pauseRow">
-        <span class="row-main">
-          <span class="row-title">失焦自动暂停</span>
-          <span class="row-desc">切到其他窗口或标签页时暂停播放</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="pause" aria-controls="resumeOnFocusRow excludeManualFocusRow">
-      </label>
-      <label class="row sub-row" id="resumeOnFocusRow" data-parent="pause" hidden>
-        <span class="row-main">
-          <span class="row-title">聚焦自动播放</span>
-          <span class="row-desc">回到当前窗口和标签页时播放</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="resumeOnFocus" disabled>
-      </label>
-      <label class="row sub-row" id="excludeManualFocusRow" data-parent="pause" hidden>
-        <span class="row-main">
-          <span class="row-title">排除手动暂停</span>
-          <span class="row-desc">手动暂停后，重新聚焦也不播放</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="excludeManualFocus" disabled>
-      </label>
-      <label class="row" id="pauseOnLeaveRow">
-        <span class="row-main">
-          <span class="row-title">鼠标离开页面自动暂停</span>
-          <span class="row-desc">鼠标移出网页内容区域时暂停播放</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="pauseOnLeave" aria-controls="resumeOnEnterRow excludeManualMouseRow">
-      </label>
-      <label class="row sub-row" id="resumeOnEnterRow" data-parent="pauseOnLeave" hidden>
-        <span class="row-main">
-          <span class="row-title">鼠标进入页面自动播放</span>
-          <span class="row-desc">鼠标移回网页内容区域时播放</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="resumeOnEnter" disabled>
-      </label>
-      <label class="row sub-row" id="excludeManualMouseRow" data-parent="pauseOnLeave" hidden>
-        <span class="row-main">
-          <span class="row-title">排除手动暂停</span>
-          <span class="row-desc">手动暂停后，鼠标移回也不播放</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="excludeManualMouse" disabled>
-      </label>
-      <label class="row">
-        <span class="row-main">
-          <span class="row-title">屏蔽双击点赞</span>
-          <span class="row-desc">双击画面不再点赞，单击暂停等操作不受影响</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="noDoubleLike">
-      </label>
-      <label class="row">
-        <span class="row-main">
-          <span class="row-title">底部进度细线</span>
-          <span class="row-desc">视频底边常驻一条细线，直播不显示</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="progress">
-      </label>
-      <div id="progressStyle" class="fold" hidden>
-        <div class="fold-head">
-          <span>线条颜色</span>
-          <span id="progressHex" class="hex">#FE2C55</span>
-        </div>
-        <div class="color-line">
-          <label class="color-pick" title="自定义颜色">
-            <input id="progressColor" class="color-input" type="color" value="#fe2c55" aria-label="自定义进度条颜色">
-          </label>
-          <div id="colorPresets" class="presets">
-            <button class="swatch" type="button" data-color="#fe2c55" style="--sw:#fe2c55" title="抖音红" aria-label="抖音红"></button>
-            <button class="swatch" type="button" data-color="#25f4ee" style="--sw:#25f4ee" title="青色" aria-label="青色"></button>
-            <button class="swatch" type="button" data-color="#00e676" style="--sw:#00e676" title="绿色" aria-label="绿色"></button>
-            <button class="swatch" type="button" data-color="#ffd400" style="--sw:#ffd400" title="黄色" aria-label="黄色"></button>
-            <button class="swatch" type="button" data-color="#a855f7" style="--sw:#a855f7" title="紫色" aria-label="紫色"></button>
-            <button class="swatch" type="button" data-color="#ffffff" style="--sw:#ffffff" title="白色" aria-label="白色"></button>
+    <div role="tabpanel" id="page-play" aria-labelledby="tab-play">
+      <section class="card">
+        <h2>画质与画面</h2>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">自动最高清晰度</span>
+            <span class="row-desc">播放时自动选择上限内的最高画质</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="quality">
+        </label>
+        <label class="row sub-row" id="qualityCapRow" hidden>
+          <span class="row-main">
+            <span class="row-title">清晰度上限</span>
+            <span class="row-desc">4K 换流卡顿时可选 1080P</span>
+          </span>
+          <select class="select" id="qualityCap">
+            <option value="max">最高</option>
+            <option value="1080">1080P</option>
+            <option value="720">720P</option>
+          </select>
+        </label>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">展开右侧栏时保留完整画面</span>
+            <span class="row-desc">评论、详情或作品列表打开时等比缩放</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="fitOnComment">
+        </label>
+      </section>
+      <section class="card">
+        <h2>自动暂停与恢复</h2>
+        <label class="row" id="pauseRow">
+          <span class="row-main">
+            <span class="row-title">失焦自动暂停</span>
+            <span class="row-desc">切到其他窗口或标签页时暂停播放</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="pause" aria-controls="resumeOnFocusRow excludeManualFocusRow">
+        </label>
+        <label class="row sub-row" id="resumeOnFocusRow" data-parent="pause" hidden>
+          <span class="row-main">
+            <span class="row-title">聚焦自动播放</span>
+            <span class="row-desc">回到当前窗口和标签页时播放</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="resumeOnFocus" disabled>
+        </label>
+        <label class="row sub-row" id="excludeManualFocusRow" data-parent="pause" hidden>
+          <span class="row-main">
+            <span class="row-title">排除手动暂停</span>
+            <span class="row-desc">手动暂停后，重新聚焦也不播放</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="excludeManualFocus" disabled>
+        </label>
+        <label class="row" id="pauseOnLeaveRow">
+          <span class="row-main">
+            <span class="row-title">鼠标离开页面自动暂停</span>
+            <span class="row-desc">鼠标移出网页内容区域时暂停播放</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="pauseOnLeave" aria-controls="resumeOnEnterRow excludeManualMouseRow">
+        </label>
+        <label class="row sub-row" id="resumeOnEnterRow" data-parent="pauseOnLeave" hidden>
+          <span class="row-main">
+            <span class="row-title">鼠标进入页面自动播放</span>
+            <span class="row-desc">鼠标移回网页内容区域时播放</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="resumeOnEnter" disabled>
+        </label>
+        <label class="row sub-row" id="excludeManualMouseRow" data-parent="pauseOnLeave" hidden>
+          <span class="row-main">
+            <span class="row-title">排除手动暂停</span>
+            <span class="row-desc">手动暂停后，鼠标移回也不播放</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="excludeManualMouse" disabled>
+        </label>
+        <label class="row" id="excludeLivePauseRow">
+          <span class="row-main">
+            <span class="row-title">自动暂停排除直播间</span>
+            <span class="row-desc">两种自动暂停和恢复均不影响直播间</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="excludeLivePause">
+        </label>
+      </section>
+      <section class="card">
+        <h2>播放操作</h2>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">屏蔽双击点赞</span>
+            <span class="row-desc">双击画面不再点赞，单击暂停等操作不受影响</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="noDoubleLike">
+        </label>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">底部进度细线</span>
+            <span class="row-desc">视频底边常驻一条细线，直播不显示</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="progress">
+        </label>
+        <div id="progressStyle" class="fold" hidden>
+          <div class="fold-head">
+            <span>线条颜色</span>
+            <span id="progressHex" class="hex">#FE2C55</span>
+          </div>
+          <div class="color-line">
+            <label class="color-pick" title="自定义颜色">
+              <input id="progressColor" class="color-input" type="color" value="#fe2c55" aria-label="自定义进度条颜色">
+            </label>
+            <div id="colorPresets" class="presets">
+              <button class="swatch" type="button" data-color="#fe2c55" style="--sw:#fe2c55" title="抖音红" aria-label="抖音红"></button>
+              <button class="swatch" type="button" data-color="#25f4ee" style="--sw:#25f4ee" title="青色" aria-label="青色"></button>
+              <button class="swatch" type="button" data-color="#00e676" style="--sw:#00e676" title="绿色" aria-label="绿色"></button>
+              <button class="swatch" type="button" data-color="#ffd400" style="--sw:#ffd400" title="黄色" aria-label="黄色"></button>
+              <button class="swatch" type="button" data-color="#a855f7" style="--sw:#a855f7" title="紫色" aria-label="紫色"></button>
+              <button class="swatch" type="button" data-color="#ffffff" style="--sw:#ffffff" title="白色" aria-label="白色"></button>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>过滤</h2>
-      <label class="row">
-        <span class="row-main">
-          <span class="row-title">广告 / 带货过滤</span>
-          <span class="row-desc">识别商品卡与店铺账号并切下一条</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="filter">
-      </label>
-      <label class="row">
-        <span class="row-main">
-          <span class="row-title">直播过滤</span>
-          <span class="row-desc">推荐流里的直播间自动切到下一条</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="live">
-      </label>
-      <label class="row">
-        <span class="row-main">
-          <span class="row-title">手动返回不再跳</span>
-          <span class="row-desc">手动滑回后，这一条在刷新页面前都不会再跳过</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="respectBack">
-      </label>
-    </section>
-
-    <section class="card">
-      <h2>界面</h2>
-      <label class="row">
-        <span class="row-main">
-          <span class="row-title">浮层自动隐藏</span>
-          <span class="row-desc">标题与互动栏静止 2 秒后淡出</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="overlay">
-      </label>
-      <label class="row">
-        <span class="row-main">
-          <span class="row-title">游戏推广卡片</span>
-          <span class="row-desc">独立于浮层自动隐藏：左下角「游戏 XX · 评分」推广卡（暂停时出现的也一并隐藏）</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="hideGame">
-      </label>
-      <div class="row row-head">
-        <span class="row-main">
-          <span class="row-title">直播间精简</span>
-          <span class="row-desc">按需隐藏礼物栏、榜单入口等板块</span>
-        </span>
-        <input class="switch" type="checkbox" data-key="liveClean" aria-label="直播间精简">
-        <button id="liveToggle" class="arrow-btn" type="button" aria-expanded="false" aria-controls="liveCustom" aria-label="展开直播间精简选项">
-          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-      <div id="liveCustom" class="fold" hidden>
-        <div class="fold-head">
-          <span>勾选要隐藏的板块</span>
-        </div>
-        <div id="liveList" class="nav-list">
-          <label class="chip"><input type="checkbox" data-live-part="gifts"><span>礼物栏</span></label>
-          <label class="chip"><input type="checkbox" data-live-part="ranks"><span>榜单入口</span></label>
-          <label class="chip"><input type="checkbox" data-live-part="activity"><span>活动挂件</span></label>
-          <label class="chip"><input type="checkbox" data-live-part="anchor"><span>主播信息条</span></label>
-          <label class="chip"><input type="checkbox" data-live-part="footer"><span>首页页脚</span></label>
-          <label class="chip"><input type="checkbox" data-live-part="promo"><span>下载引导</span></label>
-          <label class="chip"><input type="checkbox" data-live-part="head"><span>顶栏推广</span></label>
-        </div>
-        <p class="hint">右侧聊天区、观众榜与播放器控制始终保留。</p>
-      </div>
-    </section>
-
-    <section class="card" id="uiCard">
-      <div class="card-head">
-        <h2>页面元素</h2>
-        <label class="mini-switch" title="一键全部隐藏">
-          <input id="uiAll" type="checkbox" aria-label="一键全部隐藏页面元素">
+      </section>
+    </div>
+    <div role="tabpanel" id="page-ambient" aria-labelledby="tab-ambient" hidden>
+      <section class="card">
+        <h2>氛围背景</h2>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">沉浸式氛围背景</span>
+            <span class="row-desc">跟随推荐页视频、图文和好友视频取色</span>
+            <span class="row-desc amb-warning">可能影响性能，4K 播放时自动降低采样频率</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="ambient" aria-controls="ambientStyle">
         </label>
-        <button id="uiToggle" class="arrow-btn" type="button" aria-expanded="false" aria-controls="uiFold" aria-label="展开页面元素">
-          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-      <p id="uiHint" class="hint">勾选即隐藏，取消立即恢复；开关可一键全选。展开后逐项勾选。</p>
-      <div id="uiFold" class="fold" hidden>
-        <div class="nav-list">
-          <label class="chip"><input type="checkbox" data-ui="topbar"><span>顶栏</span></label>
-          <label class="chip"><input type="checkbox" data-ui="search"><span>搜索框</span></label>
-          <label class="chip"><input type="checkbox" data-ui="author"><span>作者信息</span></label>
-          <label class="chip"><input type="checkbox" data-ui="desc"><span>标题文案</span></label>
-          <label class="chip"><input type="checkbox" data-ui="product"><span>商品卡片</span></label>
-          <label class="chip"><input type="checkbox" data-ui="ai"><span>AI 延伸阅读</span></label>
-          <label class="chip"><input type="checkbox" data-ui="aiRecog"><span>识别画面</span></label>
-          <label class="chip"><input type="checkbox" data-ui="recommend"><span>推荐标签</span></label>
-          <label class="chip"><input type="checkbox" data-ui="aiEntry"><span>头像上方 AI</span></label>
-          <label class="chip"><input type="checkbox" data-ui="avatar"><span>头像关注</span></label>
-          <label class="chip"><input type="checkbox" data-ui="digg"><span>点赞</span></label>
-          <label class="chip"><input type="checkbox" data-ui="comment"><span>评论</span></label>
-          <label class="chip"><input type="checkbox" data-ui="collect"><span>收藏</span></label>
-          <label class="chip"><input type="checkbox" data-ui="share"><span>分享</span></label>
-          <label class="chip"><input type="checkbox" data-ui="more"><span>更多</span></label>
-          <label class="chip"><input type="checkbox" data-ui="music"><span>听抖音</span></label>
-          <label class="chip"><input type="checkbox" data-ui="related"><span>看相关</span></label>
-          <label class="chip"><input type="checkbox" data-ui="controls"><span>控制条</span></label>
-          <label class="chip"><input type="checkbox" data-ui="progress"><span>原生进度</span></label>
-          <label class="chip"><input type="checkbox" data-ui="arrows"><span>切换箭头</span></label>
+        <div class="fold" id="ambientStyle" hidden>
+          <p class="hint dependency" id="zeroNote" hidden>强度为零，调高后即可显示背景。</p>
+          <div class="fold-head">色彩与动效<button type="button" class="link-btn" id="ambientReset">重置氛围设置</button></div>
+          <label class="row">
+            <span class="row-main"><span class="row-title">鲜艳增强</span>
+              <span class="row-desc">提升背景色彩和亮度，保留原视频颜色</span></span>
+            <input class="switch" type="checkbox" data-amb="vivid">
+          </label>
+          <label class="amb-rate">氛围模式<select class="select" data-amb="mode">
+            <option value="classic">经典混合</option>
+            <option value="flow">向外流动</option>
+          </select></label>
+          <div id="flowSettings" hidden>
+            <label class="amb-line">扩散速度<input type="range" min="0" max="100" data-amb="speed"><output></output></label>
+            <p class="row-desc amb-warning">从视频中心向外扩散。动画会增加渲染开销，低采样率下也能连续流动。</p>
+          </div>
+          <label class="amb-line">氛围强度<input type="range" min="0" max="100" data-amb="intensity"><output></output></label>
+          <label class="amb-line">模糊程度<input type="range" min="0" max="100" data-amb="blur"><output></output></label>
+          <label class="amb-line">背景亮度<input type="range" min="0" max="100" data-amb="brightness"><output></output></label>
+          <label class="amb-line">色彩饱和度<input type="range" min="0" max="400" data-amb="saturation"><output></output></label>
+          <label class="amb-line">边缘占比<input type="range" min="0" max="100" data-amb="edge"><output></output></label>
+          <label class="amb-line">过渡柔和度<input type="range" min="0" max="100" data-amb="smooth"><output></output></label>
+          <div class="fold-head amb-title">性能</div>
+          <label class="amb-rate">动画帧率上限<select class="select" data-amb="animationFps">
+            <option value="30">30 FPS · 节能</option>
+            <option value="60">60 FPS · 均衡</option>
+            <option value="90">90 FPS · 高刷</option>
+            <option value="120">120 FPS · 高刷</option>
+          </select></label>
+          <p class="row-desc">高帧率增加渲染开销，经典模式柔和度为零时不插帧。</p>
+          <label class="amb-rate">采样上限<select class="select" data-amb="fps">
+            <option value="2">2 次/秒 · 节能</option>
+            <option value="4">4 次/秒</option>
+            <option value="6">6 次/秒 · 均衡</option>
+            <option value="8">8 次/秒</option>
+            <option value="12">12 次/秒 · 流畅</option>
+          </select></label>
+          <p class="row-desc">4K 最多 3 次/秒。掉帧时自动降频，暂停或失焦时停止采样。</p>
+          <div class="fold-head amb-title">生效区域</div>
+          <p class="hint dependency" id="areaNote" hidden></p>
+          <div class="nav-list">
+            <label class="chip"><input type="checkbox" data-amb="bars"><span>视频黑边</span></label>
+            <label class="chip"><input type="checkbox" data-amb="comments"><span>右侧栏与评论框</span></label>
+            <label class="chip"><input type="checkbox" data-amb="controls"><span>原版控制栏与进度条</span></label>
+            <label class="chip"><input type="checkbox" data-amb="top"><span>顶栏</span></label>
+            <label class="chip"><input type="checkbox" data-amb="side"><span>左侧导航</span></label>
+            <label class="chip"><input type="checkbox" data-amb="messages"><span>私信侧栏</span></label>
+            <label class="chip"><input type="checkbox" data-amb="friendVideo"><span>好友视频播放页</span></label>
+            <label class="chip"><input type="checkbox" data-amb="surround"><span>页面背景与箭头</span></label>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <section class="card" id="cmCard">
-      <div class="card-head">
-        <h2>评论区</h2>
-        <label class="mini-switch" title="一键隐藏全部">
-          <input id="cmAll" type="checkbox" aria-label="一键隐藏全部评论区元素">
+      </section>
+    </div>
+    <div role="tabpanel" id="page-ui" aria-labelledby="tab-ui" hidden>
+      <section class="card">
+        <h2>视频浮层</h2>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">浮层自动隐藏</span>
+            <span class="row-desc">标题与互动栏静止 2 秒后淡出</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="overlay">
         </label>
-        <button id="cmToggle" class="arrow-btn" type="button" aria-expanded="false" aria-controls="cmFold" aria-label="展开评论区元素">
-          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-      <p id="cmHint" class="hint">逐项隐藏评论区顶部元素；全部隐藏时评论列表自动上移贴顶，右上角关闭按钮始终保留。</p>
-      <div id="cmFold" class="fold" hidden>
-        <div class="nav-list">
-          <label class="chip"><input type="checkbox" data-ui="cmai" data-cm><span>AI tab</span></label>
-          <label class="chip"><input type="checkbox" data-ui="cmworks" data-cm><span>TA的作品</span></label>
-          <label class="chip"><input type="checkbox" data-ui="cmcomment" data-cm><span>评论 tab</span></label>
-          <label class="chip"><input type="checkbox" data-ui="cmmix" data-cm><span>合集</span></label>
-          <label class="chip"><input type="checkbox" data-ui="cmrec" data-cm><span>相关推荐</span></label>
-          <label class="chip"><input type="checkbox" data-ui="cmhot" data-cm><span>热点</span></label>
-          <label class="chip"><input type="checkbox" data-ui="cmsearch" data-cm><span>大家都在搜</span></label>
-          <label class="chip"><input type="checkbox" data-ui="cmall" data-cm><span>全部评论标题</span></label>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">隐藏游戏推广卡片</span>
+            <span class="row-desc">始终隐藏左下角的推广，包括暂停时</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="hideGame">
+        </label>
+      </section>
+      <section class="card" id="uiCard">
+        <div class="card-head">
+          <h2>页面元素</h2>
+          <label class="mini-switch" title="一键全部隐藏"><span>全部隐藏</span>
+            <input id="uiAll" type="checkbox" aria-label="一键全部隐藏页面元素">
+          </label>
+          <button id="uiToggle" class="arrow-btn" type="button" aria-expanded="false" aria-controls="uiFold" aria-label="展开页面元素">
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>左侧导航</h2>
-      <div class="seg" role="radiogroup" aria-label="左侧导航模式">
-        <label><input type="radio" name="navMode" value="hide"><span>整条隐藏</span></label>
-        <label><input type="radio" name="navMode" value="drawer"><span>抽屉</span></label>
-        <label><input type="radio" name="navMode" value="custom"><span>自定义保留</span></label>
-        <label><input type="radio" name="navMode" value="off"><span>保持原样</span></label>
-      </div>
-      <p class="hint">「抽屉」：侧栏收起，鼠标移到屏幕最左边（约 12px）时滑出。</p>
-      <div id="navCustom" class="fold" hidden>
-        <div class="fold-head">
-          <span>勾选要保留的板块，其余隐藏</span>
-          <button id="onlyMine" class="link-btn" type="button">仅保留「我的」</button>
+        <p id="uiHint" class="hint">勾选要隐藏的元素，取消即可恢复</p>
+        <div id="uiFold" class="fold" hidden>
+          <div class="nav-list">
+            <label class="chip"><input type="checkbox" data-ui="topbar"><span>顶栏</span></label>
+            <label class="chip"><input type="checkbox" data-ui="search"><span>搜索框</span></label>
+            <label class="chip"><input type="checkbox" data-ui="author"><span>作者信息</span></label>
+            <label class="chip"><input type="checkbox" data-ui="desc"><span>标题文案</span></label>
+            <label class="chip"><input type="checkbox" data-ui="product"><span>商品卡片</span></label>
+            <label class="chip"><input type="checkbox" data-ui="ai"><span>AI 延伸阅读</span></label>
+            <label class="chip"><input type="checkbox" data-ui="aiRecog"><span>识别画面</span></label>
+            <label class="chip"><input type="checkbox" data-ui="recommend"><span>推荐标签</span></label>
+            <label class="chip"><input type="checkbox" data-ui="aiEntry"><span>头像上方 AI</span></label>
+            <label class="chip"><input type="checkbox" data-ui="avatar"><span>头像关注</span></label>
+            <label class="chip"><input type="checkbox" data-ui="digg"><span>点赞</span></label>
+            <label class="chip"><input type="checkbox" data-ui="comment"><span>评论</span></label>
+            <label class="chip"><input type="checkbox" data-ui="collect"><span>收藏</span></label>
+            <label class="chip"><input type="checkbox" data-ui="share"><span>分享</span></label>
+            <label class="chip"><input type="checkbox" data-ui="more"><span>更多</span></label>
+            <label class="chip"><input type="checkbox" data-ui="music"><span>听抖音</span></label>
+            <label class="chip"><input type="checkbox" data-ui="related"><span>看相关</span></label>
+            <label class="chip"><input type="checkbox" data-ui="controls"><span>控制条</span></label>
+            <label class="chip"><input type="checkbox" data-ui="progress"><span>原生进度</span></label>
+            <label class="chip"><input type="checkbox" data-ui="arrows"><span>切换箭头</span></label>
+          </div>
         </div>
-        <div id="navList" class="nav-list"></div>
-        <p id="navHint" class="hint"></p>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>顶栏</h2>
-      <label class="row">
-        <span class="row-main">
-          <span class="row-title">顶栏精简</span>
-          <span class="row-desc">只留勾选的图标与头像，其余隐藏</span>
-        </span>
-        <input id="headerSimple" class="switch" type="checkbox">
-      </label>
-      <div id="headerCustom" class="fold" hidden>
-        <div class="fold-head">
-          <span>勾选要保留的图标，头像始终保留</span>
-          <button id="headerDefaults" class="link-btn" type="button">恢复推荐</button>
+      </section>
+      <section class="card" id="cmCard">
+        <div class="card-head">
+          <h2>评论区</h2>
+          <label class="mini-switch" title="一键隐藏全部"><span>全部隐藏</span>
+            <input id="cmAll" type="checkbox" aria-label="一键隐藏全部评论区元素">
+          </label>
+          <button id="cmToggle" class="arrow-btn" type="button" aria-expanded="false" aria-controls="cmFold" aria-label="展开评论区元素">
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         </div>
-        <div id="headerList" class="nav-list"></div>
-        <p id="headerHint" class="hint"></p>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>手动屏蔽</h2>
-      <div class="rule-add">
-        <input id="ruleInput" class="rule-input" type="text" maxlength="40" placeholder="文案关键词，或以 # 开头的话题">
-        <button id="ruleAdd" class="link-btn" type="button">添加</button>
-      </div>
-      <p class="hint">关键词在文案（标题 / 描述 / 话题）里出现即跳过；以 # 开头的按话题精确匹配。刷视频时 Alt + Shift + X 仍可一键屏蔽当前视频的话题 / 作者，再按一次取消。</p>
-      <div id="ruleList" class="rule-list"></div>
-      <div class="row row-static">
-        <span class="row-main">
-          <span class="row-title">屏蔽规则</span>
-          <span class="row-desc" id="ruleDesc">读取中…</span>
-        </span>
-        <button id="clearRules" class="link-btn" type="button">清空</button>
-      </div>
-    </section>
-
+        <p id="cmHint" class="hint">勾选要隐藏的栏目，始终保留关闭按钮</p>
+        <div id="cmFold" class="fold" hidden>
+          <div class="nav-list">
+            <label class="chip"><input type="checkbox" data-ui="cmai" data-cm><span>AI 栏目</span></label>
+            <label class="chip"><input type="checkbox" data-ui="cmworks" data-cm><span>TA的作品</span></label>
+            <label class="chip"><input type="checkbox" data-ui="cmcomment" data-cm><span>评论栏目</span></label>
+            <label class="chip"><input type="checkbox" data-ui="cmmix" data-cm><span>合集</span></label>
+            <label class="chip"><input type="checkbox" data-ui="cmrec" data-cm><span>相关推荐</span></label>
+            <label class="chip"><input type="checkbox" data-ui="cmhot" data-cm><span>热点</span></label>
+            <label class="chip"><input type="checkbox" data-ui="cmsearch" data-cm><span>大家都在搜</span></label>
+            <label class="chip"><input type="checkbox" data-ui="cmall" data-cm><span>全部评论标题</span></label>
+          </div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>直播间</h2>
+        <div class="row row-head">
+          <span class="row-main">
+            <span class="row-title">直播间精简</span>
+            <span class="row-desc">按需隐藏礼物栏、榜单入口等板块</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="liveClean" aria-label="直播间精简">
+          <button id="liveToggle" class="arrow-btn" type="button" aria-expanded="false" aria-controls="liveCustom" aria-label="展开直播间精简选项">
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div id="liveCustom" class="fold" hidden>
+          <div class="fold-head">
+            <span>勾选要隐藏的板块</span>
+          </div>
+          <div id="liveList" class="nav-list">
+            <label class="chip"><input type="checkbox" data-live-part="gifts"><span>礼物栏</span></label>
+            <label class="chip"><input type="checkbox" data-live-part="ranks"><span>榜单入口</span></label>
+            <label class="chip"><input type="checkbox" data-live-part="activity"><span>活动挂件</span></label>
+            <label class="chip"><input type="checkbox" data-live-part="anchor"><span>主播信息条</span></label>
+            <label class="chip"><input type="checkbox" data-live-part="footer"><span>首页页脚</span></label>
+            <label class="chip"><input type="checkbox" data-live-part="promo"><span>下载引导</span></label>
+            <label class="chip"><input type="checkbox" data-live-part="head"><span>顶栏推广</span></label>
+          </div>
+          <p class="hint">右侧聊天区、观众榜与播放器控制始终保留。</p>
+        </div>
+      </section>
+    </div>
+    <div role="tabpanel" id="page-nav" aria-labelledby="tab-nav" hidden>
+      <section class="card">
+        <h2>左侧导航</h2>
+        <div class="seg" role="radiogroup" aria-label="左侧导航模式">
+          <label><input type="radio" name="navMode" value="hide"><span>整条隐藏</span></label>
+          <label><input type="radio" name="navMode" value="drawer"><span>抽屉</span></label>
+          <label><input type="radio" name="navMode" value="custom"><span>自定义保留</span></label>
+          <label><input type="radio" name="navMode" value="off"><span>保持原样</span></label>
+        </div>
+        <p id="drawerHint" class="hint">鼠标移到页面左边缘时展开抽屉。</p>
+        <div id="navCustom" class="fold" hidden>
+          <div class="fold-head">
+            <span>勾选要保留的板块，其余隐藏</span>
+            <button id="drawerAll" class="link-btn" type="button" hidden>全部显示</button>
+            <button id="onlyMine" class="link-btn" type="button">仅保留「我的」</button>
+          </div>
+          <div id="navList" class="nav-list"></div>
+          <p id="navHint" class="hint"></p>
+        </div>
+      </section>
+      <section class="card">
+        <h2>顶栏</h2>
+        <p class="hint dependency" id="headerNote" hidden>顶栏已隐藏。可在「界面」的页面元素中恢复。</p>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">顶栏精简</span>
+            <span class="row-desc">只留勾选的图标与头像，其余隐藏</span>
+          </span>
+          <input id="headerSimple" class="switch" type="checkbox">
+        </label>
+        <div id="headerCustom" class="fold" hidden>
+          <div class="fold-head">
+            <span>勾选要保留的图标，头像始终保留</span>
+            <button id="headerDefaults" class="link-btn" type="button">恢复推荐</button>
+          </div>
+          <div id="headerList" class="nav-list"></div>
+          <p id="headerHint" class="hint"></p>
+        </div>
+      </section>
+    </div>
+    <div role="tabpanel" id="page-filter" aria-labelledby="tab-filter" hidden>
+      <section class="card">
+        <h2>过滤</h2>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">广告 / 带货过滤</span>
+            <span class="row-desc">识别商品卡与店铺账号并切下一条</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="filter">
+        </label>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">直播过滤</span>
+            <span class="row-desc">推荐流里的直播间自动切到下一条</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="live">
+        </label>
+        <label class="row">
+          <span class="row-main">
+            <span class="row-title">手动返回不再跳</span>
+            <span class="row-desc">手动滑回后，这一条在刷新页面前都不会再跳过</span>
+          </span>
+          <input class="switch" type="checkbox" data-key="respectBack">
+        </label>
+      </section>
+      <section class="card">
+        <h2>手动屏蔽</h2>
+        <p class="hint dependency" id="ruleNote" hidden>广告 / 带货过滤已关闭。规则仍可编辑，开启后才会跳过。</p>
+        <div class="rule-add">
+          <input id="ruleInput" class="rule-input" type="text" maxlength="40" placeholder="文案关键词，或以 # 开头的话题">
+          <button id="ruleAdd" class="link-btn" type="button">添加</button>
+        </div>
+        <p class="hint">关键词匹配文案，# 精确匹配话题。按 Alt + Shift + X 屏蔽当前话题或作者，再按一次取消。</p>
+        <div id="ruleList" class="rule-list"></div>
+        <div class="row row-static">
+          <span class="row-main">
+            <span class="row-title">屏蔽规则</span>
+            <span class="row-desc" id="ruleDesc">读取中…</span>
+          </span>
+          <button id="clearRules" class="link-btn" type="button">清空</button>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="foot">
-    <button id="reset" class="ghost" type="button">恢复默认</button>
-    <span class="foot-note">改动即时生效，无需刷新</span>
+    <button id="reset" title="恢复全部设置，保留屏蔽规则" class="ghost" type="button">恢复默认</button>
+    <div class="status">
+      <i class="dot"></i>
+      <span id="status">正在读取当前页面…</span>
+    </div>
   </footer>
 
-  <div id="toast" class="toast" hidden>已保存</div>
+  <div role="status" id="toast" class="toast" hidden>已保存</div>
 
   <script src="js/defaults.js"></script>
   <script src="js/popup.js"></script>

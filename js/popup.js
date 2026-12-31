@@ -24,6 +24,7 @@
 
   function toast(text) {
     const el = $('#toast');
+    el.classList.toggle('saved', text === '已保存');
     el.textContent = text;
     el.hidden = false;
     clearTimeout(toastTimer);
@@ -33,7 +34,21 @@
   // 直播间精简的子项默认收起，点标题行的向下箭头展开；打开总开关时自动展开一次
   let liveOpen = false;
 
+  function renderAmbient() {
+    $('#ambientStyle').hidden = !settings.ambient;
+    $('#flowSettings').hidden = settings.atmosphere.mode !== 'flow';
+    $$('[data-amb]').forEach(el => {
+      const value = settings.atmosphere[el.dataset.amb];
+      if (el.type === 'checkbox') el.checked = value;
+      else {
+        el.value = String(value);
+        if (el.type === 'range') el.nextElementSibling.textContent = value + '%';
+      }
+    });
+  }
+
   function render() {
+    renderAmbient();
     $$('input[data-key]').forEach(el => {
       el.checked = !!settings[el.dataset.key];
     });
@@ -46,18 +61,15 @@
     $$('.sub-row[data-parent]').forEach(row => {
       row.hidden = !settings[row.dataset.parent];
       const input = row.querySelector('input');
-      const needsResume = input.dataset.key === 'excludeManualFocus' ? !settings.resumeOnFocus
-        : input.dataset.key === 'excludeManualMouse' && !settings.resumeOnEnter;
-      input.disabled = row.hidden || needsResume;
+      input.disabled = row.hidden;
     });
     $('#progressStyle').hidden = !settings.progress;
     $('#qualityCapRow').hidden = !settings.quality;
     $('#qualityCap').value = settings.qualityCap || 'max';
     renderColor();
-    $('#navCustom').hidden = settings.nav.mode !== 'custom';
+    $('#navCustom').hidden = !['custom', 'drawer'].includes(settings.nav.mode);
     $('#liveCustom').hidden = settings.liveClean === false || !liveOpen;
     $('#liveToggle').setAttribute('aria-expanded', String(!$('#liveCustom').hidden));
-    $('#headerCustom').hidden = settings.header.mode === 'off';
     renderNav();
     renderLive();
     renderHeader();
@@ -65,16 +77,143 @@
     syncAll();
   }
 
-  // 顶栏整条隐藏后，「搜索框」开关没有意义：灰显并禁用，避免误以为还能单独控制。
+  // 依赖只改变可用状态，不覆盖用户已保存的选择。
   function renderUiDeps() {
-    const uh = settings.uiHide || {};
-    const topbarHide = uh.topbar === true;
-    $$('input[data-ui="search"]').forEach(el => {
-      // 顶栏隐藏时统一显示为未勾选（顶栏本来就不在了），并禁用
-      if (topbarHide) el.checked = false;
-      el.disabled = topbarHide;
-      const chip = el.closest('.chip');
-      if (chip) chip.classList.toggle('is-disabled', topbarHide);
+    const { topbar, controls } = settings.uiHide;
+    const side = settings.nav.mode === 'hide' ||
+      (settings.nav.mode === 'custom' && !settings.nav.keep.length);
+    $('#headerSimple').disabled = topbar;
+    $('#headerCustom').hidden = topbar || settings.header.mode === 'off';
+    $('#headerNote').hidden = !topbar;
+    $('#drawerHint').hidden = settings.nav.mode !== 'drawer';
+    $('#ruleNote').hidden = settings.filter;
+    $('#liveToggle').disabled = !settings.liveClean;
+    $('#qualityCap').disabled = !settings.quality;
+    $('#zeroNote').hidden = settings.atmosphere.intensity > 0;
+    const blocked = [];
+    for (const [key, off, label] of [['top', topbar, '顶栏'], ['side', side, '左侧导航'], ['controls', controls, '控制条']]) {
+      $('[data-amb="' + key + '"]').disabled = off;
+      if (off) blocked.push(label);
+    }
+    $('#areaNote').hidden = !blocked.length;
+    $('#areaNote').textContent = blocked.join('、') + '已隐藏，恢复显示后沿用原有选择。';
+    const search = $('[data-ui="search"]');
+    search.disabled = topbar;
+    search.closest('label').title = topbar ? '请先恢复顶栏' : '';
+    $('[data-amb="animationFps"]').disabled = settings.atmosphere.mode === 'classic' && !settings.atmosphere.smooth;
+    for (const [key, off, reason] of [
+      ['excludeLivePause', !settings.pause && !settings.pauseOnLeave, '先开启任意一种自动暂停'],
+      ['respectBack', !settings.filter && !settings.live, '先开启广告或直播过滤'],
+      ['excludeManualFocus', !settings.resumeOnFocus, '先开启聚焦自动播放'],
+      ['excludeManualMouse', !settings.resumeOnEnter, '先开启鼠标进入页面自动播放']
+    ]) {
+      const input = $('[data-key="' + key + '"]');
+      const row = input.closest('.row');
+      input.disabled = off || row.hidden;
+      const desc = row.querySelector('.row-desc');
+      desc.dataset.normal ??= desc.textContent;
+      desc.textContent = off ? reason : desc.dataset.normal;
+    }
+  }
+
+  function bindNavigation() {
+    const tabs = $$('[role="tab"]');
+    const main = $('main');
+    const positions = new Map();
+    let current = tabs[0];
+    const field = $('#findSetting');
+    const results = $('#matches');
+    function show(tab) {
+      positions.set(current, main.scrollTop);
+      current = tab;
+      for (const button of tabs) {
+        const active = tab === button;
+        button.tabIndex = active ? 0 : -1;
+        button.setAttribute('aria-selected', String(active));
+        $('#' + button.getAttribute('aria-controls')).hidden = !active;
+      }
+      main.scrollTop = positions.get(tab) || 0;
+      results.hidden = true;
+      results.replaceChildren();
+      field.value = '';
+    }
+    show(current);
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(tab));
+      tab.addEventListener('keydown', e => {
+        const idx = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1}[e.key];
+        if (idx == null) return;
+        e.preventDefault();
+        show(tabs[(idx + tabs.length) % tabs.length]);
+        current.focus();
+      });
+    });
+    function locate(row) {
+      show($('#' + row.closest('[role="tabpanel"]').getAttribute('aria-labelledby')));
+      const fold = row.closest('.fold[hidden]');
+      if (fold) {
+        const toggle = $('button[aria-controls="' + fold.id + '"]');
+        if (toggle && !toggle.disabled) toggle.click();
+      }
+      if (row.closest('[hidden]')) {
+        const parent = row.dataset.parent;
+        if (parent) row = $('[data-key="' + parent + '"]').closest('.row');
+        else if (row.id === 'qualityCapRow') row = $('[data-key="quality"]').closest('.row');
+        else if (row.closest('#flowSettings') && settings.ambient) row = $('[data-amb="mode"]').closest('label');
+        else row = row.closest('.card').querySelector('.row, .seg');
+        toast('请先开启对应选项或切换模式');
+      }
+      row.scrollIntoView({ block: 'center' });
+      const control = row.querySelector('input:enabled, select:enabled, button:enabled');
+      (control || current).focus({ preventScroll: true });
+      row.classList.add('located');
+      setTimeout(() => row.classList.remove('located'), 1400);
+    }
+    function search() {
+      results.replaceChildren();
+      const query = field.value.trim().toLowerCase();
+      results.hidden = !query;
+      if (!query) return;
+      for (const row of $$('main .row, main .chip, .amb-rate, .amb-line, .seg, .rule-add, #progressStyle')) {
+        const card = row.closest('.card').querySelector('h2').textContent;
+        const title = row.querySelector('.row-title')?.textContent ||
+          (row.matches('.seg') ? '左侧导航模式' : '') || row.firstChild.textContent.trim() ||
+          row.querySelector('span')?.textContent || card;
+        const words = [title, row.textContent, card, row.querySelector('input')?.placeholder].join(' ').toLowerCase();
+        if (!words.includes(query)) continue;
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.textContent = title;
+        if (row.dataset.parent) item.textContent += row.dataset.parent === 'pause' ? '（聚焦）' : '（鼠标）';
+        const group = document.createElement('small');
+        group.textContent = card;
+        item.append(group);
+        item.addEventListener('click', () => locate(row));
+        results.append(item);
+      }
+      if (!results.childElementCount) results.textContent = '没有匹配的设置';
+    }
+    field.addEventListener('input', search);
+    field.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && field.value) {
+        e.preventDefault();
+        field.value = '';
+        search();
+      }
+    });
+    field.addEventListener('focus', search);
+    $('.finder').addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      if (e.key === 'Enter' && e.target === field && !results.hidden) results.querySelector('button')?.click();
+      if (!results.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        const items = $$('#matches button');
+        const i = items.indexOf(e.target);
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+      }
+    });
+    $('.finder').addEventListener('focusout', e => {
+      if (!e.currentTarget.contains(e.relatedTarget)) results.hidden = true;
     });
   }
 
@@ -89,6 +228,7 @@
       const on = usable.filter(b => b.checked).length;
       el.checked = usable.length > 0 && on === usable.length;
       el.indeterminate = on > 0 && on < usable.length;
+      el.closest('label').querySelector('span').textContent = '全部隐藏 · ' + on + '/' + usable.length;
     };
     set('#uiAll', boxes.filter(b => !b.hasAttribute('data-cm')));
     set('#cmAll', boxes.filter(b => b.hasAttribute('data-cm')));
@@ -109,57 +249,33 @@
     const hint = $('#navHint');
     list.textContent = '';
 
-    if (!navItems.length) {
-      // 当前标签不是抖音页时，用常见导航项兜底，避免「自定义」区空白
-      if (connected) {
-        hint.textContent = '当前页面没有识别到左侧导航项；先用下面的常见入口勾选，刷新抖音页后生效。';
-      } else {
-        hint.textContent = '打开抖音网页版并刷新后，这里会列出可保留的导航项；也可以先按常见入口勾选。';
-      }
-      for (const label of ['首页', '推荐', '关注', '朋友', '我的', '收藏', '观看历史']) {
-        const chip = document.createElement('label');
-        chip.className = 'chip';
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = settings.nav.keep.indexOf(label) !== -1;
-        cb.addEventListener('change', () => {
-          const keepSet = new Set(settings.nav.keep);
-          if (cb.checked) keepSet.add(label);
-          else keepSet.delete(label);
-          settings.nav.keep = Array.from(keepSet);
-          settings.nav.mode = 'custom';
-          save();
-        });
-        const span = document.createElement('span');
-        span.textContent = label;
-        chip.append(cb, span);
-        list.append(chip);
-      }
-      return;
-    }
-
-    for (const label of navItems) {
+    const drawer = settings.nav.mode === 'drawer';
+    $('#drawerAll').hidden = !drawer;
+    const key = drawer ? 'drawerKeep' : 'keep';
+    let labels = navItems.length ? navItems : ['精选', '推荐', '关注', '朋友', '我的', '直播', '放映厅', '短剧', '小游戏', '收藏', '观看历史', '设置'];
+    if (drawer) labels = [...labels.filter(l => l !== '设置'), '备案信息', '底部工具栏'];
+    for (const label of new Set(labels)) {
       const chip = document.createElement('label');
       chip.className = 'chip';
-
       const cb = document.createElement('input');
       cb.type = 'checkbox';
-      cb.checked = settings.nav.keep.indexOf(label) !== -1;
+      cb.checked = (settings.nav[key] ?? labels).includes(label);
       cb.addEventListener('change', () => {
-        const keep = new Set(settings.nav.keep);
+        const keep = new Set(settings.nav[key] ?? labels);
         if (cb.checked) keep.add(label);
         else keep.delete(label);
-        settings.nav.keep = Array.from(keep);
+        settings.nav[key] = Array.from(keep);
+        renderUiDeps();
         save();
       });
-
       const text = document.createElement('span');
       text.textContent = label;
-
       chip.append(cb, text);
       list.append(chip);
     }
-    hint.textContent = '未勾选的入口会被隐藏，改动即时生效；一个都不勾选时整条导航隐藏。侧栏底部的备案 / 协议信息（如京ICP）默认隐藏，「AI 抖音」入口始终隐藏。';
+    hint.textContent = (navItems.length ? '' : '当前列出常见入口，连接抖音页面后可查看实际入口。') +
+      (drawer ? '仅影响抽屉，底部工具栏包含设置等按钮。' :
+        '未勾选的入口会被隐藏，全部取消时隐藏整条导航。备案信息默认隐藏。') + '「AI 抖音」始终隐藏。';
   }
 
   function renderLive() {
@@ -428,16 +544,36 @@
   }
 
   function bind() {
+    bindNavigation();
     $$('input[data-key]').forEach(el => {
       el.addEventListener('change', () => {
         settings[el.dataset.key] = el.checked;
         if (el.dataset.key === 'pauseOnLeave') settings.resumeOnEnter = el.checked;
         save();
-        if (['pause', 'resumeOnFocus', 'pauseOnLeave', 'resumeOnEnter', 'progress', 'liveClean'].includes(el.dataset.key)) {
+        if (['quality', 'filter', 'live', 'pause', 'resumeOnFocus', 'pauseOnLeave', 'resumeOnEnter', 'progress', 'liveClean', 'ambient'].includes(el.dataset.key)) {
           if (el.dataset.key === 'liveClean') liveOpen = el.checked;
           render();
         }
       });
+    });
+
+    $$('[data-amb]').forEach(el => {
+      if (el.type === 'range') el.addEventListener('input', () => {
+        el.nextElementSibling.textContent = el.value + '%';
+      });
+      el.addEventListener('change', () => {
+        const key = el.dataset.amb;
+        settings.atmosphere[key] = el.type === 'checkbox' ? el.checked : key === 'mode' ? el.value : Number(el.value);
+        if (key === 'mode') renderAmbient();
+        renderUiDeps();
+        save();
+      });
+    });
+    $('#ambientReset').addEventListener('click', () => {
+      settings.atmosphere = { ...DEFAULTS.atmosphere };
+      renderAmbient();
+      renderUiDeps();
+      save();
     });
 
     $('#qualityCap').addEventListener('change', () => {
@@ -452,7 +588,7 @@
         settings.uiHide[el.dataset.ui] = el.checked;
         // 「顶栏」决定「搜索框」能不能单独控制：勾上就灰显，取消就恢复，
         // 必须立即重算，否则要关掉面板再打开才更新。
-        if (el.dataset.ui === 'topbar') renderUiDeps();
+        renderUiDeps();
         syncAll();
         save();
       });
@@ -567,15 +703,20 @@
       });
     }
 
+    $('#drawerAll').addEventListener('click', () => {
+      settings.nav.drawerKeep = null;
+      render();
+      save();
+    });
     $('#onlyMine').addEventListener('click', () => {
-      settings.nav.mode = 'custom';
-      settings.nav.keep = ['我的'];
+      settings.nav[settings.nav.mode === 'drawer' ? 'drawerKeep' : 'keep'] = ['我的'];
       render();
       save();
       toast('已保留「我的」，其余入口隐藏');
     });
 
     $('#reset').addEventListener('click', () => {
+      if (!window.confirm('恢复全部设置？已添加的屏蔽规则会保留。')) return;
       settings = normalize(DEFAULTS);
       render();
       save();
@@ -585,6 +726,7 @@
     const clearBtn = $('#clearRules');
     if (clearBtn) {
       clearBtn.addEventListener('click', async () => {
+        if (!window.confirm('清空所有屏蔽规则？此操作无法撤销。')) return;
         try {
           await chrome.storage.local.set({ [RULE_KEY]: { topics: [], authors: [], keywords: [] } });
           await refreshRules();

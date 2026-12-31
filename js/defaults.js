@@ -3,11 +3,30 @@
  */
 (() => {
   'use strict';
+  const ambientDefaults = {
+    mode: 'classic', animationFps: 60, speed: 50, vivid: true, intensity: 70, blur: 80, brightness: 35, saturation: 120, edge: 45, smooth: 65, fps: 6,
+    bars: true, controls: true, comments: true, top: true, side: true, messages: true, friendVideo: true, surround: true
+  };
+  function normalizeAmbient(raw) {
+    const out = { ...ambientDefaults };
+    for (const [k, fallback] of Object.entries(out)) {
+      const value = raw?.[k];
+      if (typeof fallback === 'boolean') out[k] = value !== false;
+      else if (k === 'mode') out[k] = value === 'flow' ? 'flow' : fallback;
+      else if (k === 'animationFps') out[k] = [30, 60, 90, 120].includes(value) ? value : fallback;
+      else if (k === 'fps') out[k] = [2, 4, 6, 8, 12].includes(value) ? value : fallback;
+      else if (Number.isFinite(value)) out[k] = Math.min(k === 'saturation' ? 400 : 100, Math.max(0, Math.round(value)));
+    }
+    return out;
+  }
   const DEFAULTS = {
+    ambient: false,
+    atmosphere: ambientDefaults,
     quality: true,          // 自动最高清晰度
     // 清晰度上限：'max' 不限 / '1080' 最高 1080P / '720' 最高 720P。
     // 默认最高；弱网或低配机可以压到 1080，避免 4K 换流带来的卡顿。
     qualityCap: 'max',
+    fitOnComment: true,     // 右侧评论展开时等比显示完整画面
     filter: true,           // 广告 / 带货过滤 + 直播小窗清理
     live: true,             // 推荐流中的直播间自动跳过
     respectBack: true,      // 手动滑回后，当前页面刷新前放行这一条广告或直播
@@ -17,6 +36,7 @@
     pauseOnLeave: false,    // 鼠标离开页面时暂停
     resumeOnEnter: false,   // 开启鼠标暂停时默认同时开启
     excludeManualMouse: true,
+    excludeLivePause: true,
     overlay: true,          // 标题 / 互动栏自动隐藏
     hideGame: true,         // 隐藏左下角游戏推广卡片（暂停时出现的也一起隐藏）
     noDoubleLike: true,     // 屏蔽双击视频画面点赞
@@ -40,6 +60,7 @@
     },
     nav: {
       mode: 'hide',         // hide=整条隐藏 | drawer=抽屉（左边缘悬停滑出）| custom=逐项保留 | off=保持原样
+      drawerKeep: null,     // null 沿用完整抽屉，数组独立保存抽屉勾选项
       keep: ['我的']        // custom 模式下要保留的导航项文案
     },
     // 推荐视频页可隐藏元素。true = 隐藏（默认全部显示，保持抖音原样）。
@@ -83,11 +104,9 @@
     const nav = (r.nav && typeof r.nav === 'object') ? r.nav : {};
     const mode = (nav.mode === 'custom' || nav.mode === 'off' || nav.mode === 'drawer')
       ? nav.mode : 'hide';
-    const keep = Array.isArray(nav.keep)
-      ? nav.keep
-        .filter(s => typeof s === 'string' && s && s.length <= 24)
-        .slice(0, 30)
-      : DEFAULTS.nav.keep.slice();
+    const labels = items => items.filter(s => typeof s === 'string' && s && s.length <= 24).slice(0, 40);
+    const drawerKeep = Array.isArray(nav.drawerKeep) ? labels(nav.drawerKeep) : null;
+    const keep = Array.isArray(nav.keep) ? labels(nav.keep).slice(0, 30) : DEFAULTS.nav.keep.slice();
 
     // header 旧版是布尔值：true=默认精简、false=保持原样，这里做兼容迁移
     const hdr = r.header;
@@ -123,8 +142,11 @@
     }
 
     return {
+      ambient: r.ambient === true && r.atmosphere?.feed !== false,
+      atmosphere: normalizeAmbient(r.atmosphere),
       quality: r.quality !== false,
       qualityCap: cap,
+      fitOnComment: r.fitOnComment !== false,
       filter: r.filter !== false,
       live: r.live !== false,
       pause: r.pause !== false,
@@ -133,6 +155,7 @@
       pauseOnLeave: r.pauseOnLeave === true,
       resumeOnEnter: r.pauseOnLeave === true && r.resumeOnEnter !== false,
       excludeManualMouse: r.excludeManualMouse !== false,
+      excludeLivePause: r.excludeLivePause !== false,
       overlay: r.overlay !== false,
       hideGame: r.hideGame !== false,
       noDoubleLike: r.noDoubleLike !== false,
@@ -150,7 +173,7 @@
       progress: r.progress !== false,
       progressColor,
       header: { mode: headerMode, keep: headerKeep },
-      nav: { mode, keep },
+      nav: { mode, keep, drawerKeep },
       uiHide
     };
   }

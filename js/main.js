@@ -29,25 +29,6 @@
   // 上下切换箭头不做任何位置接管：保持抖音原生位置、原生显隐与结构，
   // 面板里只提供「切换箭头」隐藏开关（CSS 直接 display:none）。
 
-  // 评论面板开合 -> dyc-cm。用独立定时器同步，不走看门狗：
-  // 看门狗开头有 document.hidden 跳过，页面在后台/切走一会儿再回来时
-  // class 会滞后，视频就被评论面板压着（用户看到"打开评论画面被遮挡"）。
-  // 只认真正的评论面板：宽度要够（实测约 566px）、高度足够、且横向落在视口内。
-  // 之前把 [class*="comment-mainContent"] 也算进来，关闭评论后该节点可能仍留在 DOM 里，
-  // 宽度不为 0 就会被一直判成"评论打开" —— 表现为关掉评论画面不恢复、浮层也唤不出来。
-  function commentPane() {
-    for (const el of document.querySelectorAll('[data-e2e="comment-list"]')) {
-      // 详情页正文下方的常驻评论列表不占播放器右侧空间。
-      if (el.closest('[data-e2e="video-detail"]') && !el.closest('[class*="LookModalFrame"]')) continue;
-      const r = el.getBoundingClientRect();
-      // 播放器加宽后，评论面板初次展开会被挤到视口右侧外（left ≥ 视口宽），
-      // 这里放宽到「视口右侧 600px 内」也算打开，才能及时加 dyc-cm 把播放器缩回去；
-      // 关掉后抖音会把面板宽度收到几十像素，自然不再命中。
-      if (r.width > 200 && r.height > 100 && r.right > 0 && r.left < innerWidth + 600) return r;
-    }
-    return null;
-  }
-
   // ---------- 窄窗口：把评论面板夹回视口 ----------
   // 真机实测（2026-12，视口 620~700）：抖音给播放器卡片一个 428px 的最小宽度，
   // 评论面板固定 300px，两者相加 728px。视口小于 728 时面板右缘直接被裁，
@@ -120,12 +101,11 @@
 
   function keepCmHeader() {
     if (!html.classList.contains('dyc-cm')) { clearCmKept(); return; }
-    const list = document.querySelector('[data-e2e="comment-list"]');
-    if (!list) { clearCmKept(); return; }
-    const panel = list.closest('[class*="LookModalFrame"]') || list.parentElement;
+    const panel = D.sidePane;
     if (!panel) { clearCmKept(); return; }
     const need = [];
-    let el = panel;
+    // 旧侧栏可能仍占宽但已被站点主动隐藏，只恢复被插件收起的祖先。
+    let el = panel.parentElement;
     for (let i = 0; i < 14 && el && el !== document.body; i++, el = el.parentElement) {
       const cs = getComputedStyle(el);
       if (parseFloat(cs.opacity) < 0.99 || cs.pointerEvents === 'none' || cs.visibility === 'hidden') {
@@ -134,7 +114,7 @@
       if (el.classList.contains('slider-video')) break;
     }
     for (const el of cmKept) if (need.indexOf(el) < 0) el.removeAttribute(PANEL_KEEP);
-    for (const el of need) el.setAttribute(PANEL_KEEP, '');
+    for (const el of need) el.toggleAttribute(PANEL_KEEP, true);
     cmKept = need;
   }
 
@@ -146,13 +126,13 @@
     let panel = cmPanelEl;
     if (!panel || !panel.isConnected) {
       cmPanelEl = null;
-      const list = document.querySelector('[data-e2e="comment-list"]');
+      const list = D.sidePane;
       if (!list) return;
       // 面板容器优先用抖音自己的「侧边面板框架」：实测两个分支
       // （LookModalFrameFast / LookModalFrame）都稳定带这个词，且当前视口下宽度约 300，
       // 评论列表、顶部标题栏和右上角的关闭 × 都在这个框架内 —— 平移它，× 才会跟着回到视口。
       // 只认列表自己那一层会漏掉 ×（它是列表的兄弟、绝对定位在框架右上角）。
-      panel = list.closest('[class*="LookModalFrame"]');
+      panel = list.closest(D.SIDE_SEL);
       if (!panel) {
         let el = list.parentElement;
         for (let i = 0; i < 8 && el && el !== document.body; i++, el = el.parentElement) {
@@ -233,14 +213,57 @@
   // 于是整条标题栏跟着视频浮层一起 opacity:0。已在 markRecommend() 里排除评论面板，
   // 现在窄窗口与宽窗口都由抖音原生 header 自己负责，扩展不再补按钮。
 
+  // 首次打开时，私信组件可能晚于空的 aside 异步挂载。短暂等待实际面板出现。
+  let panelFrame;
+  document.addEventListener('click', e => {
+    if (!D.settings?.ambient || !D.settings.atmosphere.messages ||
+        !e.target.closest?.('[data-e2e="im-entry"]')) return;
+    cancelAnimationFrame(panelFrame);
+    if (document.querySelector('aside[data-dyc-ambient="messages"]')) return;
+    const until = performance.now() + 900;
+    panelFrame = requestAnimationFrame(function ready() {
+      const dialog = document.querySelector('aside [data-e2e="im-dialog"]');
+      if (dialog?.clientWidth) {
+        if (!dialog.closest('[data-dyc-ambient="messages"]')) D.ambient?.sync(fillVideo());
+      } else if (performance.now() < until) panelFrame = requestAnimationFrame(ready);
+    });
+  }, true);
+
+  // 好友视频的工具栏与播放器并列。在弹层内定位一次，避免全站每个 div 都匹配多层 :has()。
+  let friendHead = null;
+  function syncFriendHead() {
+    const side = document.getElementById('layoutSideCard');
+    const modal = side?.querySelector('[data-e2e="im-dialog"]') &&
+      side.closest('[data-e2e="modal-video-container"]');
+    const head = modal?.parentElement?.firstElementChild;
+    const next = head?.matches('div') && head.querySelector(':scope > div:first-child > svg') ? head : null;
+    if (next === friendHead) return;
+    friendHead?.removeAttribute('data-dyc-friend-head');
+    friendHead = next;
+    next?.setAttribute('data-dyc-friend-head', '');
+  }
+  D.syncFriendHead = syncFriendHead;
+
   let syncTick = 0;
   function syncCm() {
+    if (document.hidden || !D.route.player) return;
+    syncFriendHead();
     try { syncIm(); } catch (e) { /* 单个面板异常不影响其他功能 */ }
-    const open = !!commentPane();
+    const pane = D.findSidePane();
+    const changed = pane !== D.sidePane;
+    if (changed) {
+      clearCmPanel();
+      clearCmKept();
+      D.sidePane?.removeAttribute('data-dyc-side-pane');
+      D.sidePane = pane;
+      if (pane && !pane.matches('[data-e2e="comment-list"]')) pane.setAttribute('data-dyc-side-pane', '');
+    }
+    const open = !!pane;
     if (open !== lastCmOpen) {
       lastCmOpen = open;
       html.classList.toggle('dyc-cm', open);
     }
+    if (changed && D.settings.ambient && D.route.player) D.ambient?.sync(fillVideo());
     try { fitCmPanel(); } catch (e) { /* 同上 */ }
     // 分享面板不是高频变化的：每 4 拍（约 800ms）查一次就够，
     // 避免"浮层收起 + 长时间刷视频"时每 200ms 做一次属性选择器全文档查询。
@@ -516,6 +539,7 @@
       return;
     }
     const v = fillVideo();
+    if (D.settings.ambient) D.ambient?.sync(v);
     // 过渡 / 暂停遮挡时拿不到主视频：保留上一次状态，别把铺满类清掉（清了就会"过一会失效"）
     if (!v) return;
     // 直播页 / 直播房间不铺满；注意只按"当前这条视频"判断，不能因为页面里
@@ -550,9 +574,16 @@
   }, { passive: true });
 
   function teardown() {
+    D.ambient?.stop();
+    friendHead?.removeAttribute('data-dyc-friend-head');
+    friendHead = null;
     html.classList.remove('dyc-ui-on');
     html.classList.remove('dyc-live-video');
     clearVideoFill();
+    D.sidePane?.removeAttribute('data-dyc-side-pane');
+    D.sidePane = null;
+    lastCmOpen = null;
+    html.classList.remove('dyc-cm');
     clearCmPanel();
     if (imW) {
       imW = 0;
@@ -618,6 +649,7 @@
     const next = D.routeOf(location.pathname, location.hostname);
     const pageChanged = D.route.page !== next.page || D.route.feed !== next.feed;
     D.route = next;
+    D.ambient?.onNavigate();
     if (pageChanged || D.safeMode) D.checkRouteHealth?.();
     const caps = (next.feed ? '1' : '0') + (next.player ? '1' : '0');
     if (caps === capsAt) {
@@ -745,6 +777,7 @@
     if (D.isOverlayVideo(v)) {
       overlayVideo = v;
       if (!v.paused) pauseFeedFor(v);
+      if (D.settings.ambient && v.closest('[data-e2e="modal-video-container"]')) D.ambient?.sync(v);
       return;
     }
     // 相邻卡片的预加载也会发媒体事件，不能接管当前视频的进度、清晰度和代次。
@@ -871,12 +904,17 @@
   D.playbackBlocked = () => document.hidden || mouseOutside ||
     (D.settings.pause && (focusLost || !document.hasFocus()));
 
+  // 只排除直播播放器，搜索页嵌入直播间时仍管理同页的普通视频。
+  const skipLivePause = v => D.settings.excludeLivePause &&
+    (v.closest('[data-e2e="living-container"]') ||
+      (D.route.page === 'live' && /^\/\d+\/?$/.test(location.pathname)));
+
   D.syncPlaybackSettings = () => {
     const s = D.settings;
     if (!s.pause) focusLost = false;
     if (!s.pauseOnLeave) mouseOutside = false;
     for (const [v, prev] of pendingResume) {
-      if ((prev.focus && (!s.resumeOnFocus || (prev.manual && s.excludeManualFocus))) ||
+      if (skipLivePause(v) || (prev.focus && (!s.resumeOnFocus || (prev.manual && s.excludeManualFocus))) ||
           (prev.mouse && (!s.resumeOnEnter || (prev.manual && s.excludeManualMouse)))) {
         pendingResume.delete(v);
       }
@@ -900,6 +938,7 @@
     if (!D.route.player || !(mouse ? s.pauseOnLeave : s.pause)) return;
     const resume = mouse ? s.resumeOnEnter : s.resumeOnFocus;
     const exclude = mouse ? s.excludeManualMouse : s.excludeManualFocus;
+    justResumed = null;
     const alreadyAway = mouseOutside || focusLost;
     if (mouse) mouseOutside = true;
     else focusLost = true;
@@ -908,6 +947,7 @@
     const manualTarget = resume && !exclude && !alreadyAway ? D.playingVideo() : null;
     let hit = 0;
     for (const v of document.querySelectorAll('video')) {
+      if (skipLivePause(v)) { pendingResume.delete(v); continue; }
       const prev = pendingResume.get(v);
       if (prev && v.paused) {
         prev[reason] = true;
@@ -938,16 +978,49 @@
     }
   }
 
+  // 聚焦可能先于 pointerdown，也可能夹在按下和 click 之间。
+  // 仅合并同一视频刚恢复时的第一次画面点击，不干预控件和键盘。
+  let justResumed = null;
+  window.addEventListener('pointerdown', e => {
+    if (!justResumed || e.button !== 0) return;
+    if (performance.now() - justResumed.at > 260) justResumed = null;
+    else justResumed.pointer = e.pointerId;
+  }, true);
+  window.addEventListener('click', e => {
+    if (!justResumed || e.button !== 0 || !e.detail) return;
+    const { v, at, pointer, id, card, path } = justResumed;
+    justResumed = null;
+    const held = pointer != null && pointer === e.pointerId;
+    if (performance.now() - at > (held ? 850 : 260) || v.paused || v.ended ||
+        !v.isConnected || path !== location.pathname || card !== cardOfVideo(v) ||
+        id !== videoIdOf(card)) return;
+    const t = e.target;
+    const player = v.closest(D.PLAYER_SEL + ', .slider-video') || v.parentElement;
+    if (!player?.contains(t) || !t.closest || t.closest(PASS_SEL + ', ' + BTN_SEL +
+        ', xg-controls, .xgplayer-controls, [role="slider"], [class*="player-controls"]')) return;
+    if (t !== v && (hitIcon(t) || hitTextButton(player, e.clientX, e.clientY))) return;
+    const r = v.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+
   function resumeActive() {
     if (!pendingResume.size || D.playbackBlocked()) return;
     const paused = Array.from(pendingResume);
     pendingResume.clear();
     if (!D.route.player) return;
     for (const [v, prev] of paused) {
-      if (!v.isConnected || !v.paused || v.ended || prev.path !== location.pathname) continue;
+      if (!v.isConnected || skipLivePause(v) || !v.paused || v.ended || prev.path !== location.pathname) continue;
       if (prev.card !== cardOfVideo(v) || prev.id !== videoIdOf(prev.card) ||
           v.closest('[data-e2e="feed-video"]') || !focusMediaVisible(v)) continue;
-      v.play().catch(err => D.log('自动播放失败', err.message));
+      const guard = { v, at: performance.now(), card: prev.card, id: prev.id, path: prev.path };
+      justResumed = guard;
+      setTimeout(() => { if (justResumed === guard) justResumed = null; }, 900);
+      v.play().catch(err => {
+        if (justResumed === guard) justResumed = null;
+        D.log('自动播放失败', err.message);
+      });
     }
   }
 

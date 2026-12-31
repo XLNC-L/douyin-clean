@@ -4,15 +4,15 @@
  * 播放器缩放、开评论区、全屏时都会跟着走，不需要读几何、不需要跟随 resize。
  *
  * 更新方式（v1.9.11 重做，合并上一版"逐帧读 currentTime"的做法）：
- *   requestAnimationFrame 循环 —— 线条挂着就一直每帧读一次 video.currentTime 写
- *   transform: scaleX()。这是唯一驱动，不再依赖 requestVideoFrameCallback：
+ *   requestAnimationFrame 循环 —— 让浏览器连续播放缩放动画，限频读取 video.currentTime 校准。
+ *   以媒体时间为准，不再依赖 requestVideoFrameCallback：
  *   rVFC 只在"有新画面呈现"时回调，拖动进度条、跳转、切清晰度、页面不可见时都可能
  *   长时间不回调，回调链一断线条就只剩 4Hz 的 timeupdate，
  *   看起来就是"只会匀速走、快进快退和跳转都没反应"。
  *   媒体事件（timeupdate / seeking / seeked / ended / ratechange …）仍然保留，
  *   用于即时对齐和兜底，事件与循环写的是同一个 paint()。
  *
- * 每帧只读 currentTime（纯内存属性，不触发重排）、只写 fill 的 transform，
+ * 定期读取 currentTime，更新动画时间以避免高频修改 DOM 样式，
  * 并按万分之一取整去重，暂停 / 卡顿时不会空写。颜色通过根节点上的
  * --dyc-progress-color 变量下发，播放过程中不读也不写样式表。
  *
@@ -37,6 +37,12 @@
 
   let bar = null;
   let fill = null;
+  let scale = null;
+  function removeBar() {
+    scale?.cancel();
+    scale = null;
+    bar?.remove();
+  }
   let host = null;
   let video = null;
   let rafId = 0;
@@ -75,17 +81,18 @@
   // 每帧只读一次 currentTime 并与上次比较，值没变就什么都不写，
   // 一帧的开销是两次属性读取，远小于一次样式计算。
   //
-  // 降频：60Hz 重绘对主线程是纯浪费，肉眼也看不出 60fps 和 20fps 的进度条差别。
-  // 改成每 3 帧算一次（约 20 次/秒）；拖动、快进、跳转仍由媒体事件即时触发 paint()，
-  // 所以操作手感不受影响，只是匀速走的时候少画三分之二。
-  let tick = 0;
-  function loop() {
+  // 按实际时间限速，避免高刷屏每三帧写一次样式。拖动和跳转仍由媒体事件即时更新。
+  let paintAt = 0;
+  function loop(now) {
     rafId = 0;
     if (!enabled() || !D.route.player) return;
     retarget();                        // 每 120ms 确认一次"线条该挂在哪条视频上"
     if (bar && video) {
       alignBar();                      // 每 400ms 对齐一次视频实际画面
-      if (!document.hidden && ++tick % 3 === 0) paint();
+      if (!document.hidden && now - paintAt >= 49) {
+        paintAt = now;
+        paint();
+      }
     }
     if (!rafId) rafId = requestAnimationFrame(loop);
   }
@@ -282,9 +289,27 @@
     lastTime = cur;
     // 万分之一：1000px 宽的线条上约 0.1px，肉眼看不出量化，却能挡掉大量重复写入
     const pct = Math.round(ratio * 10000) / 10000;
+    // 有稳定时长时让浏览器连续推进，媒体时钟只负责校准和处理拖动、停顿。
+    // 动画总长为 10000ms，播放速率换算后与视频时长一致。
+    if (scale && isFinite(d) && d > 0 && d < 86400 && !video.paused &&
+        !video.ended && !video.seeking && video.readyState >= 3 && video.playbackRate > 0) {
+      const speed = 10 * video.playbackRate / d;
+      const target = ratio * 10000;
+      const drift = Math.abs(scale.currentTime - target);
+      if (scale.playbackRate !== speed) scale.playbackRate = speed;
+      if (back || scale.playState !== 'running' || drift > speed * 40) scale.currentTime = target;
+      if (target < 10000 && scale.playState !== 'running') scale.play();
+      lastPct = pct;
+      return;
+    }
+    if (scale && scale.playState !== 'paused') {
+      scale.pause();
+      force = true;
+    }
     if (!force && !back && pct === lastPct) return;
     lastPct = pct;
-    fill.style.transform = 'scaleX(' + pct + ')';
+    if (scale) scale.currentTime = pct * 10000;
+    else fill.style.transform = 'scaleX(' + pct + ')';
   }
 
   // 抖音很多 MSE 流的 video.duration 是 Infinity / NaN；这时用播放器时间显示里的总时长
@@ -393,7 +418,7 @@
 
     stopLoop();
     clearEnded();
-    if (bar) bar.remove();
+    removeBar();
     video = v;
     host = nextHost;
     unknown = null;
@@ -412,7 +437,13 @@
     alignAt = 0;
     fill = document.createElement('div');
     fill.className = 'dyc-progress-fill';
-    fill.style.transform = 'scaleX(0)';
+    // 只更新动画时间轴，避免每次绘制都通知页面和其他扩展的属性观察器。
+    if (fill.animate) {
+      scale = fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+        { duration: 10000, fill: 'both' });
+      scale.pause();
+      scale.currentTime = 0;
+    }
     bar.appendChild(fill);
     host.appendChild(bar);
     return true;
@@ -430,7 +461,7 @@
     effDur = NaN;
     effAt = 0;
     resetMirror();
-    if (bar) bar.remove();
+    removeBar();
     bar = null;
     fill = null;
   }
@@ -612,7 +643,7 @@
       if (!target) return;
       const nextHost = target.closest(D.PLAYER_SEL) || target.parentElement;
       if (video === target && host === nextHost && bar && bar.isConnected) {
-        paint();                 // 顺带补一帧：暂停时也能把最新位置画出来
+        // 已有动画循环负责绘制，避免在后续浮层读取布局前重复写入 transform。
         return;
       }
       if (!ensure(target)) return;

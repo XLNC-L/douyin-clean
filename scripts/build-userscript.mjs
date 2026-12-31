@@ -24,7 +24,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-const read = p => readFileSync(resolve(ROOT, p), 'utf8');
+// 内联 HTML 和 CSS 前统一换行，保证 Windows 与发布环境生成相同的脚本。
+const read = p => readFileSync(resolve(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
 
 const UPDATE_URL = 'https://raw.githubusercontent.com/XLNC-L/douyin-clean/main/dist/douyin-clean.user.js';
 
@@ -183,7 +184,8 @@ function transformPopupCss(css) {
 :host { all: initial; display: block; }
 :host([hidden]) { display: none !important; }
 .panel {
-  width: 384px;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 72px);
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -283,7 +285,11 @@ ${popupJs}
   }
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && panelOpen) setPanelOpen(false);
+    if (e.key === 'Escape' && panelOpen) {
+      const field = panelRoot.getElementById('findSetting');
+      if (panelRoot.activeElement === field && field.value) return;
+      setPanelOpen(false);
+    }
   }, true);
 
   try {

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "抖音净播 · Douyin Clean",
-  "version": "2.4.1",
-  "description": "自动最高清晰度（含 4K）、带货广告与直播过滤、失焦暂停、纯净布局、视频底部进度条（可开关换色），并强制隐藏 AI 抖音入口。事件驱动实现，刷视频不卡顿。",
+  "version": "3.0.0",
+  "description": "为网页版抖音自动选择清晰度、跳过广告和直播。可自定义氛围背景、播放与暂停、视频浮层、进度细线和导航布局。",
   "permissions": ["storage"],
   "host_permissions": ["https://www.douyin.com/*", "https://live.douyin.com/*"],
   "icons": {
@@ -41,6 +41,7 @@
         "js/header.js",
         "js/progress.js",
         "js/live.js",
+        "js/ambient.js",
         "js/main.js",
         "js/health.js"
       ]

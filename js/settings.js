@@ -48,18 +48,17 @@
 
   function syncWraps() {
     const uh = D.settings.uiHide || {};
-    for (const el of document.querySelectorAll('[data-dyc-wrap]')) {
-      el.removeAttribute('data-dyc-wrap');
-    }
+    // 先读布局，再一次性提交变化。隐藏的箭头没有尺寸，保留仍包住它的原节点。
+    const next = new Map();
     if (uh.search) {
       const inp = document.querySelector('[data-e2e="searchbar-input"]');
       const box = inp && wrapOf(inp, 5, 900, 90);
-      if (box) box.setAttribute('data-dyc-wrap', 'search');
+      if (box) next.set(box, 'search');
     }
     if (uh.arrows) {
       const a = document.querySelector('[data-e2e="video-switch-next-arrow"]');
-      const box = a && wrapOf(a, 4, 240, 240);
-      if (box) box.setAttribute('data-dyc-wrap', 'arrows');
+      const box = a && (a.closest('[data-dyc-wrap="arrows"]') || wrapOf(a, 4, 240, 240));
+      if (box) next.set(box, 'arrows');
     }
     // 「听抖音」没有 data-e2e，是「更多」前面那个兄弟节点（文案固定）。
     // 页面里同时有好几张卡片、每张各有一份互动栏，必须逐个 rail 标；
@@ -70,11 +69,17 @@
         if (!rail) return;
         for (const child of rail.children) {
           if (String(child.textContent || '').trim() === '听抖音') {
-            child.setAttribute('data-dyc-wrap', 'music');
+            next.set(child, 'music');
             break;
           }
         }
       });
+    }
+    for (const el of document.querySelectorAll('[data-dyc-wrap]')) {
+      if (!next.has(el)) el.removeAttribute('data-dyc-wrap');
+    }
+    for (const [el, kind] of next) {
+      if (el.dataset.dycWrap !== kind) el.dataset.dycWrap = kind;
     }
   }
   D.syncWraps = syncWraps;
@@ -99,12 +104,11 @@
       let box = el;
       const p = el.parentElement;
       if (p && p !== rail) box = p;
-      if (uh[key] === true) box.setAttribute('data-dyc-rail-hide', '');
-      else box.removeAttribute('data-dyc-rail-hide');
+      box.toggleAttribute('data-dyc-rail-hide', uh[key] === true);
     }
     if (uh.music === true) {
       const m = rail.querySelector('[data-dyc-wrap="music"]');
-      if (m) m.setAttribute('data-dyc-rail-hide', '');
+      m?.toggleAttribute('data-dyc-rail-hide', true);
     } else {
       rail.querySelectorAll('[data-dyc-wrap="music"]').forEach(m => m.removeAttribute('data-dyc-rail-hide'));
     }
@@ -112,8 +116,7 @@
     // 直接子项（图标 + 文字，和「听抖音」一样只在部分视频出现），按文案逐个标。
     for (const child of rail.children) {
       if (D.textOf(child) !== '看相关') continue;
-      if (uh.related === true) child.setAttribute('data-dyc-rail-hide', '');
-      else child.removeAttribute('data-dyc-rail-hide');
+      child.toggleAttribute('data-dyc-rail-hide', uh.related === true);
     }
   }
 
@@ -146,7 +149,9 @@
             if (t === text) { key = k; break; }
           }
         }
-        if (key) tab.setAttribute('data-dyc-cm-tab', key);
+        if (key) {
+          if (tab.dataset.dycCmTab !== key) tab.dataset.dycCmTab = key;
+        }
         else if (tab.hasAttribute('data-dyc-cm-tab')) tab.removeAttribute('data-dyc-cm-tab');
       }
     }
@@ -212,6 +217,7 @@
   // absolute（实测 bottom: 60px），所以改定位层的 bottom，并记住原值以便还原。
   function shiftRail(rail) {
     const on = !!(D.settings.uiHide && D.settings.uiHide.controls === true);
+    if (!on && !document.querySelector('[data-dyc-base-bottom]')) return;
     let host = null;
     let p = rail;
     for (let i = 0; i < 6 && p && p !== document.body; i++, p = p.parentElement) {
@@ -246,6 +252,7 @@
     syncWraps();
     syncCommentTop();
     syncRailHeight();
+    html.classList.toggle('dyc-fit-on-comment', D.settings.fitOnComment);
     const keep = D.settings.nav.keep || [];
     const navHidden = D.settings.nav.mode === 'hide' ||
       (D.settings.nav.mode === 'custom' && !keep.length);
@@ -258,6 +265,7 @@
     if (D.overlay) D.overlay.applySettings();
     if (D.progress) D.progress.applySettings();
     D.syncPlaybackSettings?.();
+    D.ambient?.sync();
     if (D.quality) D.quality.applySettings();
     if (D.filter) D.filter.applySettings();
     if (D.live) D.live.apply();

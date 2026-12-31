@@ -52,13 +52,13 @@
       if (!html.classList.contains('dyc-ui-on')) {
         html.classList.add('dyc-ui-on');
         // 从隐藏切到显示时补挂一次进度条，避免暂停期间被播放器清掉后要等看门狗
-        if (D.progress) D.progress.sync(D.playingVideo());
+        if (D.progress && !document.querySelector('[data-dyc-progress]')) D.progress.sync(D.playingVideo());
       }
       return;
     }
     if (!html.classList.contains('dyc-ui-on')) {
       html.classList.add('dyc-ui-on');
-      if (D.progress) D.progress.sync(D.playingVideo());
+      if (D.progress && !document.querySelector('[data-dyc-progress]')) D.progress.sync(D.playingVideo());
     }
     arm();
   }
@@ -67,6 +67,7 @@
     if (!enabled()) return;
     clearTimeout(timer);
     timer = 0;
+    if (!html.classList.contains('dyc-ui-on')) return;
     html.classList.remove('dyc-ui-on');
     // 浮层刚收起：如果分享面板还开着，立刻把它所在容器链补回可见（否则面板会跟着
     // 互动栏一起 opacity:0 消失，要等下一次 800ms 轮询才恢复）。只恢复面板需要的
@@ -256,7 +257,7 @@
       if (xp && xp !== el && xp.contains(el)) continue;     // 播放器控制条不动
       if (el.contains(v)) continue;
       // 评论区是手动开关的面板，里面的评论 / 商品链接不参与自动隐藏
-      if (el.closest('[data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"]')) continue;
+      if (el.closest(D.SIDE_SEL + ', [data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"]')) continue;
       // 弹幕：实测新版弹幕层挂在 basePlayerContainer 下、不在 .xgplayer / .douyin-player 里，
       // 上面那条播放器排除兜不住，导致每条弹幕都被当成浮层标记，鼠标一停就整片消失。
       if (el.closest('.danmu, [class*="danmu" i], [class*="barrage" i]')) continue;
@@ -367,7 +368,7 @@
       // 宽度随游戏名变长（实测「游戏 绝区零 · 评分高达9.1」314px），上限留足余量
       if (r.width < 40 || r.height < 12 || r.width > 420 || r.height > 48) return null;
       if (vr.width && !D.near(r, vr, 48)) return null;
-      if (el.closest('[data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"]')) return null;
+      if (el.closest(D.SIDE_SEL + ', [data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"]')) return null;
       if (el.closest('.video-info-detail, [data-e2e*="video-info"]')) return null;
       return r;
     };
@@ -383,8 +384,7 @@
     n = 0;
     for (const el of card.querySelectorAll('div, span, a, section')) {
       if (++n > 900) break;
-      if (!near(el)) continue;
-      if (!isGameText(D.textOf(el))) continue;
+      if (!isGameText(D.textOf(el)) || !near(el)) continue;
       let box = el;
       while (box.parentElement && box.parentElement !== card) {
         const p = box.parentElement;
@@ -558,20 +558,16 @@
     n = 0;
     for (const el of card.querySelectorAll('div, span, a, section, p, i, em, b, button')) {
       if (++n > 1200) break;
-      if (el.contains(v)) continue;
+      if (el.childElementCount > 8 || el.contains(v)) continue;
+      const t = D.textOf(el);
+      if (!t || t.length > 24 || !RECOMMEND_RE.test(t)) continue;
       if (el.closest('[data-dyc-ui]')) continue;   // 已被上面整条标记的容器覆盖
       // 评论面板整块跳过：它通常挂在视频卡片内部，而顶部 tab 里有「相关推荐」，
       // 文案正好以「推荐」结尾、尺寸又小，会被当成推荐浮层标记 ——
       // 结果评论区的标题栏 / 关闭 × 跟着视频浮层一起显隐（真机复现：
       // LookModalFrameFast 里的 tab 栏被打上 data-dyc-ui，浮层收起时 opacity 变 0）。
       // 只有带「相关推荐」tab 的视频才会中招，所以表现为"有的视频标题栏会消失"。
-      if (el.closest('[class*="LookModalFrame"], [id*="relatedVideoCard"], [data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"], [class*="comment-header"], [class*="comment-input"], [class*="comment-mainContent"]')) continue;
-      // 只认"文字几乎就是这句话"的小元素：容器里塞了别的内容就跳过，
-      // 避免把整块信息区 / 整张卡片标记掉。
-      if (el.childElementCount > 8) continue;
-      const t = D.textOf(el);
-      if (!t || t.length > 24) continue;
-      if (!RECOMMEND_RE.test(t)) continue;
+      if (el.closest(D.SIDE_SEL + ', [id*="relatedVideoCard"], [data-e2e*="comment"], [class*="comment-list"], [class*="comment-panel"], [class*="comment-header"], [class*="comment-input"], [class*="comment-mainContent"]')) continue;
 
       // 已经在信息块里的推荐条：信息块收起时它自然跟着收起，不必单独标记。
       // 否则标题「好物推荐」这类文案会白占"最多 3 条"的名额，把真正的推荐卡片挤掉。
@@ -608,20 +604,28 @@
   //   ② 「识别画面」：大部分视频都有，暂停时更常见。
   // 两者在同一行、类名全是哈希，所以按「标题之后、整行宽、高度 28~80」定位行，
   // 再按行内胶囊按钮的文案区分（识别画面固定，其余算延伸阅读），不依赖具体文案。
+  // 只在信息行或开关变化时重新测量，避免每秒先显示再隐藏同一排按钮。
+  let aiInfo, aiMode, aiDirty = true;
+  const aiObserver = new MutationObserver(() => { aiDirty = true; });
   function syncAi() {
     const uh = (D.settings && D.settings.uiHide) || {};
     const onRead = uh.ai === true;
     const onRecog = uh.aiRecog === true;
-    document.querySelectorAll('[data-dyc-ai-hide]').forEach(el => {
-      el.removeAttribute('data-dyc-ai-hide');
-    });
-    if (!onRead && !onRecog) return;
+    const mode = Number(onRead) + 2 * Number(onRecog);
+    if (!mode && !aiInfo) return;
     // 页面里有多张卡片，每张都有 video-info；取第一个会标到视口外的卡片上
     // （表现为"勾了 AI 但当前视频的按钮 / 相关搜索没被隐藏"）。优先当前播放卡片。
     const card = document.querySelector('[data-e2e="feed-active-video"]');
     const info = (card && card.querySelector('[data-e2e="video-info"]')) || document.querySelector('[data-e2e="video-info"]');
-    if (!info) return;
+    if (aiInfo === info && aiMode === mode && !aiDirty) return;
+    aiObserver.disconnect();
+    aiInfo?.querySelectorAll('[data-dyc-ai-hide]').forEach(el => el.removeAttribute('data-dyc-ai-hide'));
+    aiInfo = mode ? info : null;
+    aiMode = mode;
+    if (!aiInfo) return;
+    aiObserver.observe(info, { childList: true, subtree: true, characterData: true });
     const ir = info.getBoundingClientRect();
+    aiDirty = !ir.width || !ir.height;
     if (!ir.width || !ir.height) return;
     const box = info.firstElementChild;
     if (!box) return;
@@ -737,7 +741,7 @@
     // 评论区是独立面板：鼠标落在面板里时不唤出浮层（并立刻收起）。
     // 只按坐标判断，不整段屏蔽 —— 评论区开着时鼠标回到画面，浮层照常显示
     // （头像 / 文案 / 控制条 / 箭头都要能唤出来）。
-    const pane = document.querySelector('[data-e2e="comment-list"]');
+    const pane = D.sidePane;
     const pr = pane && pane.getBoundingClientRect();
     const overPane = !!(pr && pr.width > 200 && pr.height > 100 &&
       e.clientX >= pr.left && e.clientX <= pr.right &&
@@ -829,6 +833,7 @@
   // 视口变化时刷新缓存矩形（只做一次，不循环）
   window.addEventListener('resize', () => {
     currentRect = null;
+    aiDirty = true;
     if (D.route.player) sync();
   }, { passive: true });
 
@@ -853,8 +858,7 @@
         try { syncAi(); } catch (err) { /* 忽略 */ }
         return;
       }
-      // 热播头像浮窗 / 内嵌直播小窗随时会被重新挂载，先无条件补标，不被下面的次要任务计数挡住
-      try { markPromos(); } catch (err) { /* 单个浮窗异常不影响其余补标 */ }
+      // 新浮窗由下方观察器处理，避免每秒全页扫描。
       // AI 按钮随换片重渲染，没勾选时这里只是廉价清理
       try { syncAi(); } catch (err) { /* 忽略 */ }
       // 「原始尺寸」按钮常比 video 晚挂载：换片时标一次会漏，这里有限次补标
@@ -907,6 +911,8 @@
       sync();
     },
     reset() {
+      aiObserver.disconnect();
+      aiDirty = true;
       clearMarks();
       clearPermanent();
       clearGameMarks();
@@ -939,6 +945,7 @@
     const mo = new MutationObserver(list => {
       if (promoTimer) return;
       for (const rec of list) {
+        if (rec.addedNodes.length && rec.target.matches?.(PROMO_SEEN_SEL)) { schedulePromos(); return; }
         for (const node of rec.addedNodes) {
           if (!node || node.nodeType !== 1) continue;
           if (node.matches && node.matches(PROMO_SEEN_SEL)) { schedulePromos(); return; }
@@ -946,6 +953,8 @@
         }
       }
     });
-    mo.observe(document.body, { childList: true, subtree: true });
+    const observe = () => mo.observe(document.body, { childList: true, subtree: true });
+    if (document.body) observe();
+    else document.addEventListener('DOMContentLoaded', observe, { once: true });
   } catch (e) { /* 忽略 */ }
 })();
