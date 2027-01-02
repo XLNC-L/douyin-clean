@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         抖音净播 · Douyin Clean
 // @namespace    https://github.com/XLNC-L/douyin-clean
-// @version      3.0.0
+// @version      3.3.1
 // @description  为网页版抖音自动选择清晰度、跳过广告和直播。可自定义氛围背景、播放与暂停、视频浮层、进度细线和导航布局。
 // @author       XLNC-L
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFSUlEQVR4nN2aW2wUVRjHf2fO7G633bKtLa0QQCBcTCPFGrzfEhUw+GQQ5cknY4IanggPJpKgIUqID2hIjIlEHwxqjMGooTE+iHJJCDE+KA0Xa6EoKKX0Qrvt7pz5zDk7bRalKtvdpeVLvt2Z3bn8/+e7njMDV4ou2F4KbAUOA71ACEiFNIzueTjCsHQCjFcFXw/sBAYqCFj+QwciTPUTkRj7YQVwsuDEADAVHn0psIKJMIz9djLCeAWJsY22glHPXifQ8i9ksgXWaCvE7gF1QGd0QG4KAJYJdAxbZ4TZYnfy1jQAL3/DaDE7WQRkrqOvSxHuZCLMi6wJngWqoj8VpRClQGvw8hbWSqFLdGnyGCXCbLFzpICVTBM1EeYjlk0fkC6JBezIi6Dr66hqu4Ns9xlyv3RyX/ImfBSHhnsIxN5m0iIR1v6xndKo1u67+rFH5DYRad79rtv/Y/lTIsuelpTni4dyWqp7eqUYjn+Oj5AzWapXrSTZ0sKF7m4knmRj42JCe19l819pYsKjHKI88ATd0MCCr7+kbv0T0NPDtqZWts++HSXiiGjrclOSgAsHhUhIormZ5K6XUW+8hGjYnF7C/sUraUnMwMjkSZTNhRQe2ZOnMD0X0SZkZP1qej98DRpquF+nObxkNWtqZzkSk3Gn8hAIDQqfoX3tdD66mlzXWQKTY13LXPbu2gRxzQzx+Gz+g7Ql6xAEr0hLlM2FrOjaFJePdTC4bhOJo8e5GAQ817qYzQ8sINd3iUSsitebl7l0kv+YYgQwoavGeiDD6IZtcPwUTeKzY/ks3uw57urGXckGGv2EC2o15QhYCUOorSH47Rz9ez5BlKKxeTbvjZzF5EZI6xiNOu4OVUVQKD+BMRK+T3Cm23mKNoaLGAbDnAvg3CSqc2UIWLEgbYNnDCMn7MQK4p7P+SDD74FtLG0YyBQl4PrHkKo7V6C1ZnDv5yz0ElRXpdk3eJ5MaFw9KMYOPpUQE+KlUgzs+Zjc6V+RI0c5o+Js7jrIV/1n3SHFelFlCNjClkgwfPAAQwcPOINckCw7/jw2fojrkaZ6DHh+HOXnx8yS8FUxeaecFrDVNKqoqkDHJQyRMBifUgUlmBuUhoDNLhZMkAenRdxiTlaKySuVJmDnvcbO8CCWTpPzFIO+T8peXMcYVV5R6bEyBCz4MKTm8VU0vLCBkWUttPoxns9keQihZuYiemc9zM1+ksHsSNENW3kIROAbt75C05atDBCwJpvlHeWTcANu48EjFasBpTFlsoJfzElKa8QYUmufZOaWVxke6GEO8LZfRYIcgQnR8YTjYCTEL7JRKxsBO9Oy2aZ+44uoMMuQCM/EEqSUcsFr06Mb8JydF1hRDIfGVdxSi3fNZ1hwoeDVpojNvwUJRlHaYz75ViAPOD9xl44uQjv/9Tw6RgfISlh0y1DyQia5AAkCh9Vl0LF1Dtd5xqCvD9n/A2EyjieK3Ze63HmldiWv2K5SMhky336HTtTiGcP3Qc59e77GVCUJdn6EnD5HoraeL3o7+bS/27XOJVrYukKufUFJKae6uUnmftMut4ajslAC2SNGzKU+ke0fiCxZK0Hrenl/zt1S7fliPSqKjJKqKno2Gi0jWkneew/+vHkMDfaz9McOWs5fxk/X8lOmj59H3OrfePtQalGTum4BiYnEuo2UsRarSS/uWhKe5xayXNtsu86IVCjFt8n/d3HXBvGJAp+6drFgjXEZyRa3MAxdoFotE3gK8J6wBNrL6KLlEokwt0/7R0zcCA/5vOn+mFVP9wfd0/5VgxviZQ+u8se0eN3mL9k9m1fKFsTLAAAAAElFTkSuQmCC
@@ -22,7 +22,7 @@
 // @connect      raw.githubusercontent.com
 // ==/UserScript==
 
-/* 抖音净播 · 油猴版 v3.0.0
+/* 抖音净播 · 油猴版 v3.3.1
  * 由 scripts/build-userscript.mjs 从扩展源码生成，请勿手改；
  * 改功能请改 js/ 与 css/ 下的源文件后重新运行构建脚本。
  */
@@ -41,7 +41,7 @@
   }
 
   // ===== 1. chrome.* 兼容层（用油猴 GM_* 实现，内容脚本源码无需改动）=====
-  const __VERSION = '3.0.0';
+  const __VERSION = '3.3.1';
   const __syncPrefix = 'dyc.sync.';
   const __localPrefix = 'dyc.local.';
   const __storageListeners = [];
@@ -175,7 +175,7 @@
 
   // ===== 2. 内容样式（与扩展版 css/content.css 同一份）=====
   try {
-    if (typeof GM_addStyle === 'function') GM_addStyle("/* 抖音净播 v3.0.0\n * 全部视觉改动都在这一份静态 CSS 里完成：进入页面后运行时零成本。\n * 除左侧导航（dyc-nav-hidden / data-dyc-nav-hide）与顶栏精简（data-dyc-hide）外，\n * 其余规则都以 html.dyc-player 为前提：只要有播放器就生效（信息流、视频详情、影院、\n * 短剧、合集），不再限定\"只有刷视频页面\"。dyc-feed 保留为\"可切条\"的语义标记。\n * html.dyc-ui-on 由 JS 按鼠标状态切换：进入视频画面或在画面上移动即显示，\n * 停止移动 2 秒 / 移出画面 2 秒后移除，浮层随即淡出。\n */\n\n/* ========== 1. 左侧导航 ========== */\n/* 只动抖音自己的左侧导航容器，不能写 aside —— 私信抽屉等右侧面板也是 aside，\n * 整类隐藏会把它们一起藏掉，表现为\"点消息没反应\"。\n * 1.6.1 起支持三种模式：整条隐藏（dyc-nav-hidden）/ 逐项保留（data-dyc-nav-hide）/ 保持原样。 */\nhtml.dyc-nav-hidden #douyin-navigation {\n  display: none !important;\n}\n\n/* 抽屉模式：侧栏整条收起到左侧之外，只在左边缘留一条 12px 热区；\n   鼠标移到热区或侧栏上时滑出，移开自动缩回。\n   覆盖式：用 fixed 脱离文档流，主内容宽度不变 —— 侧栏滑出时视频不会跟着缩窄/重排，\n   只盖在画面上层。位置和宽度由 nav.js 写入 CSS 变量（--dyc-nav-top / -w / -bg）。 */\nhtml.dyc-nav-drawer #douyin-navigation {\n  position: fixed !important;\n  left: 0 !important;\n  top: var(--dyc-nav-top, 60px) !important;\n  bottom: auto !important;\n  /* 抖音给侧栏写了 height:100vh，fixed 后从 top 算起就会超出视口 60px，\n     底部（下载卡片 / 备案）看不见、也滚不到。这里改成\"视口高 - top\"，\n     内部内容超出时由 overflow 滚动补齐。 */\n  height: calc(100vh - var(--dyc-nav-top, 60px)) !important;\n  box-sizing: border-box !important;\n  width: var(--dyc-nav-w, 180px) !important;\n  min-width: 0 !important;\n  max-width: none !important;\n  /* 只压住页面内容（实测播放器 z-index 为 11），不能用 2147482800 ——\n     那样会把抖音自己的设置面板 / 弹窗一起盖住，表现为\"抽屉打开后设置项点不到\"。 */\n  z-index: 100 !important;\n  overflow-x: hidden !important;\n  overflow-y: auto !important;\n  /* 底部按钮（设置 / 反馈 …）原来紧贴视口下沿，只剩 6px，\n     窗口未最大化或任务栏自动隐藏时会被压住点不到。这里留出呼吸空间。 */\n  padding-bottom: 14px !important;\n  background: var(--dyc-nav-bg, #161823);\n  box-shadow: 2px 0 16px rgba(0, 0, 0, .45);\n  transform: translateX(-100%);\n  opacity: 0;\n  visibility: hidden;\n  transition: transform .24s cubic-bezier(.4, 0, .2, 1), opacity .22s ease, visibility .24s;\n}\nhtml.dyc-nav-drawer #douyin-navigation:hover,\nhtml.dyc-nav-drawer:has(.dyc-nav-zone:hover) #douyin-navigation {\n  transform: translateX(0);\n  opacity: 1;\n  visibility: visible;\n}\nhtml.dyc-nav-drawer .dyc-nav-zone {\n  position: fixed;\n  left: 0;\n  top: 0;\n  bottom: 0;\n  width: 12px;\n  z-index: 99;\n  background: transparent;\n}\n\n/* 备案与工具栏共用固定底板，让左侧氛围画布直接透出。 */\n#douyin-navigation[data-dyc-ambient=\"side\"] :has(> [data-e2e=\"nav-compliance-summary\"]) {\n  background: transparent !important;\n}\n\n/* 逐项保留：JS 只给\"要隐藏的入口行\"打标记，保留项（例如「我的」）不受影响 */\n#douyin-navigation [data-dyc-nav-hide] {\n  display: none !important;\n}\n\n/* 「AI 抖音」入口无条件隐藏：不参与逐项保留，三种导航模式下都不显示。\n * 用独立属性，避免 clearMarks() 清理逐项标记时把它一起摘掉。 */\n#douyin-navigation [data-dyc-nav-force] {\n  display: none !important;\n}\n\n/* ========== 2. 视频浮层：左下文案 + 右侧互动栏 ========== */\n/* 过渡只加在需要淡入淡出的元素上 */\nhtml.dyc-player .video-info-detail,\nhtml.dyc-player [data-e2e=\"video-player-digg\"],\nhtml.dyc-player [data-e2e=\"feed-comment-icon\"],\nhtml.dyc-player [data-e2e=\"video-player-collect\"],\nhtml.dyc-player [data-e2e=\"video-player-share\"],\nhtml.dyc-player .xgplayer-controls,\nhtml.dyc-player .douyin-player-controls,\nhtml.dyc-player .slider-video [data-e2e*=\"avatar\"],\nhtml.dyc-player .slider-video [data-e2e*=\"follow\"],\nhtml.dyc-player .slider-video > *,\nhtml.dyc-player [data-dyc-ui],\nhtml.dyc-player [data-e2e=\"video-play-more\"],\nhtml.dyc-player :has(+ [data-e2e=\"video-play-more\"]) {\n  transition: opacity 0.18s ease !important;\n}\n\n/* 「某某 推荐」这类卡片要求跟信息同步，不要额外的淡入淡出/动画，避免慢半拍 */\nhtml.dyc-player [data-dyc-instant],\nhtml.dyc-player [data-dyc-instant] * {\n  transition: none !important;\n  animation: none !important;\n}\n\n/* 需要自动隐藏的浮层，下面几组规则互相兜底：\n *   ① 播放卡片里\"不含 video 的直接子层\"（浮层一般挂在卡片这一层；含 video 的是播放器，绝不能动）；\n *   ② 左下文案 .video-info-detail；\n *   ③ 右侧互动按钮本身（按 data-e2e 定位，类名被哈希化也不受影响）；\n *   ④ 作者头像 / 关注按钮（评论输入框里的头像排除在外）；\n *   ⑤ 底部播放控制条（含最右侧的省略号）——抖音自己要等 5~8 秒才收，这里统一到 2 秒；\n *   ⑥ JS 精确标记过的 [data-dyc-ui]；\n *   ⑦ 互动栏末尾的「更多」省略号，以及紧跟它前面的「听抖音」按钮。\n *      这两个挂在互动栏最底部，类名全是哈希；点赞等按钮有静态规则兜底，\n *      它们没有，所以这里按 data-e2e 和相邻关系直接命中，不依赖 JS 标记。\n * 评论区是用户手动开关的，用 [data-e2e=\"comment-list\"] 从①里排除掉。 */\nhtml.dyc-player:not(.dyc-ui-on) .slider-video > *:not(:has(video)):not([data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard, #relatedVideoCard, #chapterVideoCard, [class*=\"LookModalFrame\"]):not(:has([data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard, [class*=\"LookModalFrame\"], [data-e2e=\"comment-list\"], [data-e2e*=\"comment-panel\"], [class*=\"comment-list\"], [class*=\"comment-panel\"])):not([class*=\"basePlayerContainer\"]):not([class*=\"playerContainer\"]):not([class*=\"xgplayer\"]),\nhtml.dyc-player:not(.dyc-ui-on) .video-info-detail,\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"video-player-digg\"],\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"feed-comment-icon\"],\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"video-player-collect\"],\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"video-player-share\"],\nhtml.dyc-player:not(.dyc-ui-on) .slider-video :not([data-e2e*=\"comment\"]) [data-e2e*=\"avatar\"],\nhtml.dyc-player:not(.dyc-ui-on) .slider-video :not([data-e2e*=\"comment\"]) [data-e2e*=\"follow\"],\nhtml.dyc-player:not(.dyc-ui-on) .xgplayer-controls,\nhtml.dyc-player:not(.dyc-ui-on) .douyin-player-controls,\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"video-play-more\"],\nhtml.dyc-player:not(.dyc-ui-on) :has(+ [data-e2e=\"video-play-more\"]),\nhtml.dyc-player:not(.dyc-ui-on) [data-dyc-ui] {\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* 播放器自带的「共 N 人推荐」条（.xgplayer-recommend-tag）：\n * 容器类名是稳定的，内部文案会随指针悬停切成「点击推荐」之类，按容器整条收起最稳。\n * 它与上面的 JS 标记互为兜底：标记没赶上（换片较晚渲染）时，这条 CSS 仍然生效。 */\nhtml.dyc-player:not(.dyc-ui-on) [class*=\"recommend-tag\"] {\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* 分享 / 更多 面板弹出时，它所在的互动栏容器必须恢复可见可点。\n * 抖音把分享面板挂在 50px 宽的互动栏容器里，浮层收起时整条 opacity:0 +\n * pointer-events:none，面板会跟着一起隐藏，底部「复制链接 / 保存本地」命中测试\n * 落到外层 xgplayer-video-info-wrap 上（真机复现：按钮 rect 正确但点不到）。\n * opacity 是组效果，所以由 main.js 精确定位\"被隐藏的那一层\"并打这个属性。 */\nhtml.dyc-player:not(.dyc-ui-on) [data-dyc-panel-keep],\nhtml.dyc-player [data-dyc-panel-keep] {\n  opacity: 1 !important;\n  pointer-events: auto !important;\n}\n\n/* 分享面板打开期间让开底部控制条。\n * 真机截图（2026-12）：隐藏「更多」后分享面板会落到控制条所在的一行，\n * 面板底部的「复制链接 / 下载」被控制条盖住、点不到；把控制条临时收起最稳，\n * 面板关闭（main.js 的 syncSharePanel 收回）后控制条自动回来。\n * 真机（2026-12）又发现：只给 .douyin-player-controls 设 pointer-events:none 不够 ——\n * 里面的 .douyin-player-controls-left / -right 自己写了 pointer-events:auto，\n * 透明的控制条仍然能命中：鼠标移到「复制链接」上实际 hover 到的是控制条上的设置项\n * （elementFromPoint 命中 douyin-player-setting-title），面板会被抖音直接关掉。\n * 所以连所有后代一起禁用命中。 */\nhtml.dyc-panel-open .xgplayer-controls,\nhtml.dyc-panel-open .douyin-player-controls,\nhtml.dyc-panel-open .xgplayer-controls *,\nhtml.dyc-panel-open .douyin-player-controls * {\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* ========== 3. 顶栏多余图标 ========== */\n[data-dyc-hide] {\n  display: none !important;\n}\n\n/* 左下角「游戏 XX · 评分高达 9.1」推广卡：独立开关（hideGame），\n * 不参与浮层显隐 —— 即使关掉「浮层自动隐藏」，这张卡也照常隐藏。 */\n[data-dyc-game] {\n  display: none !important;\n}\n\n/* 头像旁 / 右侧的直播预览小窗（实测 166×296）：只闪几秒又出现，直接隐藏。\n * 只由 JS 打到小尺寸 [data-e2e=\"feed-live\"] 容器上，全屏直播不走这里。\n * 用 opacity 而不是 display:none —— 抖音会复用这个容器放大成全屏直播间，\n * 保留布局才能继续量到尺寸，一旦变大立刻恢复显示。 */\n[data-dyc-mini-hide] {\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* ========== 4. 清晰度弹层：脚本切换档位时临时展开 ========== */\n/* 抖音的档位列表只在真实鼠标悬停时才显示，合成事件打不开。\n * 因此脚本先给组件加 .dyc-open：整条链强制 display/visibility/pointer-events，\n * 保证每个档位都有真实的屏幕坐标（否则 getBoundingClientRect 全为 0，点不到），\n * 同时把透明度压到 0.01（肉眼不可见），点完立即移除。\n * 新版组件类名是 douyin-player-playclarity-setting，旧版是 xgplayer-playclarity-setting，\n * 两者都以 playclarity-setting 结尾，用属性选择器一并覆盖。 */\nhtml.dyc-player [class*=\"playclarity-setting\"].dyc-open,\nhtml.dyc-player [class*=\"playclarity-setting\"].dyc-open .gear,\nhtml.dyc-player [class*=\"playclarity-setting\"].dyc-open .virtual {\n  display: block !important;\n  visibility: visible !important;\n  pointer-events: auto !important;\n  opacity: 0.01 !important;\n  height: auto !important;\n  max-height: none !important;\n  overflow: visible !important;\n  z-index: 2147483000 !important;\n}\n\nhtml.dyc-player [class*=\"playclarity-setting\"].dyc-open * {\n  visibility: visible !important;\n  pointer-events: auto !important;\n}\n\n/* ========== 5. 视频底部进度细线 ========== */\n/* 线条挂在播放器根节点（.xgplayer / .douyin-player）里贴底，随播放器缩放、开评论、全屏自动对齐。\n * 默认不显示，只有 html.dyc-progress-on 时才出现；直播 / 时长未知时由 JS 打 data-dyc-unknown 隐藏。\n * 填充部分由 progress.js 按播放位置更新缩放动画（合成层，不触发重排）。 */\nhtml.dyc-player.dyc-progress-on .dyc-progress {\n  display: block;\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: 3px;\n  z-index: 2147482000;\n  pointer-events: none;\n  background: rgba(255, 255, 255, .16);\n  box-shadow: 0 0 6px rgba(0, 0, 0, .22);\n}\n\nhtml.dyc-player.dyc-progress-on .dyc-progress-fill {\n  position: absolute;\n  inset: 0;\n  transform-origin: 0 50%;\n  will-change: transform;\n  transform: scaleX(0);\n  background: var(--dyc-progress-color, #fe2c55);\n}\n\n/* 进度条与视频信息\"相对\"显隐：\n *   信息显示时（原生控制条自带进度）-> 隐藏自绘线条，避免重复；\n *   信息收起后（原生控制条也收起）-> 显示自绘线条，保证画面上始终有进度指示。 */\nhtml.dyc-player .dyc-progress {\n  transition: opacity .18s ease;\n}\n\nhtml.dyc-player.dyc-ui-on .dyc-progress {\n  opacity: 0 !important;\n}\n\n/* 「控制条」开关打开后，原生控制条（含它自带的进度）被整条隐藏，\n * 此时自绘进度线不再有重复问题：无论浮层开没开（dyc-ui-on 是否常驻），\n * 都要常显在画面底部，否则关掉浮层后底部就完全没有进度指示了。 */\nhtml.dyc-player.dyc-progress-on.dyc-h-controls .dyc-progress {\n  opacity: 1 !important;\n}\n\n/* 直播 / MSE 流拿不到 duration：整条隐藏，而不是一直停在 0 */\nhtml.dyc-player.dyc-progress-on .dyc-progress[data-dyc-unknown] {\n  display: none;\n}\n\n/* ========== 6. 直播 / 广告 ========== */\n/* 不在这里做视觉处理：命中后由 JS 直接切下一条。\n * 删除卡片节点会破坏抖音的滚动吸附与虚拟列表，那才是刷视频卡顿的根源。 */\n\n/* ========== 7. 直播间精简 ========== */\n/* 只隐藏 js/live.js 打上标记的区域（礼物栏 / 榜单入口 / 观众榜），\n * 保留画面、主播信息条、聊天区与播放器控制。用 display:none 让布局真正塌陷。 */\nhtml.dyc-live [data-dyc-live-hide] {\n  display: none !important;\n}\n\n/* ========== 8. 推荐视频页 · 页面元素开关 ========== */\n/* 全部由 popup 的「页面元素」控制：html 上挂 dyc-h-<key> 时才隐藏。\n * 只做视觉隐藏（display:none），不删除节点、不拦截事件，\n * 因此播放、切条、评论、点赞等实际功能不受影响；关掉开关立即恢复。 */\n\n/* 顶栏整条：实测主顶栏是页面里唯一的 header */\nhtml.dyc-h-topbar header {\n  display: none !important;\n}\n\n/* 隐藏顶栏只隐藏 header，不再上移 / 撑高播放器。\n * 之前用 top:-56 + height:100vh 想把顶栏占掉的 56px 视觉上补回来，\n * 但播放卡片（video_xxx sliderVideo）自带 overflow:hidden，且整条路由从 y=56 开始，\n * 上移的 56px 与拉高的 67px 都被裁掉 —— 视频按容器重新 contain/放大，\n * 表现为\"画面变大、上下内容显示不全\"。保持原生位置与高度最稳：画面完整，\n * 顶栏位置留一条背景色，不再出现裁切。 */\n/* 横向铺满只跟随「整条隐藏 / 抽屉」：这两种模式把左侧导航整个拿掉了，\n * 抖音不会自己重算，必须接管宽度；同时松手后箭头仍独立于互动栏。\n * 右侧固定留出 68px（--dyc-arrow-gap）给抖音原生的上下切换箭头：\n * 拉到满 100vw 会把互动栏推到视口最右缘，和箭头完全重叠（实测两者都在\n * 1996~2032）。留出这 68px 后，画面仍比原生宽 160px，箭头保持原生的画面外位置。 */\n/* 只对推荐流（html.dyc-feed）铺满。搜索页 / 详情页的播放器是抖音自己居中的\n * 单张卡片（实测 2048 视口下 x=246、宽 1980），强行改成 100vw 会让右缘超出视口\n * 178px，互动栏整个跑到屏幕外；开评论时 dyc-cm 撤销铺满、关评论后恢复，\n * 看起来就是\"关掉评论区画面右移\"。 */\nhtml.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .slider-video,\nhtml.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .slider-video {\n  width: calc(100vw - var(--dyc-arrow-gap, 68px)) !important;\n  max-width: none !important;\n}\n/* 抖音的 swiper 用的是\"每屏宽 = 视口 - 导航宽\"的固定计算，\n * 隐藏导航后它不会重算，画面就停在 x=160。这里把实测偏移量写成变量，\n * 让播放器左移同样的距离，效果等同于刷新后的布局。 */\nhtml.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .slider-video,\nhtml.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .slider-video {\n  left: calc(-1 * var(--dyc-sx, 0px)) !important;\n}\n/* 自定义保留 / 保持原样：保持抖音原生宽度（「视口 - 导航 - 68」），\n * 不再向右补满。补满会把右侧互动栏推到视口最右缘，正好压住抖音原生的\n * 上下切换箭头（实测补满后互动栏 1982~2032、箭头 1996~2032）。\n * 原生宽度下互动栏在 1914~1964，箭头独立显示在画面外，与官方一致。 */\n/* 评论面板打开时（html.dyc-cm）临时取消铺满：铺满状态下抖音会按 100vw 的播放器\n * 右缘定位面板，面板整个落到视口外（表现为\"打不开评论\"）。取消铺满后回到原生\n * 1980 宽，抖音自己会把视频缩到面板左侧（实测 1414 + 面板 566），不干预最稳。 */\n\n\n/* 评论区打开时，播放器必须整体缩到面板左侧，否则画面被面板压住。\n * <video> 常被抖音写成 100vw 的内联宽度，只夹容器不够，这里一并夹住；\n * 互动栏是 absolute right:0 挂在 basePlayerContainer 上，\n * base 缩窄后它会自动跟到视频右缘。 */\nhtml.dyc-cm [class*=\"basePlayerContainer\"] {\n  width: 100% !important;\n  max-width: 100% !important;\n  left: auto !important;\n}\nhtml.dyc-cm video {\n  max-width: 100% !important;\n}\n\n/* 私信 / 消息抽屉打开（html.dyc-im）：抖音只把约 356px 的 <aside> 浮在视频上，\n * 视频照旧按全宽渲染，右缘被压住两百多像素 —— 和评论区完全不同（评论面板是\n * 抖音自己布局的一部分，它会自己把视频缩窄）。这里照评论区的做法自己让位：\n * 卡片 / 播放器 / swiper slide 一起缩到「视口 - 箭头留白 - 面板宽」，视频左对齐。\n * 面板宽度由 main.js 实测后写进 --dyc-im-w，面板收起（宽度变 0）时整组失效。 */\n/* 注意优先级：上面的铺满规则（html.dyc-feed.dyc-nav-*:not(.dyc-cm)）同样是 4 个\n * class + 1 个 !important，所以这里再带上 .dyc-player 提到 5 个，才能稳赢它。 */\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) .slider-video,\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) .xgplayer,\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) .xg-video-container,\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) [class*=\"dySwiperSlide\"] {\n  width: calc(100vw - var(--dyc-arrow-gap, 68px) - var(--dyc-im-w, 0px)) !important;\n  max-width: none !important;\n}\n\n/* 卡片缩窄后播放器内部不会自己重算：basePlayerContainer 与 <video> 常被写成 100vw\n * 的内联宽度，不一起夹住就会「卡片窄了、画面没窄」，右侧被 overflow 裁掉，\n * 互动栏（absolute right:0 挂在 base 上）还会跑到卡片外面。 */\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) [class*=\"basePlayerContainer\"] {\n  width: 100% !important;\n  max-width: 100% !important;\n  left: auto !important;\n}\n\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) video {\n  width: 100% !important;\n  max-width: 100% !important;\n}\n\n/* 窄窗口（真机 620~700 实测）：抖音给播放器卡片 428px 的最小宽度，评论面板固定 300px，\n * 两者相加 728px，视口小于这个数时面板右缘被裁，右上角的关闭 × 与顶部按钮看不见。\n * 这里只夹上限（不用 width 强制），抖音已经把卡片缩小的时候不覆盖它；\n * 面板本身由 main.js 的 fitCmPanel() 平移到视口内。 */\n@media (max-width: 779px) {\n  html.dyc-cm:not(.dyc-feed) .slider-video {\n    max-width: calc(100vw - 300px) !important;\n  }\n}\nhtml.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .xgplayer,\nhtml.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .xg-video-container,\nhtml.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .xgplayer,\nhtml.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .xg-video-container {\n  width: calc(100vw - var(--dyc-arrow-gap, 68px)) !important;\n  max-width: none !important;\n}\nhtml.dyc-feed.dyc-nav-hidden:not(.dyc-cm) [class*=\"dySwiperSlide\"],\nhtml.dyc-feed.dyc-nav-drawer:not(.dyc-cm) [class*=\"dySwiperSlide\"] {\n  width: calc(100vw - var(--dyc-arrow-gap, 68px)) !important;\n  max-width: none !important;\n  overflow: visible !important;\n}\n/* 播放器默认带圆角，铺满后四角会露出页面底色（浅色主题下是白角） */\nhtml.dyc-feed.dyc-nav-hidden .slider-video,\nhtml.dyc-feed.dyc-nav-hidden .xgplayer,\nhtml.dyc-feed.dyc-nav-hidden .xg-video-container,\nhtml.dyc-feed.dyc-nav-hidden [class*=\"dySwiperSlide\"],\nhtml.dyc-feed.dyc-nav-drawer .slider-video,\nhtml.dyc-feed.dyc-nav-drawer .xgplayer,\nhtml.dyc-feed.dyc-nav-drawer .xg-video-container,\nhtml.dyc-feed.dyc-nav-drawer [class*=\"dySwiperSlide\"] {\n  border-radius: 0 !important;\n}\n\n/* 上下切换箭头不做任何位置接管：保持抖音原生位置、原生显隐与结构，\n * 面板里只提供「切换箭头」隐藏开关（见下方 dyc-h-arrows 规则）。 */\n\n/* 顶栏搜索框：隐藏但保留占位（opacity 而不是 display:none）。\n * 用 display:none 会让顶栏塌成一条细线，压缩整个头部的间距；\n * 保留盒子高度、只把内容透明化并禁用点击，视觉上等于消失。\n * 勾「顶栏」时整条 header 消失，这个开关同时变灰（popup 里联动）。 */\nhtml.dyc-h-search [data-e2e=\"searchbar-input\"],\nhtml.dyc-h-search [data-e2e=\"searchbar-button\"],\nhtml.dyc-h-search [data-dyc-wrap=\"search\"] {\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* 左下作者：头像 / 昵称 / 时间 / 关注 */\nhtml.dyc-h-author .account {\n  display: none !important;\n}\n\n/* 左下标题与话题，以及「作者声明」那一行 */\nhtml.dyc-h-desc [data-e2e=\"video-desc\"],\nhtml.dyc-h-desc .d4U78Bp2 {\n  display: none !important;\n}\n\n/* 左下商品 / 购物卡（不同版本类名不同，按 data-e2e 与常见类名兜底） */\nhtml.dyc-h-product [data-e2e*=\"product\" i],\nhtml.dyc-h-product [data-e2e*=\"shop\" i],\nhtml.dyc-h-product [data-e2e*=\"goods\" i],\nhtml.dyc-h-product [class*=\"product-card\" i],\nhtml.dyc-h-product [class*=\"shop-card\" i] {\n  display: none !important;\n}\n\n/* 右侧互动栏逐项开关。实测每条按钮外面还包了一层不带 class 的 div，\n * 那才是 flex column 的真实子项；只隐藏里面的 data-e2e 元素，外层仍占位，\n * 下面的项就不会上移。所以这里用 :has(> …) 精确命中\"直接父级\"，\n * 隐藏后 flex 会自动把其余项排上来，中间不留空。 */\n/* 互动栏单项隐藏：全部由 JS 打 [data-dyc-rail-hide] 标记。\n * 不能再按「含某个按钮的 div」上溯 —— 收藏、更多、听抖音在部分版本里\n * 直接挂在整条互动栏下面，上溯会把右边全部藏掉。 */\n[data-dyc-rail-hide] {\n  display: none !important;\n}\n\n/* 兜底：万一某版结构没有外层包装，直接隐藏元素本身。\n * 「更多」和「听抖音」就挂在互动栏同一层，所以只能隐藏自身，\n * 用 :has 上溯会命中整条互动栏，把右边全部藏掉。 */\nhtml.dyc-h-digg [data-e2e=\"video-player-digg\"],\nhtml.dyc-h-comment [data-e2e=\"feed-comment-icon\"],\nhtml.dyc-h-collect [data-e2e=\"video-player-collect\"],\nhtml.dyc-h-share [data-e2e=\"video-player-share\"],\nhtml.dyc-h-more [data-e2e=\"video-play-more\"],\nhtml.dyc-h-music [data-dyc-wrap=\"music\"],\nhtml.dyc-h-avatar .slider-video :not([data-e2e*=\"comment\"]) [data-e2e*=\"avatar\"],\nhtml.dyc-h-avatar .slider-video :not([data-e2e*=\"comment\"]) [data-e2e*=\"follow\"] {\n  display: none !important;\n}\n\n/* 头像上方的 AI 入口。真实结构（Firefox DevTools 实测，2026-12）：\n * .slider-video > … > div.G3RBOn14.ai-douyin-entry[aria-describedby][data-popupid] > svg.qwWZ7wks，\n * 入口自身就是互动栏的弹性项目，只折叠它（及旧结构里只包着它的弹层容器），保留互动栏。 */\nhtml.dyc-h-aiEntry .slider-video .ai-douyin-entry,\nhtml.dyc-h-aiEntry .slider-video [data-popupid]:has(> .ai-douyin-entry:only-child) {\n  display: none !important;\n}\n\n/* 「共 N 人推荐」 */\nhtml.dyc-h-recommend [class*=\"recommend-tag\"] {\n  display: none !important;\n}\n\n/* 底部播放控制条（含倍速 / 清屏 / 清晰度 / 音量 / 全屏） */\nhtml.dyc-h-controls .xgplayer-controls,\nhtml.dyc-h-controls .douyin-player-controls,\nhtml.dyc-h-controls .xg-inner-controls {\n  display: none !important;\n}\n\n/* 播放器原生进度条 */\nhtml.dyc-h-progress .xgplayer-progress,\nhtml.dyc-h-progress [class*=\"xgplayer-progress\"],\nhtml.dyc-h-progress [class*=\"mini-progress\"] {\n  display: none !important;\n}\n\n/* 好友视频的关闭键和搜索框挂在弹层的兄弟节点。只淡化各自的固定定位层，保留原有层级。 */\nhtml.dyc-player [data-dyc-friend-head] > div:first-child,\nhtml.dyc-player [data-dyc-friend-head] div:has(> div > input[data-e2e=\"searchbar-input\"]) {\n  transition: opacity .18s ease !important;\n}\nhtml.dyc-player:not(.dyc-ui-on) [data-dyc-friend-head]:not(:focus-within) > div:first-child,\nhtml.dyc-player:not(.dyc-ui-on) [data-dyc-friend-head]:not(:focus-within) div:has(> div > input[data-e2e=\"searchbar-input\"]) {\n  opacity: 0 !important;\n}\nhtml.dyc-player:not(.dyc-ui-on) [data-dyc-friend-head]:not(:focus-within) * {\n  pointer-events: none !important;\n}\n\n/* 好友视频弹层的翻页控件位于播放器内，随浮层收起，避免透明按钮拦截点击。 */\nhtml.dyc-player [data-e2e=\"modal-video-container\"]:has(#layoutSideCard [data-e2e=\"im-dialog\"]) .xgplayer-playswitch {\n  transition: opacity 0.18s ease !important;\n}\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"modal-video-container\"]:has(#layoutSideCard [data-e2e=\"im-dialog\"]) .xgplayer-playswitch {\n  opacity: 0 !important;\n}\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"modal-video-container\"]:has(#layoutSideCard [data-e2e=\"im-dialog\"]) .xgplayer-playswitch,\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"modal-video-container\"]:has(#layoutSideCard [data-e2e=\"im-dialog\"]) .xgplayer-playswitch * {\n  pointer-events: none !important;\n}\nhtml.dyc-h-arrows [data-e2e=\"modal-video-container\"]:has(#layoutSideCard [data-e2e=\"im-dialog\"]) .xgplayer-playswitch {\n  display: none !important;\n}\n\n/* 左右切换箭头：外层那个带边框 / 圆角的空框由 JS 打标记一起隐藏，\n * 只藏箭头本身会留下一个方框（实测 x≈1996 处 36×40 的箭头包在更大的圆角容器里）。 */\nhtml.dyc-h-arrows [data-e2e^=\"video-switch-\"],\nhtml.dyc-h-arrows [data-dyc-wrap=\"arrows\"] {\n  display: none !important;\n}\n\n/* 评论入口：隐藏右侧评论按钮（入口）。已打开的评论面板与底部输入框不动 ——\n * 评论功能本身不受影响，仍可正常查看与发表评论。 */\nhtml.dyc-h-comment [data-e2e=\"feed-comment-icon\"] {\n  display: none !important;\n}\n\n/* 关闭控制条后，把文案/作者与右侧互动栏一起下沉 48px（原控制条高度），\n * 填上腾出来的底部空间。不改播放器高度 —— 之前用 height:100% 补齐会把\n * 卡片一路撑到 927（视口 938，卡片从 56 起 → 底边 983 已超出视口 45px），\n * 文案与最后一行话题会被挤出屏幕。 */\nhtml.dyc-h-controls .player-position-box-bottom {\n  top: auto !important;\n  bottom: 0 !important;\n}\n\n/* 隐藏标题 / 作者 / 控制条（或浮层自动收起）后，把控制条占用的底部 48px 让给画面：\n * 抖音的 .xg-video-container 默认 bottom:48px（实测详情页/信息流播放器都一样），\n * 控制条隐藏后这一截会变成一条空白。这里把容器拉到播放器底部。\n * 画面比容器更宽（上下有黑边）时，JS 会给 html 加 dyc-vcover，用 cover 裁两侧填满；\n * 竖屏 / 4:3 这类比容器更高的视频继续 contain，只放大到占满高度，不裁切主体。 */\nhtml.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container,\nhtml.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) .xg-video-container {\n  bottom: 0 !important;\n}\n\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container video,\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .xg-video-container video {\n  object-fit: cover !important;\n}\n\n/* 兜底：新版 .douyin-player / 其他播放器变体的视频容器类名可能不是 .xg-video-container。\n * 直接把\"播放器根节点下、包含 video 的直接子层\"拉到底（同样只在隐藏 / 浮层收起时）。 */\nhtml.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xgplayer > :has(video),\nhtml.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .douyin-player > :has(video),\nhtml.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) [class*=\"basePlayerContainer\"] > :has(video),\nhtml.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) .xgplayer > :has(video),\nhtml.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) .douyin-player > :has(video),\nhtml.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) [class*=\"basePlayerContainer\"] > :has(video) {\n  bottom: 0 !important;\n}\n\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xgplayer > :has(video) video,\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .douyin-player > :has(video) video,\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) [class*=\"basePlayerContainer\"] > :has(video) video,\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .xgplayer > :has(video) video,\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .douyin-player > :has(video) video,\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) [class*=\"basePlayerContainer\"] > :has(video) video {\n  object-fit: cover !important;\n}\n\n/* 右侧评论占用宽度时优先保留完整画面。保留 vcover 判定，关评论即恢复。 */\nhtml.dyc-player:not(.dyc-live-video).dyc-cm.dyc-fit-on-comment.dyc-vfill .xg-video-container video,\nhtml.dyc-player:not(.dyc-live-video).dyc-cm.dyc-fit-on-comment.dyc-vfill :is(.xgplayer, .douyin-player, [class*=\"basePlayerContainer\"]) > :has(video) video {\n  object-fit: contain !important;\n}\n\n/* 文案下方的 AI 按钮（同一行两个胶囊）：\n *   read  = 延伸阅读 / 相关搜索（文案随视频变化，部分视频才有）；\n *   recog = 「识别画面」（大部分视频都有）；\n *   row   = 两个开关都勾时整行收掉，避免只藏子按钮留下一条 48px 空行。\n * 没有稳定的 data-e2e，标记全部由 overlay.js 按几何位置 + 文案打。 */\nhtml.dyc-h-ai [data-dyc-ai-hide=\"read\"],\nhtml.dyc-h-aiRecog [data-dyc-ai-hide=\"recog\"],\nhtml.dyc-h-ai [data-dyc-ai-hide=\"row\"],\nhtml.dyc-h-aiRecog [data-dyc-ai-hide=\"row\"] {\n  display: none !important;\n}\n\n/* 上面那组依赖 JS 事后打标记，按钮会先渲染出来、下一拍才消失（用户看到\"闪一下\"）。\n * 这里补一组纯 CSS 的结构兜底，让按钮在第一次绘制前就不显示：\n * 真机结构是 [data-e2e=\"video-info\"] > div > [作者行, .title, AI 按钮行, …]，\n * AI 行紧跟在标题后面（.title + div），行内每个胶囊都是一个直接子 div。\n *   · 两个都勾：整行收掉；\n *   · 只勾延伸阅读：只在行内有两个按钮时收第一个（单按钮时那个是「识别画面」）；\n *   · 只勾识别画面：收行内最后一个（只有一个时它就是识别画面）。\n * JS 标记继续保留，结构变化（类名 / 层级调整）时兜底。 */\nhtml.dyc-h-ai.dyc-h-aiRecog [data-e2e=\"video-info\"] .title + div:has(> div) {\n  display: none !important;\n}\n\nhtml.dyc-h-ai:not(.dyc-h-aiRecog) [data-e2e=\"video-info\"] .title + div > div:first-child:has(+ div) {\n  display: none !important;\n}\n\nhtml.dyc-h-aiRecog:not(.dyc-h-ai) [data-e2e=\"video-info\"] .title + div > div:last-child {\n  display: none !important;\n}\n\n/* 长评论列表只延迟屏外行的渲染。保留浏览器测得的高度，悬停和键盘操作时允许菜单溢出。 */\nhtml.dyc-player [data-e2e=\"comment-list\"] > div:has(> [data-e2e=\"comment-item\"]):not(:hover):not(:focus-within) {\n  content-visibility: auto;\n  contain-intrinsic-block-size: auto 160px;\n}\n\n/* 评论区顶部：AI / TA的作品 / 评论 / 合集 / 相关推荐 / 热点 / 大家都在搜\n * 每个元素各自独立开关（右上角关闭按钮始终保留）。\n * tab 的文案与顺序会变（AI 那个只有图标），所以由 JS 按文案打 data-dyc-cm-tab。 */\nhtml.dyc-h-cmsearch [class*=\"comment-header-with\"] {\n  display: none !important;\n}\nhtml.dyc-h-cmai [data-dyc-cm-tab=\"cmai\"],\nhtml.dyc-h-cmworks [data-dyc-cm-tab=\"cmworks\"],\nhtml.dyc-h-cmcomment [data-dyc-cm-tab=\"cmcomment\"],\nhtml.dyc-h-cmmix [data-dyc-cm-tab=\"cmmix\"],\nhtml.dyc-h-cmrec [data-dyc-cm-tab=\"cmrec\"],\nhtml.dyc-h-cmhot [data-dyc-cm-tab=\"cmhot\"],\nhtml.dyc-h-cmall [data-dyc-cm-tab=\"cmall\"] {\n  display: none !important;\n}\n/* 只有全部隐藏时才把整条顶部容器摘出文档流：评论列表随之上移贴顶，\n * 关闭按钮浮在面板右上角原位（右 8px、顶 12px，按实测缝隙补偿）。 */\nhtml.dyc-cm-allhidden div:has(> div > [role=\"tablist\"]) {\n  position: absolute !important;\n  top: 12px !important;\n  right: 8px !important;\n  width: auto !important;\n  height: auto !important;\n  min-height: 0 !important;\n  padding: 0 !important;\n  background: transparent !important;\n  z-index: 20 !important;\n}\n\n\n/* 独立背景层只放在选中的容器内部，不覆盖视频、控件或文字。 */\n[data-dyc-ambient] { isolation: isolate; }\n[data-dyc-amb-static] { position: relative !important; }\n/* 推荐页私信抽屉只透出外框和页面底色，保留气泡、搜索框和菜单。 */\naside[data-dyc-ambient=\"messages\"] :has([data-e2e=\"im-dialog\"]),\naside[data-dyc-ambient=\"messages\"] [data-e2e=\"im-dialog\"],\naside[data-dyc-ambient=\"messages\"] [data-e2e=\"im-dialog\"] :is(.imContainer, .StackLayoutpagespageRoot, .StackLayoutStackTitleBartitleBar) {\n  background-color: transparent !important;\n}\n/* 私信页按打开顺序叠放，透明背景下只显示最上层。返回时自动恢复上一层。 */\naside[data-dyc-ambient=\"messages\"] [data-e2e=\"im-dialog\"] .StackLayoutStackLayoutV2stackLayer:has(~ .StackLayoutStackLayoutV2stackLayer) {\n  visibility: hidden !important;\n  pointer-events: none !important;\n}\naside[data-dyc-ambient=\"messages\"] img.dyc-im-avatar {\n  display: block;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  border-radius: 50%;\n  pointer-events: none;\n}\n[data-dyc-ambient=\"bars\"] > video { background-color: transparent !important; }\n[data-dyc-ambient] > canvas.dyc-ambient-layer {\n  position: absolute !important;\n  inset: 0 !important;\n  width: 100% !important;\n  height: 100% !important;\n  z-index: -1 !important;\n  pointer-events: none !important;\n  border-radius: inherit;\n}\n\n/* 抽屉或隐藏导航时，顶栏仍保留左侧导航占位。背景和紧随 header 的原生渐变层一起向左延伸。 */\nhtml:is(.dyc-nav-drawer, .dyc-nav-hidden) #douyin-header [data-dyc-ambient=\"top\"] > canvas.dyc-ambient-layer,\nhtml:is(.dyc-nav-drawer, .dyc-nav-hidden) #douyin-header header[data-dyc-ambient=\"top\"] + div:empty:last-child {\n  pointer-events: none !important;\n  left: auto !important;\n  right: 0 !important;\n  width: 100vw !important;\n  max-width: none !important;\n}\n\n/* 好友视频弹层与底下的推荐流共用全局铺满类，避免竖屏视频误用底片的裁切比例。 */\nhtml.dyc-player.dyc-fit-on-comment [data-e2e=\"modal-video-container\"]:has(#layoutSideCard [data-e2e=\"im-dialog\"]) [data-e2e=\"feed-active-video\"] [data-dyc-ambient=\"bars\"] > video {\n  object-fit: contain !important;\n}\n\n/* 外层卡片也会裁剪子元素，内层播放器去圆角后仍需处理这一层。 */\nhtml.dyc-player [data-e2e=\"feed-active-video\"],\nhtml.dyc-player [data-e2e=\"feed-active-video\"] :is(.playerContainer, .slider-video, .basePlayerContainer, .xgplayer, .xg-video-container, video, [data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard),\nhtml.dyc-player [data-dyc-ambient=\"bars\"],\nhtml.dyc-player [data-dyc-ambient=\"bars\"] > video {\n  border-radius: 0 !important;\n}\n\n/* 精选弹层会把渐变直接画在文案外框上，即使子遮罩隐藏仍残留 16px 黑边。\n * 控制条收起或当前播放器使用氛围背景时清除两层渐变，保留进度与交互。 */\nhtml.dyc-player:is(.dyc-h-controls, :not(.dyc-ui-on)) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap),\nhtml.dyc-player :is(.xgplayer, .douyin-player, .slider-video):has([data-dyc-ambient=\"bars\"], [data-dyc-ambient=\"controls\"]) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap) {\n  background-image: none !important;\n}\nhtml.dyc-player :is(.xgplayer, .douyin-player, .slider-video):has([data-dyc-ambient=\"bars\"], [data-dyc-ambient=\"controls\"]) .video-info-detail {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);\n}\nhtml.dyc-player :is(.xgplayer, .douyin-player, .slider-video):has([data-dyc-ambient=\"bars\"], [data-dyc-ambient=\"controls\"]) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap) > .video-info-mask,\nhtml.dyc-player:is(.dyc-h-controls, :not(.dyc-ui-on)) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap) > .video-info-mask {\n  display: none !important;\n}\n\n/* 仅替换原生控制栏的黑色底板，保留轨道、缓存、进度、拖动及悬停预览。 */\nhtml.dyc-player :is(.xgplayer, .douyin-player, .slider-video) :is(.xgplayer-controls, .douyin-player-controls, xg-controls)[data-dyc-ambient=\"controls\"],\nhtml.dyc-player [data-dyc-ambient=\"controls\"] {\n  background: transparent !important;\n  box-shadow: none !important;\n}\nhtml.dyc-player [data-dyc-ambient=\"controls\"] :is(.xg-inner-controls, .douyin-player-controls) {\n  background: transparent !important;\n}\nhtml.dyc-player [data-dyc-ambient=\"controls\"] .xgplayer-progress-inner {\n  background-color: rgba(255, 255, 255, .28) !important;\n}\nhtml.dyc-player [data-dyc-ambient=\"controls\"] .xgplayer-progress-played {\n  background-color: rgba(255, 255, 255, .9) !important;\n}\n\n/* 原生按钮在非悬停时仅有 30% 不透明度，明亮背景下保留文字和图标对比。 */\nhtml.dyc-player [data-dyc-ambient=\"controls\"] :is(.xg-left-grid, .xg-right-grid) > xg-icon:not([aria-disabled=\"true\"]):not([disabled]):not(:hover) {\n  opacity: .92 !important;\n  text-shadow: 0 1px 3px rgba(0, 0, 0, .75);\n}\n\n/* 翻页按钮有时由播放器移到 slidelist 外，仍与推荐流共用页面背景。 */\n[data-dyc-ambient=\"comments\"] .comment-input-inner-container,\n[data-dyc-ambient=\"surround\"] .xgplayer-playswitch-tab,\n.parent-route-container:has(> [data-dyc-ambient=\"surround\"]) > .recommend-out-switch-btn .xgplayer-playswitch-tab {\n  background-color: rgba(12, 14, 24, .32) !important;\n  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);\n}\n[data-dyc-ambient=\"comments\"] .comment-input-inner-container:focus-within {\n  background-color: rgba(12, 14, 24, .48) !important;\n  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45);\n}\n[data-dyc-ambient=\"comments\"] .comment-input-linear-bg {\n  background-image: none !important;\n}\n[data-dyc-ambient=\"comments\"] .comment-input-inner-container .public-DraftEditorPlaceholder-inner {\n  color: rgba(255, 255, 255, .75) !important;\n}\nhtml[light] [data-dyc-ambient=\"comments\"] .comment-input-inner-container,\nhtml[light] [data-dyc-ambient=\"surround\"] .xgplayer-playswitch-tab,\nhtml[light] .parent-route-container:has(> [data-dyc-ambient=\"surround\"]) > .recommend-out-switch-btn .xgplayer-playswitch-tab {\n  background-color: rgba(255, 255, 255, .48) !important;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);\n}\nhtml[light] [data-dyc-ambient=\"comments\"] .comment-input-inner-container:focus-within {\n  background-color: rgba(255, 255, 255, .68) !important;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .32);\n}\nhtml[light] [data-dyc-ambient=\"comments\"] .comment-input-inner-container .public-DraftEditorPlaceholder-inner {\n  color: rgba(0, 0, 0, .65) !important;\n}\n\n/* AI 侧栏独立渲染，挂载容器、应用根和对话区各有一层不透明底色。\n * 仅处理通往对话区的背景层，保留答案高亮、图片和操作按钮。 */\n[data-dyc-ambient=\"comments\"] :has(.flower-chatbot-sidecard),\n[data-dyc-ambient=\"comments\"] .flower-chatbot-sidecard,\n[data-dyc-ambient=\"comments\"] .flower-chatbot-sidecard .flower-chat-panel {\n  background: transparent !important;\n}\n[data-dyc-ambient=\"comments\"] .flower-chatbot-sidecard .douyin-chat-input-container {\n  background-color: rgba(20, 22, 32, .44) !important;\n}\n[data-dyc-ambient=\"comments\"] .flower-chatbot-sidecard .round-answer {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);\n}\n");
+    if (typeof GM_addStyle === 'function') GM_addStyle("/* 抖音净播 v3.3.1\n * 全部视觉改动都在这一份静态 CSS 里完成：进入页面后运行时零成本。\n * 除左侧导航（dyc-nav-hidden / data-dyc-nav-hide）与顶栏精简（data-dyc-hide）外，\n * 其余规则都以 html.dyc-player 为前提：只要有播放器就生效（信息流、视频详情、影院、\n * 短剧、合集），不再限定\"只有刷视频页面\"。dyc-feed 保留为\"可切条\"的语义标记。\n * html.dyc-ui-on 由 JS 按鼠标状态切换：进入视频画面或在画面上移动即显示，\n * 停止移动 2 秒 / 移出画面 2 秒后移除，浮层随即淡出。\n */\n\n/* ========== 1. 左侧导航 ========== */\n/* 只动抖音自己的左侧导航容器，不能写 aside —— 私信抽屉等右侧面板也是 aside，\n * 整类隐藏会把它们一起藏掉，表现为\"点消息没反应\"。\n * 1.6.1 起支持三种模式：整条隐藏（dyc-nav-hidden）/ 逐项保留（data-dyc-nav-hide）/ 保持原样。 */\nhtml.dyc-nav-hidden #douyin-navigation {\n  display: none !important;\n}\n\n/* 抽屉模式：侧栏整条收起到左侧之外，只在左边缘留一条 12px 热区；\n   鼠标移到热区或侧栏上时滑出，移开自动缩回。\n   覆盖式：用 fixed 脱离文档流，主内容宽度不变 —— 侧栏滑出时视频不会跟着缩窄/重排，\n   只盖在画面上层。位置和宽度由 nav.js 写入 CSS 变量（--dyc-nav-top / -w / -bg）。 */\nhtml.dyc-nav-drawer #douyin-navigation {\n  position: fixed !important;\n  left: 0 !important;\n  top: var(--dyc-nav-top, 60px) !important;\n  bottom: auto !important;\n  /* 抖音给侧栏写了 height:100vh，fixed 后从 top 算起就会超出视口 60px，\n     底部（下载卡片 / 备案）看不见、也滚不到。这里改成\"视口高 - top\"，\n     内部内容超出时由 overflow 滚动补齐。 */\n  height: calc(100vh - var(--dyc-nav-top, 60px)) !important;\n  box-sizing: border-box !important;\n  width: var(--dyc-nav-w, 180px) !important;\n  min-width: 0 !important;\n  max-width: none !important;\n  /* 只压住页面内容（实测播放器 z-index 为 11），不能用 2147482800 ——\n     那样会把抖音自己的设置面板 / 弹窗一起盖住，表现为\"抽屉打开后设置项点不到\"。 */\n  z-index: 100 !important;\n  overflow-x: hidden !important;\n  overflow-y: auto !important;\n  /* 底部按钮（设置 / 反馈 …）原来紧贴视口下沿，只剩 6px，\n     窗口未最大化或任务栏自动隐藏时会被压住点不到。这里留出呼吸空间。 */\n  padding-bottom: 14px !important;\n  background: var(--dyc-nav-bg, #161823);\n  box-shadow: 2px 0 16px rgba(0, 0, 0, .45);\n  transform: translateX(-100%);\n  opacity: 0;\n  visibility: hidden;\n  transition: transform .24s cubic-bezier(.4, 0, .2, 1), opacity .22s ease, visibility .24s;\n}\nhtml.dyc-nav-drawer #douyin-navigation:hover,\nhtml.dyc-nav-drawer:has(.dyc-nav-zone:hover) #douyin-navigation {\n  transform: translateX(0);\n  opacity: 1;\n  visibility: visible;\n}\nhtml.dyc-nav-drawer .dyc-nav-zone {\n  position: fixed;\n  left: 0;\n  top: 0;\n  bottom: 0;\n  width: 12px;\n  z-index: 99;\n  background: transparent;\n}\n\n/* 备案与工具栏共用固定底板，让左侧氛围画布直接透出。 */\n#douyin-navigation[data-dyc-ambient=\"side\"] :has(> [data-e2e=\"nav-compliance-summary\"]) {\n  background: transparent !important;\n}\n\n/* 逐项保留：JS 只给\"要隐藏的入口行\"打标记，保留项（例如「我的」）不受影响 */\n#douyin-navigation [data-dyc-nav-hide] {\n  display: none !important;\n}\n\n/* 「AI 抖音」入口无条件隐藏：不参与逐项保留，三种导航模式下都不显示。\n * 用独立属性，避免 clearMarks() 清理逐项标记时把它一起摘掉。 */\n#douyin-navigation [data-dyc-nav-force] {\n  display: none !important;\n}\n\n/* ========== 2. 视频浮层：左下文案 + 右侧互动栏 ========== */\n/* 过渡只加在需要淡入淡出的元素上 */\nhtml.dyc-player .video-info-detail,\nhtml.dyc-player [data-e2e=\"video-player-digg\"],\nhtml.dyc-player [data-e2e=\"feed-comment-icon\"],\nhtml.dyc-player [data-e2e=\"video-player-collect\"],\nhtml.dyc-player [data-e2e=\"video-player-share\"],\nhtml.dyc-player .xgplayer-controls,\nhtml.dyc-player .douyin-player-controls,\nhtml.dyc-player .slider-video [data-e2e*=\"avatar\"],\nhtml.dyc-player .slider-video [data-e2e*=\"follow\"],\nhtml.dyc-player .slider-video > *,\nhtml.dyc-player [data-dyc-ui],\nhtml.dyc-player [data-e2e=\"video-play-more\"],\nhtml.dyc-player :has(+ [data-e2e=\"video-play-more\"]) {\n  transition: opacity 0.18s ease !important;\n}\n\n/* 「某某 推荐」这类卡片要求跟信息同步，不要额外的淡入淡出/动画，避免慢半拍 */\nhtml.dyc-player [data-dyc-instant],\nhtml.dyc-player [data-dyc-instant] * {\n  transition: none !important;\n  animation: none !important;\n}\n\n/* 需要自动隐藏的浮层，下面几组规则互相兜底：\n *   ① 播放卡片里\"不含 video 的直接子层\"（浮层一般挂在卡片这一层；含 video 的是播放器，绝不能动）；\n *   ② 左下文案 .video-info-detail；\n *   ③ 右侧互动按钮本身（按 data-e2e 定位，类名被哈希化也不受影响）；\n *   ④ 作者头像 / 关注按钮（评论输入框里的头像排除在外）；\n *   ⑤ 底部播放控制条（含最右侧的省略号）——抖音自己要等 5~8 秒才收，这里统一到 2 秒；\n *   ⑥ JS 精确标记过的 [data-dyc-ui]；\n *   ⑦ 互动栏末尾的「更多」省略号，以及紧跟它前面的「听抖音」按钮。\n *      这两个挂在互动栏最底部，类名全是哈希；点赞等按钮有静态规则兜底，\n *      它们没有，所以这里按 data-e2e 和相邻关系直接命中，不依赖 JS 标记。\n * 评论区是用户手动开关的，用 [data-e2e=\"comment-list\"] 从①里排除掉。 */\nhtml.dyc-player:not(.dyc-ui-on) .slider-video > *:not(:has(video)):not(.dyc-ambient-layer, [data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard, #relatedVideoCard, #chapterVideoCard, [class*=\"LookModalFrame\"]):not(:has([data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard, [class*=\"LookModalFrame\"], [data-e2e=\"comment-list\"], [data-e2e*=\"comment-panel\"], [class*=\"comment-list\"], [class*=\"comment-panel\"])):not([class*=\"basePlayerContainer\"]):not([class*=\"playerContainer\"]):not([class*=\"xgplayer\"]),\nhtml.dyc-player:not(.dyc-ui-on) .video-info-detail,\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"video-player-digg\"],\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"feed-comment-icon\"],\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"video-player-collect\"],\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"video-player-share\"],\nhtml.dyc-player:not(.dyc-ui-on) .slider-video :not([data-e2e*=\"comment\"]) [data-e2e*=\"avatar\"],\nhtml.dyc-player:not(.dyc-ui-on) .slider-video :not([data-e2e*=\"comment\"]) [data-e2e*=\"follow\"],\nhtml.dyc-player:not(.dyc-ui-on) .xgplayer-controls,\nhtml.dyc-player:not(.dyc-ui-on) .douyin-player-controls,\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"video-play-more\"],\nhtml.dyc-player:not(.dyc-ui-on) :has(+ [data-e2e=\"video-play-more\"]),\nhtml.dyc-player:not(.dyc-ui-on) [data-dyc-ui] {\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* 播放器自带的「共 N 人推荐」条（.xgplayer-recommend-tag）：\n * 容器类名是稳定的，内部文案会随指针悬停切成「点击推荐」之类，按容器整条收起最稳。\n * 它与上面的 JS 标记互为兜底：标记没赶上（换片较晚渲染）时，这条 CSS 仍然生效。 */\nhtml.dyc-player:not(.dyc-ui-on) [class*=\"recommend-tag\"] {\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* 分享 / 更多 面板弹出时，它所在的互动栏容器必须恢复可见可点。\n * 抖音把分享面板挂在 50px 宽的互动栏容器里，浮层收起时整条 opacity:0 +\n * pointer-events:none，面板会跟着一起隐藏，底部「复制链接 / 保存本地」命中测试\n * 落到外层 xgplayer-video-info-wrap 上（真机复现：按钮 rect 正确但点不到）。\n * opacity 是组效果，所以由 main.js 精确定位\"被隐藏的那一层\"并打这个属性。 */\nhtml.dyc-player:not(.dyc-ui-on) [data-dyc-panel-keep],\nhtml.dyc-player [data-dyc-panel-keep] {\n  opacity: 1 !important;\n  pointer-events: auto !important;\n}\n\n/* 分享面板打开期间让开底部控制条。\n * 真机截图（2026-12）：隐藏「更多」后分享面板会落到控制条所在的一行，\n * 面板底部的「复制链接 / 下载」被控制条盖住、点不到；把控制条临时收起最稳，\n * 面板关闭（main.js 的 syncSharePanel 收回）后控制条自动回来。\n * 真机（2026-12）又发现：只给 .douyin-player-controls 设 pointer-events:none 不够 ——\n * 里面的 .douyin-player-controls-left / -right 自己写了 pointer-events:auto，\n * 透明的控制条仍然能命中：鼠标移到「复制链接」上实际 hover 到的是控制条上的设置项\n * （elementFromPoint 命中 douyin-player-setting-title），面板会被抖音直接关掉。\n * 所以连所有后代一起禁用命中。 */\nhtml.dyc-panel-open .xgplayer-controls,\nhtml.dyc-panel-open .douyin-player-controls,\nhtml.dyc-panel-open .xgplayer-controls *,\nhtml.dyc-panel-open .douyin-player-controls * {\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* ========== 3. 顶栏多余图标 ========== */\n[data-dyc-hide] {\n  display: none !important;\n}\n\n/* 左下角「游戏 XX · 评分高达 9.1」推广卡：独立开关（hideGame），\n * 不参与浮层显隐 —— 即使关掉「浮层自动隐藏」，这张卡也照常隐藏。 */\n[data-dyc-game] {\n  display: none !important;\n}\n\n/* 头像旁 / 右侧的直播预览小窗（实测 166×296）：只闪几秒又出现，直接隐藏。\n * 只由 JS 打到小尺寸 [data-e2e=\"feed-live\"] 容器上，全屏直播不走这里。\n * 用 opacity 而不是 display:none —— 抖音会复用这个容器放大成全屏直播间，\n * 保留布局才能继续量到尺寸，一旦变大立刻恢复显示。 */\n[data-dyc-mini-hide] {\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* ========== 4. 清晰度弹层：脚本切换档位时临时展开 ========== */\n/* 抖音的档位列表只在真实鼠标悬停时才显示，合成事件打不开。\n * 因此脚本先给组件加 .dyc-open：整条链强制 display/visibility/pointer-events，\n * 保证每个档位都有真实的屏幕坐标（否则 getBoundingClientRect 全为 0，点不到），\n * 同时把透明度压到 0.01（肉眼不可见），点完立即移除。\n * 新版组件类名是 douyin-player-playclarity-setting，旧版是 xgplayer-playclarity-setting，\n * 两者都以 playclarity-setting 结尾，用属性选择器一并覆盖。 */\nhtml.dyc-player [class*=\"playclarity-setting\"].dyc-open,\nhtml.dyc-player [class*=\"playclarity-setting\"].dyc-open .gear,\nhtml.dyc-player [class*=\"playclarity-setting\"].dyc-open .virtual {\n  display: block !important;\n  visibility: visible !important;\n  pointer-events: auto !important;\n  opacity: 0.01 !important;\n  height: auto !important;\n  max-height: none !important;\n  overflow: visible !important;\n  z-index: 2147483000 !important;\n}\n\nhtml.dyc-player [class*=\"playclarity-setting\"].dyc-open * {\n  visibility: visible !important;\n  pointer-events: auto !important;\n}\n\n/* ========== 5. 视频底部进度细线 ========== */\n/* 线条挂在播放器根节点（.xgplayer / .douyin-player）里贴底，随播放器缩放、开评论、全屏自动对齐。\n * 默认不显示，只有 html.dyc-progress-on 时才出现；直播 / 时长未知时由 JS 打 data-dyc-unknown 隐藏。\n * 填充部分由 progress.js 按播放位置更新缩放动画（合成层，不触发重排）。 */\nhtml.dyc-player.dyc-progress-on .dyc-progress {\n  display: block;\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: 3px;\n  z-index: 2147482000;\n  pointer-events: none;\n  background: rgba(255, 255, 255, .16);\n  box-shadow: 0 0 6px rgba(0, 0, 0, .22);\n}\n\nhtml.dyc-player.dyc-progress-on .dyc-progress-fill {\n  position: absolute;\n  inset: 0;\n  transform-origin: 0 50%;\n  will-change: transform;\n  transform: scaleX(0);\n  background: var(--dyc-progress-color, #fe2c55);\n}\n\n/* 进度条与视频信息\"相对\"显隐：\n *   信息显示时（原生控制条自带进度）-> 隐藏自绘线条，避免重复；\n *   信息收起后（原生控制条也收起）-> 显示自绘线条，保证画面上始终有进度指示。 */\nhtml.dyc-player .dyc-progress {\n  transition: opacity .18s ease;\n}\n\nhtml.dyc-player.dyc-ui-on .dyc-progress {\n  opacity: 0 !important;\n}\n\n/* 「控制条」开关打开后，原生控制条（含它自带的进度）被整条隐藏，\n * 此时自绘进度线不再有重复问题：无论浮层开没开（dyc-ui-on 是否常驻），\n * 都要常显在画面底部，否则关掉浮层后底部就完全没有进度指示了。 */\nhtml.dyc-player.dyc-progress-on.dyc-h-controls .dyc-progress {\n  opacity: 1 !important;\n}\n\n/* 直播 / MSE 流拿不到 duration：整条隐藏，而不是一直停在 0 */\nhtml.dyc-player.dyc-progress-on .dyc-progress[data-dyc-unknown] {\n  display: none;\n}\n\n/* ========== 6. 直播 / 广告 ========== */\n/* 不在这里做视觉处理：命中后由 JS 直接切下一条。\n * 删除卡片节点会破坏抖音的滚动吸附与虚拟列表，那才是刷视频卡顿的根源。 */\n\n/* ========== 7. 直播间精简 ========== */\n/* 只隐藏 js/live.js 打上标记的区域（礼物栏 / 榜单入口 / 观众榜），\n * 保留画面、主播信息条、聊天区与播放器控制。用 display:none 让布局真正塌陷。 */\nhtml.dyc-live [data-dyc-live-hide] {\n  display: none !important;\n}\n\n/* ========== 8. 推荐视频页 · 页面元素开关 ========== */\n/* 全部由 popup 的「页面元素」控制：html 上挂 dyc-h-<key> 时才隐藏。\n * 只做视觉隐藏（display:none），不删除节点、不拦截事件，\n * 因此播放、切条、评论、点赞等实际功能不受影响；关掉开关立即恢复。 */\n\n/* 顶栏整条：实测主顶栏是页面里唯一的 header */\nhtml.dyc-h-topbar header {\n  display: none !important;\n}\n\n/* 隐藏顶栏只隐藏 header，不再上移 / 撑高播放器。\n * 之前用 top:-56 + height:100vh 想把顶栏占掉的 56px 视觉上补回来，\n * 但播放卡片（video_xxx sliderVideo）自带 overflow:hidden，且整条路由从 y=56 开始，\n * 上移的 56px 与拉高的 67px 都被裁掉 —— 视频按容器重新 contain/放大，\n * 表现为\"画面变大、上下内容显示不全\"。保持原生位置与高度最稳：画面完整，\n * 顶栏位置留一条背景色，不再出现裁切。 */\n/* 横向铺满只跟随「整条隐藏 / 抽屉」：这两种模式把左侧导航整个拿掉了，\n * 抖音不会自己重算，必须接管宽度；同时松手后箭头仍独立于互动栏。\n * 右侧固定留出 68px（--dyc-arrow-gap）给抖音原生的上下切换箭头：\n * 拉到满 100vw 会把互动栏推到视口最右缘，和箭头完全重叠（实测两者都在\n * 1996~2032）。留出这 68px 后，画面仍比原生宽 160px，箭头保持原生的画面外位置。 */\n/* 只对推荐流（html.dyc-feed）铺满。搜索页 / 详情页的播放器是抖音自己居中的\n * 单张卡片（实测 2048 视口下 x=246、宽 1980），强行改成 100vw 会让右缘超出视口\n * 178px，互动栏整个跑到屏幕外；开评论时 dyc-cm 撤销铺满、关评论后恢复，\n * 看起来就是\"关掉评论区画面右移\"。 */\nhtml.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .slider-video,\nhtml.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .slider-video {\n  width: calc(100vw - var(--dyc-arrow-gap, 68px)) !important;\n  max-width: none !important;\n}\n/* 抖音的 swiper 用的是\"每屏宽 = 视口 - 导航宽\"的固定计算，\n * 隐藏导航后它不会重算，画面就停在 x=160。这里把实测偏移量写成变量，\n * 让播放器左移同样的距离，效果等同于刷新后的布局。 */\nhtml.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .slider-video,\nhtml.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .slider-video {\n  left: calc(-1 * var(--dyc-sx, 0px)) !important;\n}\n/* 自定义保留 / 保持原样：保持抖音原生宽度（「视口 - 导航 - 68」），\n * 不再向右补满。补满会把右侧互动栏推到视口最右缘，正好压住抖音原生的\n * 上下切换箭头（实测补满后互动栏 1982~2032、箭头 1996~2032）。\n * 原生宽度下互动栏在 1914~1964，箭头独立显示在画面外，与官方一致。 */\n/* 评论面板打开时（html.dyc-cm）临时取消铺满：铺满状态下抖音会按 100vw 的播放器\n * 右缘定位面板，面板整个落到视口外（表现为\"打不开评论\"）。取消铺满后回到原生\n * 1980 宽，抖音自己会把视频缩到面板左侧（实测 1414 + 面板 566），不干预最稳。 */\n\n\n/* 评论区打开时，播放器必须整体缩到面板左侧，否则画面被面板压住。\n * <video> 常被抖音写成 100vw 的内联宽度，只夹容器不够，这里一并夹住；\n * 互动栏是 absolute right:0 挂在 basePlayerContainer 上，\n * base 缩窄后它会自动跟到视频右缘。 */\nhtml.dyc-cm [class*=\"basePlayerContainer\"] {\n  width: 100% !important;\n  max-width: 100% !important;\n  left: auto !important;\n}\nhtml.dyc-cm video {\n  max-width: 100% !important;\n}\n\n/* 私信 / 消息抽屉打开（html.dyc-im）：抖音只把约 356px 的 <aside> 浮在视频上，\n * 视频照旧按全宽渲染，右缘被压住两百多像素 —— 和评论区完全不同（评论面板是\n * 抖音自己布局的一部分，它会自己把视频缩窄）。这里照评论区的做法自己让位：\n * 卡片 / 播放器 / swiper slide 一起缩到「视口 - 箭头留白 - 面板宽」，视频左对齐。\n * 面板宽度由 main.js 实测后写进 --dyc-im-w，面板收起（宽度变 0）时整组失效。 */\n/* 注意优先级：上面的铺满规则（html.dyc-feed.dyc-nav-*:not(.dyc-cm)）同样是 4 个\n * class + 1 个 !important，所以这里再带上 .dyc-player 提到 5 个，才能稳赢它。 */\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) .slider-video,\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) .xgplayer,\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) .xg-video-container,\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) [class*=\"dySwiperSlide\"] {\n  width: calc(100vw - var(--dyc-arrow-gap, 68px) - var(--dyc-im-w, 0px)) !important;\n  max-width: none !important;\n}\n\n/* 卡片缩窄后播放器内部不会自己重算：basePlayerContainer 与 <video> 常被写成 100vw\n * 的内联宽度，不一起夹住就会「卡片窄了、画面没窄」，右侧被 overflow 裁掉，\n * 互动栏（absolute right:0 挂在 base 上）还会跑到卡片外面。 */\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) [class*=\"basePlayerContainer\"] {\n  width: 100% !important;\n  max-width: 100% !important;\n  left: auto !important;\n}\n\nhtml.dyc-feed.dyc-player.dyc-im:not(.dyc-cm) video {\n  width: 100% !important;\n  max-width: 100% !important;\n}\n\n/* 窄窗口（真机 620~700 实测）：抖音给播放器卡片 428px 的最小宽度，评论面板固定 300px，\n * 两者相加 728px，视口小于这个数时面板右缘被裁，右上角的关闭 × 与顶部按钮看不见。\n * 这里只夹上限（不用 width 强制），抖音已经把卡片缩小的时候不覆盖它；\n * 面板本身由 main.js 的 fitCmPanel() 平移到视口内。 */\n@media (max-width: 779px) {\n  html.dyc-cm:not(.dyc-feed) .slider-video {\n    max-width: calc(100vw - 300px) !important;\n  }\n}\nhtml.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .xgplayer,\nhtml.dyc-feed.dyc-nav-hidden:not(.dyc-cm) .xg-video-container,\nhtml.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .xgplayer,\nhtml.dyc-feed.dyc-nav-drawer:not(.dyc-cm) .xg-video-container {\n  width: calc(100vw - var(--dyc-arrow-gap, 68px)) !important;\n  max-width: none !important;\n}\nhtml.dyc-feed.dyc-nav-hidden:not(.dyc-cm) [class*=\"dySwiperSlide\"],\nhtml.dyc-feed.dyc-nav-drawer:not(.dyc-cm) [class*=\"dySwiperSlide\"] {\n  width: calc(100vw - var(--dyc-arrow-gap, 68px)) !important;\n  max-width: none !important;\n  overflow: visible !important;\n}\n/* 播放器默认带圆角，铺满后四角会露出页面底色（浅色主题下是白角） */\nhtml.dyc-feed.dyc-nav-hidden .slider-video,\nhtml.dyc-feed.dyc-nav-hidden .xgplayer,\nhtml.dyc-feed.dyc-nav-hidden .xg-video-container,\nhtml.dyc-feed.dyc-nav-hidden [class*=\"dySwiperSlide\"],\nhtml.dyc-feed.dyc-nav-drawer .slider-video,\nhtml.dyc-feed.dyc-nav-drawer .xgplayer,\nhtml.dyc-feed.dyc-nav-drawer .xg-video-container,\nhtml.dyc-feed.dyc-nav-drawer [class*=\"dySwiperSlide\"] {\n  border-radius: 0 !important;\n}\n\n/* 上下切换箭头不做任何位置接管：保持抖音原生位置、原生显隐与结构，\n * 面板里只提供「切换箭头」隐藏开关（见下方 dyc-h-arrows 规则）。 */\n\n/* 顶栏搜索框：隐藏但保留占位（opacity 而不是 display:none）。\n * 用 display:none 会让顶栏塌成一条细线，压缩整个头部的间距；\n * 保留盒子高度、只把内容透明化并禁用点击，视觉上等于消失。\n * 勾「顶栏」时整条 header 消失，这个开关同时变灰（popup 里联动）。 */\nhtml.dyc-h-search [data-e2e=\"searchbar-input\"],\nhtml.dyc-h-search [data-e2e=\"searchbar-button\"],\nhtml.dyc-h-search [data-dyc-wrap=\"search\"] {\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* 左下作者：头像 / 昵称 / 时间 / 关注 */\nhtml.dyc-h-author .account {\n  display: none !important;\n}\n\n/* 左下标题与话题，以及「作者声明」那一行 */\nhtml.dyc-h-desc [data-e2e=\"video-desc\"],\nhtml.dyc-h-desc .d4U78Bp2 {\n  display: none !important;\n}\n\n/* 左下商品 / 购物卡（不同版本类名不同，按 data-e2e 与常见类名兜底） */\nhtml.dyc-h-product [data-e2e*=\"product\" i],\nhtml.dyc-h-product [data-e2e*=\"shop\" i],\nhtml.dyc-h-product [data-e2e*=\"goods\" i],\nhtml.dyc-h-product [class*=\"product-card\" i],\nhtml.dyc-h-product [class*=\"shop-card\" i] {\n  display: none !important;\n}\n\n/* 右侧互动栏逐项开关。实测每条按钮外面还包了一层不带 class 的 div，\n * 那才是 flex column 的真实子项；只隐藏里面的 data-e2e 元素，外层仍占位，\n * 下面的项就不会上移。所以这里用 :has(> …) 精确命中\"直接父级\"，\n * 隐藏后 flex 会自动把其余项排上来，中间不留空。 */\n/* 互动栏单项隐藏：全部由 JS 打 [data-dyc-rail-hide] 标记。\n * 不能再按「含某个按钮的 div」上溯 —— 收藏、更多、听抖音在部分版本里\n * 直接挂在整条互动栏下面，上溯会把右边全部藏掉。 */\n[data-dyc-rail-hide] {\n  display: none !important;\n}\n\n/* 兜底：万一某版结构没有外层包装，直接隐藏元素本身。\n * 「更多」和「听抖音」就挂在互动栏同一层，所以只能隐藏自身，\n * 用 :has 上溯会命中整条互动栏，把右边全部藏掉。 */\nhtml.dyc-h-digg [data-e2e=\"video-player-digg\"],\nhtml.dyc-h-comment [data-e2e=\"feed-comment-icon\"],\nhtml.dyc-h-collect [data-e2e=\"video-player-collect\"],\nhtml.dyc-h-share [data-e2e=\"video-player-share\"],\nhtml.dyc-h-more [data-e2e=\"video-play-more\"],\nhtml.dyc-h-music [data-dyc-wrap=\"music\"],\nhtml.dyc-h-avatar .slider-video :not([data-e2e*=\"comment\"]) [data-e2e*=\"avatar\"],\nhtml.dyc-h-avatar .slider-video :not([data-e2e*=\"comment\"]) [data-e2e*=\"follow\"] {\n  display: none !important;\n}\n\n/* 头像上方的 AI 入口。真实结构（Firefox DevTools 实测，2026-12）：\n * .slider-video > … > div.G3RBOn14.ai-douyin-entry[aria-describedby][data-popupid] > svg.qwWZ7wks，\n * 入口自身就是互动栏的弹性项目，只折叠它（及旧结构里只包着它的弹层容器），保留互动栏。 */\nhtml.dyc-h-aiEntry .slider-video .ai-douyin-entry,\nhtml.dyc-h-aiEntry .slider-video [data-popupid]:has(> .ai-douyin-entry:only-child) {\n  display: none !important;\n}\n\n/* 「共 N 人推荐」 */\nhtml.dyc-h-recommend [class*=\"recommend-tag\"] {\n  display: none !important;\n}\n\n/* 底部播放控制条（含倍速 / 清屏 / 清晰度 / 音量 / 全屏） */\nhtml.dyc-h-controls .xgplayer-controls,\nhtml.dyc-h-controls .douyin-player-controls,\nhtml.dyc-h-controls .xg-inner-controls {\n  display: none !important;\n}\n\n/* 播放器原生进度条 */\nhtml.dyc-h-progress .xgplayer-progress,\nhtml.dyc-h-progress [class*=\"xgplayer-progress\"],\nhtml.dyc-h-progress [class*=\"mini-progress\"] {\n  display: none !important;\n}\n\n/* 好友视频的关闭键和搜索框挂在弹层的兄弟节点。只淡化各自的固定定位层，保留原有层级。 */\nhtml.dyc-player [data-dyc-friend-head] > div:first-child,\nhtml.dyc-player [data-dyc-friend-head] div:has(> div > input[data-e2e=\"searchbar-input\"]) {\n  transition: opacity .18s ease !important;\n}\nhtml.dyc-player:not(.dyc-ui-on) [data-dyc-friend-head]:not(:focus-within) > div:first-child,\nhtml.dyc-player:not(.dyc-ui-on) [data-dyc-friend-head]:not(:focus-within) div:has(> div > input[data-e2e=\"searchbar-input\"]) {\n  opacity: 0 !important;\n}\nhtml.dyc-player:not(.dyc-ui-on) [data-dyc-friend-head]:not(:focus-within) * {\n  pointer-events: none !important;\n}\n\n/* 好友视频弹层的翻页控件位于播放器内，随浮层收起，避免透明按钮拦截点击。 */\nhtml.dyc-player [data-e2e=\"modal-video-container\"][data-dyc-friend-modal] .xgplayer-playswitch {\n  transition: opacity 0.18s ease !important;\n}\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"modal-video-container\"][data-dyc-friend-modal] .xgplayer-playswitch {\n  opacity: 0 !important;\n}\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"modal-video-container\"][data-dyc-friend-modal] .xgplayer-playswitch,\nhtml.dyc-player:not(.dyc-ui-on) [data-e2e=\"modal-video-container\"][data-dyc-friend-modal] .xgplayer-playswitch * {\n  pointer-events: none !important;\n}\nhtml.dyc-h-arrows [data-e2e=\"modal-video-container\"][data-dyc-friend-modal] .xgplayer-playswitch {\n  display: none !important;\n}\n\n/* 左右切换箭头：外层那个带边框 / 圆角的空框由 JS 打标记一起隐藏，\n * 只藏箭头本身会留下一个方框（实测 x≈1996 处 36×40 的箭头包在更大的圆角容器里）。 */\nhtml.dyc-h-arrows [data-e2e^=\"video-switch-\"],\nhtml.dyc-h-arrows [data-dyc-wrap=\"arrows\"] {\n  display: none !important;\n}\n\n/* 评论入口：隐藏右侧评论按钮（入口）。已打开的评论面板与底部输入框不动 ——\n * 评论功能本身不受影响，仍可正常查看与发表评论。 */\nhtml.dyc-h-comment [data-e2e=\"feed-comment-icon\"] {\n  display: none !important;\n}\n\n/* 关闭控制条后，把文案/作者与右侧互动栏一起下沉 48px（原控制条高度），\n * 填上腾出来的底部空间。不改播放器高度 —— 之前用 height:100% 补齐会把\n * 卡片一路撑到 927（视口 938，卡片从 56 起 → 底边 983 已超出视口 45px），\n * 文案与最后一行话题会被挤出屏幕。 */\nhtml.dyc-h-controls .player-position-box-bottom {\n  top: auto !important;\n  bottom: 0 !important;\n}\n\n/* 隐藏标题 / 作者 / 控制条（或浮层自动收起）后，把控制条占用的底部 48px 让给画面：\n * 抖音的 .xg-video-container 默认 bottom:48px（实测详情页/信息流播放器都一样），\n * 控制条隐藏后这一截会变成一条空白。这里把容器拉到播放器底部。\n * 画面比容器更宽（上下有黑边）时，JS 会给 html 加 dyc-vcover，用 cover 裁两侧填满；\n * 竖屏 / 4:3 这类比容器更高的视频继续 contain，只放大到占满高度，不裁切主体。 */\nhtml.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container,\nhtml.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) .xg-video-container {\n  bottom: 0 !important;\n}\n\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xg-video-container video,\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .xg-video-container video {\n  object-fit: cover !important;\n}\n\n/* 兜底：新版 .douyin-player / 其他播放器变体的视频容器类名可能不是 .xg-video-container。\n * 直接把\"播放器根节点下、包含 video 的直接子层\"拉到底（同样只在隐藏 / 浮层收起时）。 */\nhtml.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) :is(.xgplayer, .douyin-player, [class*=\"basePlayerContainer\"]) > :has(video),\nhtml.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) :is(.xgplayer, .douyin-player, [class*=\"basePlayerContainer\"]) > :has(video) {\n  bottom: 0 !important;\n}\n\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) :is(.xgplayer, .douyin-player, [class*=\"basePlayerContainer\"]) > :has(video) video,\nhtml.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) :is(.xgplayer, .douyin-player, [class*=\"basePlayerContainer\"]) > :has(video) video {\n  object-fit: cover !important;\n}\n\n/* 右侧评论占用宽度时优先保留完整画面。保留 vcover 判定，关评论即恢复。 */\nhtml.dyc-player:not(.dyc-live-video).dyc-cm.dyc-fit-on-comment.dyc-vfill .xg-video-container video,\nhtml.dyc-player:not(.dyc-live-video).dyc-cm.dyc-fit-on-comment.dyc-vfill :is(.xgplayer, .douyin-player, [class*=\"basePlayerContainer\"]) > :has(video) video {\n  object-fit: contain !important;\n}\n\n/* 文案下方的 AI 按钮（同一行两个胶囊）：\n *   read  = 延伸阅读 / 相关搜索（文案随视频变化，部分视频才有）；\n *   recog = 「识别画面」（大部分视频都有）；\n *   row   = 两个开关都勾时整行收掉，避免只藏子按钮留下一条 48px 空行。\n * 没有稳定的 data-e2e，标记全部由 overlay.js 按几何位置 + 文案打。 */\nhtml.dyc-h-ai [data-dyc-ai-hide=\"read\"],\nhtml.dyc-h-aiRecog [data-dyc-ai-hide=\"recog\"],\nhtml.dyc-h-ai [data-dyc-ai-hide=\"row\"],\nhtml.dyc-h-aiRecog [data-dyc-ai-hide=\"row\"] {\n  display: none !important;\n}\n\n/* 上面那组依赖 JS 事后打标记，按钮会先渲染出来、下一拍才消失（用户看到\"闪一下\"）。\n * 这里补一组纯 CSS 的结构兜底，让按钮在第一次绘制前就不显示：\n * 真机结构是 [data-e2e=\"video-info\"] > div > [作者行, .title, AI 按钮行, …]，\n * AI 行紧跟在标题后面（.title + div），行内每个胶囊都是一个直接子 div。\n *   · 两个都勾：整行收掉；\n *   · 只勾延伸阅读：只在行内有两个按钮时收第一个（单按钮时那个是「识别画面」）；\n *   · 只勾识别画面：收行内最后一个（只有一个时它就是识别画面）。\n * JS 标记继续保留，结构变化（类名 / 层级调整）时兜底。 */\nhtml.dyc-h-ai.dyc-h-aiRecog [data-e2e=\"video-info\"] .title + div:has(> div) {\n  display: none !important;\n}\n\nhtml.dyc-h-ai:not(.dyc-h-aiRecog) [data-e2e=\"video-info\"] .title + div > div:first-child:has(+ div) {\n  display: none !important;\n}\n\nhtml.dyc-h-aiRecog:not(.dyc-h-ai) [data-e2e=\"video-info\"] .title + div > div:last-child {\n  display: none !important;\n}\n\n/* 信息流侧栏快速滚动时，逐行跳过再恢复布局会反复改变滚动高度。\n * 仅在非信息流播放器延迟渲染屏外评论，悬停和键盘操作时允许菜单溢出。 */\nhtml.dyc-player:not(.dyc-feed) [data-e2e=\"comment-list\"] > div:has(> [data-e2e=\"comment-item\"]):not(:hover):not(:focus-within) {\n  content-visibility: auto;\n  contain-intrinsic-block-size: auto 160px;\n}\n\n/* 评论区顶部：AI / TA的作品 / 评论 / 合集 / 相关推荐 / 热点 / 大家都在搜\n * 每个元素各自独立开关（右上角关闭按钮始终保留）。\n * tab 的文案与顺序会变（AI 那个只有图标），所以由 JS 按文案打 data-dyc-cm-tab。 */\nhtml.dyc-h-cmsearch [class*=\"comment-header-with\"] {\n  display: none !important;\n}\nhtml.dyc-h-cmai [data-dyc-cm-tab=\"cmai\"],\nhtml.dyc-h-cmworks [data-dyc-cm-tab=\"cmworks\"],\nhtml.dyc-h-cmcomment [data-dyc-cm-tab=\"cmcomment\"],\nhtml.dyc-h-cmmix [data-dyc-cm-tab=\"cmmix\"],\nhtml.dyc-h-cmrec [data-dyc-cm-tab=\"cmrec\"],\nhtml.dyc-h-cmhot [data-dyc-cm-tab=\"cmhot\"],\nhtml.dyc-h-cmall [data-dyc-cm-tab=\"cmall\"] {\n  display: none !important;\n}\n/* 只有全部隐藏时才把整条顶部容器摘出文档流：评论列表随之上移贴顶，\n * 关闭按钮浮在面板右上角原位（右 8px、顶 12px，按实测缝隙补偿）。 */\nhtml.dyc-cm-allhidden div:has(> div > [role=\"tablist\"]) {\n  position: absolute !important;\n  top: 12px !important;\n  right: 8px !important;\n  width: auto !important;\n  height: auto !important;\n  min-height: 0 !important;\n  padding: 0 !important;\n  background: transparent !important;\n  z-index: 20 !important;\n}\n\n\n/* 好友分享先出现空壳，再装入播放器。正常画布接管后立即撤下。 */\nhtml.dyc-opening-share [data-e2e=\"modal-video-container\"] {\n  background: linear-gradient(120deg, #293650, #402e45) !important;\n}\nhtml.dyc-opening-share [data-e2e=\"modal-video-container\"] > .dyc-previous-color {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  z-index: -1;\n  pointer-events: none;\n}\n/* 独立背景层只放在选中的容器内部，不覆盖视频、控件或文字。 */\n[data-dyc-ambient] { isolation: isolate; }\n[data-dyc-amb-static] { position: relative !important; }\n/* 推荐页私信抽屉只透出外框和页面底色，保留气泡、搜索框和菜单。 */\naside[data-dyc-ambient=\"messages\"] :has([data-e2e=\"im-dialog\"]),\naside[data-dyc-ambient=\"messages\"] [data-e2e=\"im-dialog\"],\naside[data-dyc-ambient=\"messages\"] [data-e2e=\"im-dialog\"] :is(.imContainer, .StackLayoutpagespageRoot, .StackLayoutStackTitleBartitleBar) {\n  background-color: transparent !important;\n}\n/* 私信页按打开顺序叠放，透明背景下只显示最上层。返回时自动恢复上一层。 */\naside[data-dyc-ambient=\"messages\"] [data-e2e=\"im-dialog\"] .StackLayoutStackLayoutV2stackLayer:has(~ .StackLayoutStackLayoutV2stackLayer) {\n  visibility: hidden !important;\n  pointer-events: none !important;\n}\naside[data-dyc-ambient=\"messages\"] img.dyc-im-avatar {\n  display: block;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  border-radius: 50%;\n  pointer-events: none;\n}\n[data-dyc-ambient=\"bars\"] > video { background-color: transparent !important; }\n[data-dyc-ambient] > canvas.dyc-ambient-layer {\n  position: absolute !important;\n  inset: 0 !important;\n  width: 100% !important;\n  height: 100% !important;\n  z-index: -1 !important;\n  pointer-events: none !important;\n  border-radius: inherit;\n}\n\n/* 抽屉或隐藏导航时，顶栏仍保留左侧导航占位。背景和紧随 header 的原生渐变层一起向左延伸。 */\nhtml:is(.dyc-nav-drawer, .dyc-nav-hidden) #douyin-header [data-dyc-ambient=\"top\"] > canvas.dyc-ambient-layer,\nhtml:is(.dyc-nav-drawer, .dyc-nav-hidden) #douyin-header header[data-dyc-ambient=\"top\"] + div:empty:last-child {\n  pointer-events: none !important;\n  left: auto !important;\n  right: 0 !important;\n  width: 100vw !important;\n  max-width: none !important;\n}\n\n/* 好友视频弹层与底下的推荐流共用全局铺满类，避免竖屏视频误用底片的裁切比例。 */\nhtml.dyc-player.dyc-fit-on-comment [data-e2e=\"modal-video-container\"][data-dyc-friend-modal] [data-e2e=\"feed-active-video\"] [data-dyc-ambient=\"bars\"] > video {\n  object-fit: contain !important;\n}\n\n/* 外层卡片也会裁剪子元素，内层播放器去圆角后仍需处理这一层。 */\nhtml.dyc-player [data-e2e=\"feed-active-video\"],\nhtml.dyc-player [data-e2e=\"feed-active-video\"] :is(.playerContainer, .slider-video, .basePlayerContainer, .xgplayer, .xg-video-container, video, [data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard),\nhtml.dyc-player [data-dyc-ambient=\"bars\"],\nhtml.dyc-player [data-dyc-ambient=\"bars\"] > video {\n  border-radius: 0 !important;\n}\n\n/* 精选弹层会把渐变直接画在文案外框上，即使子遮罩隐藏仍残留 16px 黑边。\n * 控制条收起或当前播放器使用氛围背景时清除两层渐变，保留进度与交互。 */\nhtml.dyc-player:is(.dyc-h-controls, :not(.dyc-ui-on)) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap),\nhtml.dyc-player :is(.xgplayer, .douyin-player, .slider-video):has([data-dyc-ambient=\"bars\"], [data-dyc-ambient=\"controls\"]) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap) {\n  background-image: none !important;\n}\nhtml.dyc-player :is(.xgplayer, .douyin-player, .slider-video):has([data-dyc-ambient=\"bars\"], [data-dyc-ambient=\"controls\"]) .video-info-detail {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);\n}\nhtml.dyc-player :is(.xgplayer, .douyin-player, .slider-video):has([data-dyc-ambient=\"bars\"], [data-dyc-ambient=\"controls\"]) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap) > .video-info-mask,\nhtml.dyc-player:is(.dyc-h-controls, :not(.dyc-ui-on)) :is(.xgplayer-video-info-wrap, .douyin-player-video-info-wrap) > .video-info-mask {\n  display: none !important;\n}\n\n/* 仅替换原生控制栏的黑色底板，保留轨道、缓存、进度、拖动及悬停预览。 */\nhtml.dyc-player :is(.xgplayer, .douyin-player, .slider-video) :is(.xgplayer-controls, .douyin-player-controls, xg-controls)[data-dyc-ambient=\"controls\"],\nhtml.dyc-player [data-dyc-ambient=\"controls\"] {\n  background: transparent !important;\n  box-shadow: none !important;\n}\nhtml.dyc-player [data-dyc-ambient=\"controls\"] :is(.xg-inner-controls, .douyin-player-controls) {\n  background: transparent !important;\n}\nhtml.dyc-player [data-dyc-ambient=\"controls\"] .xgplayer-progress-inner {\n  background-color: rgba(255, 255, 255, .28) !important;\n}\nhtml.dyc-player [data-dyc-ambient=\"controls\"] .xgplayer-progress-played {\n  background-color: rgba(255, 255, 255, .9) !important;\n}\n\n/* 原生按钮在非悬停时仅有 30% 不透明度，明亮背景下保留文字和图标对比。 */\nhtml.dyc-player [data-dyc-ambient=\"controls\"] :is(.xg-left-grid, .xg-right-grid) > xg-icon:not([aria-disabled=\"true\"]):not([disabled]):not(:hover) {\n  opacity: .92 !important;\n  text-shadow: 0 1px 3px rgba(0, 0, 0, .75);\n}\n\n/* 翻页按钮有时由播放器移到 slidelist 外，仍与推荐流共用页面背景。 */\n[data-dyc-ambient=\"comments\"] .comment-input-inner-container,\n[data-dyc-ambient=\"surround\"] .xgplayer-playswitch-tab,\n.parent-route-container:has(> [data-dyc-ambient=\"surround\"]) > .recommend-out-switch-btn .xgplayer-playswitch-tab {\n  background-color: rgba(12, 14, 24, .32) !important;\n  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);\n}\n[data-dyc-ambient=\"comments\"] .comment-input-inner-container:focus-within {\n  background-color: rgba(12, 14, 24, .48) !important;\n  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45);\n}\n[data-dyc-ambient=\"comments\"] .comment-input-linear-bg {\n  background-image: none !important;\n}\n[data-dyc-ambient=\"comments\"] .comment-input-inner-container .public-DraftEditorPlaceholder-inner {\n  color: rgba(255, 255, 255, .75) !important;\n}\nhtml[light] [data-dyc-ambient=\"comments\"] .comment-input-inner-container,\nhtml[light] [data-dyc-ambient=\"surround\"] .xgplayer-playswitch-tab,\nhtml[light] .parent-route-container:has(> [data-dyc-ambient=\"surround\"]) > .recommend-out-switch-btn .xgplayer-playswitch-tab {\n  background-color: rgba(255, 255, 255, .48) !important;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);\n}\nhtml[light] [data-dyc-ambient=\"comments\"] .comment-input-inner-container:focus-within {\n  background-color: rgba(255, 255, 255, .68) !important;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .32);\n}\nhtml[light] [data-dyc-ambient=\"comments\"] .comment-input-inner-container .public-DraftEditorPlaceholder-inner {\n  color: rgba(0, 0, 0, .65) !important;\n}\n\n/* AI 侧栏独立渲染，挂载容器、应用根和对话区各有一层不透明底色。\n * 仅处理通往对话区的背景层，保留答案高亮、图片和操作按钮。 */\n[data-dyc-ambient=\"comments\"] :has(.flower-chatbot-sidecard),\n[data-dyc-ambient=\"comments\"] .flower-chatbot-sidecard,\n[data-dyc-ambient=\"comments\"] .flower-chatbot-sidecard .flower-chat-panel {\n  background: transparent !important;\n}\n[data-dyc-ambient=\"comments\"] .flower-chatbot-sidecard .douyin-chat-input-container {\n  background-color: rgba(20, 22, 32, .44) !important;\n}\n[data-dyc-ambient=\"comments\"] .flower-chatbot-sidecard .round-answer {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);\n}\n");
   } catch (e) { /* 忽略 */ }
 
   // ===== 3. 内容脚本模块（与扩展版同一份源码，按 manifest 顺序）=====
@@ -196,8 +196,26 @@
 (() => {
   'use strict';
 
+  // 当前站点的标签页会话开关。刷新后只保留恢复入口，其他模块见不到 D。
+  const bypass = 'dyc.disabled.v1';
+  let suspended = false;
+  try { suspended = sessionStorage.getItem(bypass) === '1'; } catch { /* 存储受限时正常启动 */ }
+  try {
+    chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+      if (msg?.type === 'dyc:get-state' && suspended) return reply({ suspended: true });
+      if (msg?.type !== 'dyc:suspend' || typeof msg.value !== 'boolean') return;
+      try {
+        if (msg.value) sessionStorage.setItem(bypass, '1');
+        else sessionStorage.removeItem(bypass);
+        reply({ ok: true });
+        setTimeout(() => location.reload(), 80);
+      } catch { reply({ ok: false }); }
+    });
+  } catch { /* 扩展失效 */ }
+  if (suspended) return;
+
   const D = (window.__DYC = {
-    VER: '3.0.0',
+    VER: '3.3.1',
     debug: false,
 
     // 视频代次：每换一条视频 +1。
@@ -4697,14 +4715,9 @@
  * 位置：把一条 3px 细线挂进播放器根节点（.xgplayer / .douyin-player），absolute 贴底。
  * 播放器缩放、开评论区、全屏时都会跟着走，不需要读几何、不需要跟随 resize。
  *
- * 更新方式（v1.9.11 重做，合并上一版"逐帧读 currentTime"的做法）：
- *   requestAnimationFrame 循环 —— 让浏览器连续播放缩放动画，限频读取 video.currentTime 校准。
- *   以媒体时间为准，不再依赖 requestVideoFrameCallback：
- *   rVFC 只在"有新画面呈现"时回调，拖动进度条、跳转、切清晰度、页面不可见时都可能
- *   长时间不回调，回调链一断线条就只剩 4Hz 的 timeupdate，
- *   看起来就是"只会匀速走、快进快退和跳转都没反应"。
- *   媒体事件（timeupdate / seeking / seeked / ended / ratechange …）仍然保留，
- *   用于即时对齐和兜底，事件与循环写的是同一个 paint()。
+ * 视频呈现新帧时用 currentTime 推进暂停的缩放动画，避免 180/240 Hz 屏幕
+ * 为 30/60 fps 的视频额外合成帧。拖动、跳转、换源等媒体事件仍即时校准。
+ * 保留独立定时检查，覆盖暂停拖动、丢失帧回调、播放器重建等情况。
  *
  * 定期读取 currentTime，更新动画时间以避免高频修改 DOM 样式，
  * 并按万分之一取整去重，暂停 / 卡顿时不会空写。颜色通过根节点上的
@@ -4714,7 +4727,7 @@
  *   · 播完"从头播放"不稳定：抖音可能是 loop 属性，也可能是 JS 里 seek 回 0，
  *     后者不保证触发 play / seeking。ended 之后补三次兜底重画，currentTime 变小时也强制重画；
  *   · 拖动进度条时视频常常是暂停的，而且抖音不保证触发 seeking / timeupdate：
- *     循环干脆一直跑（页面不可见时 rAF 自己会停），任何一次 currentTime 变化都能跟上；
+ *     页面可见时保持低频校准，任何一次 currentTime 变化都能跟上；
  *   · 时长兜底值可能比当前位置还小（读到了"当前时间"而不是总时长）：这种值直接丢弃，
  *     否则线条会一直卡在 100%，看起来就像"这条视频不跟进度"；
  *   · 线条挂错视频：每秒复核一次，目标视频被换掉 / 移出 DOM 时改挂当前活动卡片。
@@ -4739,7 +4752,7 @@
   }
   let host = null;
   let video = null;
-  let rafId = 0;
+  let syncTimer = 0, frameId = null;
   let lastPct = -1;
   let lastTime = -1;        // 上次画线时的 currentTime：用来发现"回到开头 / 往回拖"
   let idAt = 0;             // 目标视频复核时刻
@@ -4762,33 +4775,35 @@
     html.style.setProperty('--dyc-progress-color', colorOf());
   }
 
-  // ---------- 逐帧循环 ----------
-  function stopLoop() {
-    if (!rafId) return;
-    cancelAnimationFrame(rafId);
-    rafId = 0;
+  function followFrames() {
+    if (frameId !== null || !video?.requestVideoFrameCallback || video.paused ||
+        video.ended || document.hidden || !enabled() || !D.route.player) return;
+    frameId = video.requestVideoFrameCallback(onFrame);
   }
 
-  // 循环一直跑（页面不可见时 rAF 自己会停），而不是"只在播放时跑"。
-  // 原因：抖音的拖动 / 跳转 / 切清晰度并不保证触发 seeking / timeupdate，
-  // 按事件开关循环会漏掉一部分视频 —— 表现就是"有的视频能同步快进快退，有的却不动"。
-  // 每帧只读一次 currentTime 并与上次比较，值没变就什么都不写，
-  // 一帧的开销是两次属性读取，远小于一次样式计算。
-  //
-  // 按实际时间限速，避免高刷屏每三帧写一次样式。拖动和跳转仍由媒体事件即时更新。
-  let paintAt = 0;
-  function loop(now) {
-    rafId = 0;
-    if (!enabled() || !D.route.player) return;
-    retarget();                        // 每 120ms 确认一次"线条该挂在哪条视频上"
+  function onFrame() {
+    frameId = null;
+    if (!bar || document.hidden || !enabled() || !D.route.player) return;
+    paint();
+    followFrames();
+  }
+
+  function stopLoop() {
+    if (frameId !== null) video.cancelVideoFrameCallback(frameId);
+    frameId = null;
+    clearTimeout(syncTimer);
+    syncTimer = 0;
+  }
+
+  function loop() {
+    syncTimer = 0;
+    if (!enabled() || !D.route.player || document.hidden) return;
+    retarget();
     if (bar && video) {
-      alignBar();                      // 每 400ms 对齐一次视频实际画面
-      if (!document.hidden && now - paintAt >= 49) {
-        paintAt = now;
-        paint();
-      }
+      alignBar();
+      paint();
     }
-    if (!rafId) rafId = requestAnimationFrame(loop);
+    startLoop();
   }
 
   // 线条只做水平对齐：宽度/左边跟视频画面一致，垂直方向仍然贴播放器容器底部
@@ -4809,8 +4824,11 @@
   }
 
   function startLoop() {
-    if (rafId || !enabled()) return;
-    rafId = requestAnimationFrame(loop);
+    followFrames();
+    if (syncTimer || !enabled() || !D.route.player || document.hidden) return;
+    // 不支持视频帧回调的浏览器由定时器更新。
+    const manual = video && !video.paused && !video.requestVideoFrameCallback;
+    syncTimer = setTimeout(loop, manual ? 50 : 120);
   }
 
   // 开关类与颜色：settings 是异步读出来的，这里每次都补一遍（幂等，代价可忽略）
@@ -4830,30 +4848,27 @@
   // 抖音换片时会留下上一条继续播放的旧视频，也会把相邻视频预加载在 DOM 里；
   // 只按"活动卡片"挑，很容易挑到已经换走的那条 —— 表现就是
   // "刚打开时前几条正常，之后线条全部不动 / 不跟快进"。
-  function bestTarget() {
-    const cands = [];
-    const playing = D.playingVideo();
-    if (playing && playing.isConnected && D.visibleArea(playing) > 0) cands.push(playing);
+  function bestTarget(playing = D.playingVideo()) {
     const active = activeCardVideo();
-    if (active && active !== playing && D.visibleArea(active) > 0) cands.push(active);
-    if (!cands.length) return null;
-    // 在播的优先；都在播（或都暂停）时取可见面积大的
-    cands.sort((a, b) => {
-      const pa = (a.paused || a.ended) ? 0 : 1;
-      const pb = (b.paused || b.ended) ? 0 : 1;
-      if (pa !== pb) return pb - pa;
-      return D.visibleArea(b) - D.visibleArea(a);
-    });
-    return cands[0];
+    const area = playing?.isConnected ? D.visibleArea(playing) : 0;
+    const other = active && active !== playing ? D.visibleArea(active) : 0;
+    if (!area) return other ? active : null;
+    if (!other) return playing;
+    const running = !playing.paused && !playing.ended;
+    if (running !== (!active.paused && !active.ended)) return running ? playing : active;
+    return other > area ? active : playing;
   }
 
-  // 每 120ms 复核一次目标：换了视频、或者我们的节点被播放器重渲染清掉，
+  // 定期复核目标：换了视频、或者我们的节点被播放器重渲染清掉，
   // 就立刻改挂并补一帧。这条是"前几条之后全部失效"的根因修复 ——
   // 抖音后面会换新的 <video> 元素，旧元素还留在 DOM 里但已经不在播，
   // 线条若继续挂在它身上就永远不动。
   function retarget() {
     const now = performance.now();
-    if (now - idAt < 120) return;
+    // 活动卡片仍在播放时，换片事件会立即接管，降低全页视频扫描频率。
+    const stable = bar?.isConnected && video?.isConnected && !video.paused &&
+      video.closest('[data-e2e="feed-active-video"]');
+    if (now - idAt < (stable ? 450 : 115)) return;
     idAt = now;
     const next = bestTarget();
     if (!next) return;
@@ -4983,23 +4998,6 @@
     lastTime = cur;
     // 万分之一：1000px 宽的线条上约 0.1px，肉眼看不出量化，却能挡掉大量重复写入
     const pct = Math.round(ratio * 10000) / 10000;
-    // 有稳定时长时让浏览器连续推进，媒体时钟只负责校准和处理拖动、停顿。
-    // 动画总长为 10000ms，播放速率换算后与视频时长一致。
-    if (scale && isFinite(d) && d > 0 && d < 86400 && !video.paused &&
-        !video.ended && !video.seeking && video.readyState >= 3 && video.playbackRate > 0) {
-      const speed = 10 * video.playbackRate / d;
-      const target = ratio * 10000;
-      const drift = Math.abs(scale.currentTime - target);
-      if (scale.playbackRate !== speed) scale.playbackRate = speed;
-      if (back || scale.playState !== 'running' || drift > speed * 40) scale.currentTime = target;
-      if (target < 10000 && scale.playState !== 'running') scale.play();
-      lastPct = pct;
-      return;
-    }
-    if (scale && scale.playState !== 'paused') {
-      scale.pause();
-      force = true;
-    }
     if (!force && !back && pct === lastPct) return;
     lastPct = pct;
     if (scale) scale.currentTime = pct * 10000;
@@ -5201,13 +5199,14 @@
       if (D.isOverlayVideo(v)) return;
 
       if (v !== video) {
-        // 目标由 retarget() 每 120ms 复核；这里只对"当前最该跟的那条"做即时接管，
+        // 目标由 retarget() 定期复核；这里只对"当前最该跟的那条"做即时接管，
         // 避免残留的旧视频一触发事件就把线条抢走。
         if (v.paused || D.visibleArea(v) <= 0) return;
         if (bestTarget() !== v) return;
         ensureStyle();
         if (!ensure(v)) return;
         paint(true);
+        startLoop();
         return;
       }
 
@@ -5234,7 +5233,7 @@
       }
 
       // seek 相关的三个事件都要即时对齐：拖动 / 点击跳转时，事件可能早于
-      // 实际时间更新，所以除了立刻画一帧，还要确保逐帧循环在跑。
+      // 实际时间更新，所以除了立刻画一帧，还要确保校准循环在跑。
       if (type === 'seeking') {
         lastTime = -1;
         paint(true);
@@ -5256,9 +5255,9 @@
     }, true);
   }
 
-  // 页面切回来时 rAF 可能停过一轮：重新起循环
+  // 后台不轮询，返回时立即追平。
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
+    if (document.hidden) return stopLoop();
     if (!bar || !video) return;
     paint(true);
     startLoop();
@@ -5286,7 +5285,7 @@
     const fmt = n => (isFinite(n) ? Math.round(n * 100) / 100 : String(n));
     return [
       '抖音净播 v' + D.VER,
-      '循环 ' + (rafId ? 'on' : 'off') + ' · 线条 ' + (bar && bar.isConnected ? 'on' : 'off') +
+      '循环 ' + (syncTimer ? 'on' : 'off') + ' · 线条 ' + (bar && bar.isConnected ? 'on' : 'off') +
         ' · 未知 ' + (unknown ? 'Y' : 'N') + ' · 镜像 ' + (mirrorOff ? 'off' : 'on'),
       '挂载 ' + (video ? (video.isConnected ? '' : '已移除 ') + (video.paused ? '暂停' : '播放') +
         ' t=' + fmt(video.currentTime) + ' d=' + fmt(d) + ' x' + video.playbackRate : '无'),
@@ -5325,23 +5324,24 @@
   D.progress = {
     attach,
     // 幂等补挂：只在"视频/宿主/节点"真的变了或被播放器清掉时才重建。
-    // 给 main.js 的 2 秒看门狗和 overlay 的显示切换用，暂停时也能把线条补回来。
+    // 给 main.js 的 每秒自检和 overlay 的显示切换用，暂停时也能把线条补回来。
     sync(v) {
       if (!enabled() || !D.route.player) return;
       if (v && D.isOverlayVideo(v)) return;
       // 先补开关类和颜色，防止设置回调/重渲染把样式丢了却被下面的幂等判断直接放行
       ensureStyle();
-      // 循环万一因为异常 / 页面切换断掉，这里顺手拉起来（看门狗每 2 秒调一次）
+      // 循环万一因为异常 / 页面切换断掉，这里顺手拉起来（看门狗每秒调一次）
       startLoop();
-      const target = targetVideo(v);
+      const target = bestTarget(v);
       if (!target) return;
       const nextHost = target.closest(D.PLAYER_SEL) || target.parentElement;
       if (video === target && host === nextHost && bar && bar.isConnected) {
-        // 已有动画循环负责绘制，避免在后续浮层读取布局前重复写入 transform。
+        // 已有视频帧回调负责绘制，避免在后续浮层读取布局前重复写入 transform。
         return;
       }
       if (!ensure(target)) return;
       paint(true);
+      startLoop();
     },
     applySettings() {
       paintColor();
@@ -5359,7 +5359,7 @@
       return {
         启用: enabled(),
         线条: !!(bar && bar.isConnected),
-        循环: !!rafId,
+        循环: !!syncTimer,
         挂载: video ? {
           连接: video.isConnected,
           可见面积: Math.round(D.visibleArea(video)),
@@ -5657,7 +5657,7 @@
 
 
   /* ---------- js/ambient.js ---------- */
-/* 氛围背景：只在小画布上缩放和混色。跨域视频只绘制，不读取或导出像素。
+/* 氛围背景：只在小画布上缩放和混色。仅分析浏览器允许读取的缩略图，不导出或保存视频。
  * 复用主播放器自检来发现切片、面板和路由变化，采样循环不查询 DOM。 */
 (() => {
   'use strict';
@@ -5666,7 +5666,7 @@
   const W = 48, H = 28;
   const layers = new Map();
   let video, frame, mix, history, timer, lastTime, source, config;
-  let limit, quality, slow, painted, generation;
+  let limit, quality, slow, stable, painted, generation;
   function canvas(alpha = false) {
     const c = document.createElement('canvas');
     c.width = W;
@@ -5686,11 +5686,66 @@
 
   // 私信分享视频和普通详情都带 modal_id，只有前者在弹层内带私信侧栏。
   const MODAL = '[data-e2e="modal-video-container"]';
-  function friendPlayer() {
+  // 点击会话中的作品后，地址、弹层、播放器和私信侧栏可能分四次挂载。
+  // 仅在这次打开动作中提前认领弹层，普通 modal_id 详情仍保持原样。
+  let clickedAt = -Infinity, openingHref = '';
+  // 真实私信先创建空弹层，约一秒后才更新 URL。点击时先铺底，避免等待路由。
+  let backdropTimer, backdropObserver, backdrop;
+  function carryColor(modal, prior) {
+    if (!modal || !prior || backdrop?.parentElement === modal) return;
+    backdrop?.remove();
+    const ctx = canvas();
+    ctx.fillStyle = '#10121a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = Math.min(.88, D.settings.atmosphere.intensity / 100);
+    ctx.drawImage(prior.canvas, 0, 0);
+    backdrop = ctx.canvas;
+    backdrop.className = 'dyc-previous-color';
+    backdrop.setAttribute('aria-hidden', 'true');
+    modal.append(backdrop);
+    backdropObserver?.disconnect();
+  }
+  function clearBackdrop() {
+    clearTimeout(backdropTimer);
+    backdropObserver?.disconnect();
+    backdrop?.remove();
+    backdrop = backdropObserver = null;
+    backdropTimer = 0;
+    document.documentElement.classList.remove('dyc-opening-share');
+  }
+  function rememberDialog(e) {
+    if (!D.settings?.ambient || !D.settings.atmosphere.friendVideo) return;
+    clickedAt = e.target.closest?.('[data-e2e="im-dialog"]') ? performance.now() : -Infinity;
+    if (clickedAt > -Infinity && e.target.closest('.MessageItemShareAwemecontainer') &&
+        D.settings.atmosphere.intensity && D.settings.atmosphere.surround) {
+      clearTimeout(backdropTimer);
+      document.documentElement.classList.add('dyc-opening-share');
+      backdropTimer = setTimeout(clearBackdrop, 5000);
+      const old = document.querySelector(MODAL);
+      backdropObserver?.disconnect();
+      // 私信作品切换会删除旧弹层，保留小画布引用直至新弹层出现。
+      const prior = scratch || history;
+      if (prior) {
+        backdropObserver = new MutationObserver(() => {
+          const modal = document.querySelector(MODAL);
+          if (modal && modal !== old) carryColor(modal, prior);
+        });
+        backdropObserver.observe(document.body, { childList: true, subtree: true });
+      }
+    }
+  }
+  document.addEventListener('pointerdown', rememberDialog, true);
+  document.addEventListener('click', rememberDialog, true);
+
+  function friendModal() {
     if (location.hostname !== 'www.douyin.com' || !new URLSearchParams(location.search).has('modal_id')) return;
-    const dialog = document.querySelector(MODAL + ' #layoutSideCard aside [data-e2e="im-dialog"]');
-    const modal = dialog?.closest(MODAL);
-    if (!modal || !D.visibleArea(modal) || modal.closest('[aria-hidden="true"]')) return;
+    const side = document.getElementById('layoutSideCard');
+    const modal = side?.closest(MODAL) || (openingHref === location.href && document.querySelector(MODAL));
+    if (!modal || modal.closest('[aria-hidden="true"]')) return;
+    if (openingHref === location.href || side?.querySelector('aside [data-e2e="im-dialog"]')) return modal;
+  }
+
+  function friendPlayer(modal) {
     let current, area = 40000;
     for (const candidate of modal.querySelectorAll('[data-e2e="feed-active-video"] video')) {
       const size = D.visibleArea(candidate);
@@ -5699,7 +5754,7 @@
         area = size;
       }
     }
-    return current;
+    return current || modal.querySelector('[data-e2e="feed-active-video"] video');
   }
 
   // 图文只用隐藏视频计时。按轮播窗口中心选原图，忽略相邻预加载页和放大的模糊底图。
@@ -5833,6 +5888,8 @@
   }
 
   function detach(el, layer) {
+    clearTimeout(layer.retire);
+    clearFade(layer);
     layer.stopAvatars?.();
     sideObserver?.unobserve(layer.ctx.canvas);
     observer?.unobserve(layer.ctx.canvas);
@@ -5858,22 +5915,27 @@
     const x = Math.round(b.left - r.left), y = Math.round(b.top - r.top);
     const right = Math.round(b.right - r.left), bottom = Math.round(b.bottom - r.top);
     const path = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${x}px ${y}px, ${right}px ${y}px, ${right}px ${bottom}px, ${x}px ${bottom}px, ${x}px ${y}px)`;
+    const covered = x <= 0 && y <= 0 && right >= r.width && bottom >= r.height;
+    if (layer.covered !== covered) layer.crop = null;
+    layer.covered = covered;
     if (layer.path !== path) {
       layer.ctx.canvas.style.clipPath = path;
+      if (layer.previous) layer.previous.canvas.style.clipPath = path;
       layer.path = path;
     }
   }
 
   // 所有分区共用视口坐标系。只在布局变化时计算裁切范围，采样时不读取布局。
-  let centerX, centerY;
+  let centerX, centerY, pendingModal;
   function layout() {
     const vw = innerWidth, vh = innerHeight;
-    if (!vw || !vh || !video) return;
-    const bounds = (photo?.parentElement || video).getBoundingClientRect();
+    if (!vw || !vh || (!video && !pendingModal)) return;
+    const bounds = (photo?.parentElement || video || pendingModal).getBoundingClientRect();
     centerX = (bounds.left + bounds.width / 2) * W / vw;
     centerY = (bounds.top + bounds.height / 2) * H / vh;
     for (const [el, layer] of layers) {
-      if (layer.type === 'surround') excludeVideo(el, layer);
+      if (layer.retire) continue;
+      if (video && layer.type === 'surround') excludeVideo(el, layer);
       const r = layer.ctx.canvas.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       // 收起的导航固定取展开位置，避免移入时出现空白。
@@ -5883,13 +5945,13 @@
       const crop = [x * W / vw, y * H / vh, Math.min(W, r.width * W / vw), Math.min(H, r.height * H / vh)];
       if (layer.crop && crop.every((n, i) => n === layer.crop[i])) continue;
       layer.crop = crop;
-      if (painted) display(layer);
+      display(layer);
     }
   }
 
   // 预先观察收起的面板，在有尺寸的首帧用缓存上色。只在开合时重新选区。
   let sideObserver;
-  let observer, panelObserver, cardObserver, watchedCard;
+  let observer, panelObserver, cardObserver, watchedCard, watchedParent;
   const watched = new Map();
   function watchPanels(card, scope, s) {
     if (!panelObserver) panelObserver = new ResizeObserver(entries => {
@@ -5904,7 +5966,7 @@
       if (changed && video?.isConnected) sync(video);
     });
     const panels = new Set();
-    let refresh = watchedCard !== card;
+    let refresh = watchedCard !== card || watchedParent !== video.parentElement;
     if (s.comments && card) {
       for (const el of card.querySelectorAll(':scope > #videoSideCard, :scope > #videoSideBar, :scope > #chapterVideoSideCard')) panels.add(el);
     }
@@ -5927,16 +5989,22 @@
     if (refresh) {
       cardObserver?.disconnect();
       watchedCard = card;
+      watchedParent = video.parentElement;
       if (!card) return;
       cardObserver = new MutationObserver(records => {
-        if (!video?.isConnected) return;
+        if (!video?.isConnected || records.some(r => r.attributeName === 'data-e2e' ||
+            Array.from(r.removedNodes).some(el => el === layers.get(r.target)?.ctx.canvas))) return queueSync();
         const changed = records.some(r => r.type === 'attributes' ||
           [...r.addedNodes, ...r.removedNodes].some(el => el.nodeType === 1 &&
             (el.matches('#videoSideCard, #videoSideBar, #chapterVideoSideCard, aside, [data-e2e="im-dialog"]') ||
              el.querySelector('[data-e2e="im-dialog"]'))));
         if (changed) sync(video);
       });
-      cardObserver.observe(card, { childList: true });
+      cardObserver.observe(card, { childList: true, attributeFilter: ['data-e2e'] });
+      // 播放器可在不换卡的情况下替换 video 或整批清空子节点。
+      if (video.parentElement && video.parentElement !== card) {
+        cardObserver.observe(video.parentElement, { childList: true });
+      }
       for (const el of panels) {
         cardObserver.observe(el, { attributeFilter: ['class'], childList: true });
         if (el.matches('aside')) cardObserver.observe(el.parentElement, { childList: true });
@@ -5946,7 +6014,20 @@
   function mount(found) {
     if (!observer) observer = new ResizeObserver(layout);
     for (const [el, l] of layers) {
-      if (l.type !== found.get(el) || l.ctx.canvas.parentElement !== el) detach(el, l);
+      if (l.type === found.get(el) && l.ctx.canvas.parentElement === el) {
+        if (l.retire) {
+          clearTimeout(l.retire);
+          l.retire = 0;
+          l.crop = null;
+        }
+        continue;
+      }
+      // 同一滑动列表内两张卡片可以同时可见。旧卡片仅保留静态底色，滑出后再卸载。
+      if (l.type === 'bars' && video && D.settings.atmosphere.bars &&
+          found.get(video.parentElement) === 'bars' && el.isConnected &&
+          el.closest('[data-e2e="feed-video"]') && el.closest(MODAL) === video.closest(MODAL)) {
+        l.retire ||= setTimeout(() => detach(el, l), 450);
+      } else detach(el, l);
     }
     for (const [el, type] of found) {
       if (layers.has(el)) continue;
@@ -5960,7 +6041,8 @@
       ctx.canvas.style.visibility = 'hidden';
       el.appendChild(ctx.canvas);
       const stopAvatars = type === 'messages' ? watchAvatars(el) : null;
-      layers.set(el, { ctx, type, light, stopAvatars });
+      const autoHide = type === 'controls' && el.matches('.xgplayer-controls, .douyin-player-controls');
+      layers.set(el, { ctx, type, light, stopAvatars, autoHide });
       observer.observe(ctx.canvas);
       // 抽屉移出视口后保留最后一帧，滑回时立即补色，无需逐帧读布局。
       if (type === 'side' && window.IntersectionObserver) {
@@ -5969,7 +6051,7 @@
             const layer = layers.get(entry.target.parentElement);
             if (layer?.ctx.canvas !== entry.target) continue;
             layer.offscreen = !entry.isIntersecting;
-            if (painted && !layer.offscreen) display(layer);
+            if (!layer.offscreen) display(layer);
           }
         });
         sideObserver.observe(ctx.canvas);
@@ -5978,12 +6060,45 @@
     layout();
   }
 
-  function display({ ctx, light, crop, offscreen }) {
-    if (!crop || offscreen) return;
+  function clearFade(layer) {
+    layer.fade?.cancel();
+    layer.previous?.canvas.remove();
+    layer.previous = layer.fade = null;
+  }
+
+  // 经典模式只在取样时更新画布。上一帧盖在新帧上交给浏览器淡出，
+  // 用 steps 保留用户选择的帧率上限，避免高刷屏每帧在主线程重画所有区域。
+  function crossfade(layer, duration, fps) {
+    const target = layer.ctx.canvas;
+    if (!layer.previous || layer.previous.canvas.parentElement !== target.parentElement ||
+        layer.duration !== duration || layer.fps !== fps) {
+      clearFade(layer);
+      const copy = target.cloneNode(false);
+      target.after(copy);
+      layer.previous = copy.getContext('2d', { alpha: false });
+      layer.duration = duration;
+      layer.fps = fps;
+      layer.fade = copy.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration, easing: 'steps(' + Math.max(1, Math.floor(duration * fps / 1000)) + ')', fill: 'both'
+      });
+    }
+    layer.previous.drawImage(target, 0, 0);
+    layer.fade.currentTime = 0;
+    layer.fade.play();
+  }
+
+  function display(layer, fade = false) {
+    const { ctx, light, crop, offscreen, covered } = layer;
+    if (!crop || offscreen || covered || layer.retire) return;
+    // 控制条首次挂载先上色，自动收起后保留最后一帧。显隐由同一条 CSS 规则控制。
+    if (layer.autoHide && !photo && !video?.paused && !ctx.canvas.style.visibility &&
+        !document.documentElement.classList.contains('dyc-ui-on')) return;
     const s = D.settings.atmosphere;
+    if (fade && !ctx.canvas.style.visibility && ctx.canvas.animate) {
+      crossfade(layer, 1000 / sampleRate(), Math.min(s.animationFps, limit < s.fps ? 30 : 120));
+    } else if (layer.previous) clearFade(layer);
     ctx.fillStyle = light ? '#f6f7fa' : '#10121a';
     ctx.fillRect(0, 0, W, H);
-    // 同一主题用同一底色和混合强度，避免评论区与视频之间出现明暗分界。
     const strength = Math.min(1, s.intensity / 100 * (s.vivid ? 1.22 : 1));
     ctx.globalAlpha = strength * (light ? .28 : .88);
     ctx.drawImage((scratch || history).canvas, ...crop, 0, 0, W, H);
@@ -5991,19 +6106,71 @@
     ctx.globalAlpha = 1;
   }
 
+  // 只比较 48×28 缩略图中的稀疏网格。受限来源或慢回读在当前作品内自动退出。
+  let previousGrid, quiet, spike, blocked;
+  function resetAnalysis() {
+    previousGrid = null;
+    quiet = 0;
+    spike = blocked = false;
+  }
+
+  function analyze() {
+    if (blocked || photo || video.paused) return;
+    const start = performance.now();
+    let pixels;
+    try { pixels = frame.getImageData(0, 0, W, H).data; }
+    catch { blocked = true; return; }
+    if (performance.now() - start > 3) { blocked = true; previousGrid = null; return; }
+    let delta = 0, white = 0, black = 0;
+    const dark = [0, 0, 0, 0];
+    for (let y = 2; y < H; y += 4) for (let x = 2; x < W; x += 4) {
+      const i = (y * W + x) * 4;
+      const lo = Math.min(pixels[i], pixels[i+1], pixels[i+2]);
+      const hi = Math.max(pixels[i], pixels[i+1], pixels[i+2]);
+      if (lo > 230) white++;
+      if (hi < 22) {
+        black++;
+        if (x === 2) dark[0]++;
+        if (x === W-2) dark[1]++;
+        if (y === 2) dark[2]++;
+        if (y === H-2) dark[3]++;
+      }
+      if (previousGrid) for (let k = i; k < i+3; k++) delta += Math.abs(pixels[k] - previousGrid[k]);
+    }
+    delta /= 252;
+    const flash = delta > 42 && (white > 64 || black > 75);
+    if (flash && !spike && sampleRate() >= 4 && D.settings.atmosphere.smooth) {
+      spike = true;
+      return { skip: true };
+    }
+    spike = false;
+    quiet = previousGrid && delta < 1.5 ? quiet + 1 : 0;
+    // 静止时保留周期刷新，防止缓慢渐变或局部移动长期漏色。
+    const skip = quiet > 8 && quiet % 6 !== 0;
+    if (!skip) previousGrid = pixels;
+    return { skip, cut: delta > 48, dark };
+  }
+
   function draw(s) {
     frame.drawImage(photo || video, 0, 0, W, H);
+    const scene = analyze();
+    if (scene?.skip) return;
+    const dark = scene?.dark;
     // 将四周分别延伸到对应半幅，再模糊融合，避免中心主体盖过边缘颜色。
     const src = frame.canvas;
     mix.drawImage(src, 0, 0);
     mix.globalAlpha = s.edge / 100;
-    mix.drawImage(src, 0, 0, 6, H, 0, 0, W/2, H);
-    mix.drawImage(src, W-6, 0, 6, H, W/2, 0, W/2, H);
+    mix.drawImage(src, dark?.[0] >= 6 ? 10 : 1, 2, 6, H-6, 0, 0, W/2, H);
+    mix.drawImage(src, dark?.[1] >= 6 ? W-16 : W-7, 2, 6, H-6, W/2, 0, W/2, H);
     mix.globalAlpha *= .6;
-    mix.drawImage(src, 0, 0, W, 4, 0, 0, W, H/2);
-    mix.drawImage(src, 0, H-4, W, 4, 0, H/2, W, H/2);
+    mix.drawImage(src, 3, dark?.[2] >= 10 ? 7 : 1, W-6, 4, 0, 0, W, H/2);
+    mix.globalAlpha *= .75;
+    mix.drawImage(src, 3, dark?.[3] >= 10 ? H-11 : H-7, W-6, 4, 0, H/2, W, H/2);
     mix.globalAlpha = 1;
-    history.globalAlpha = painted ? 1 - s.smooth * .0085 : 1;
+    // 以每秒 6 次为基准，避免高频取色放大短促亮闪。低频时仍保留原平滑强度。
+    const weight = s.smooth * (scene?.cut ? .003 : .0085);
+    history.globalAlpha = painted && !photo && !video.paused
+      ? 1 - Math.pow(weight, Math.min(1, 6 / sampleRate())) : 1;
     // 在原有小画布滤镜内增强低饱和画面，不增加取帧或像素回读。
     const saturation = s.saturation * (s.vivid ? 2.6 : 1);
     const brightness = s.vivid ? Math.min(100, s.brightness * 1.6) : s.brightness;
@@ -6015,38 +6182,50 @@
         scratch = canvas(true);
         flow.drawImage(history.canvas, 0, 0);
         scratch.drawImage(flow.canvas, 0, 0);
-        layers.forEach(display);
+        layers.forEach(layer => display(layer));
       }
       // 取色只更新目标帧。动画单独推进，避免新样本直接跳到屏幕上。
       startAnimation();
     } else {
-      // 经典模式只在两次取色之间插值，首帧、暂停和关闭柔化时直接显示。
-      if (!scratch || video.paused || !s.smooth) {
-        scratch = scratch || canvas();
-        scratch.drawImage(history.canvas, 0, 0);
-        layers.forEach(display);
-      } else {
-        blendStart = performance.now();
-        // 新样本到来前持续插值，避免每个采样周期末尾出现静止段。
-        // 柔和度已在 history 混色时生效，零值仍直接显示。
-        blendDuration = 1000 / sampleRate();
-      }
+      const fade = !photo && !video.paused && !!s.smooth;
+      layers.forEach(layer => display(layer, fade));
     }
     painted = true;
   }
 
   // 在 48×28 的共享画布上推进颜色，所有区域只裁切同一帧。
   // 旧色围绕播放器中心放大，新色在中心混入得更快，形成向外传播的色带。
-  let flow, scratch, raf, tick, due, blendStart, blendDuration, sampleDue, phase = 0;
+  let flow, scratch, raf, tick, due, sampleDue, phase = 0;
   function sampleRate() {
     return Math.min(limit, video.videoWidth * video.videoHeight >= 7000000 ? 3 : 12);
   }
   function startAnimation() {
-    if ((flow || blendDuration) && !raf && limit && !video.paused && !document.hidden && document.hasFocus()) {
+    if (flow && !raf && limit && !video.paused && !document.hidden && document.hasFocus()) {
       tick = due = performance.now();
       raf = requestAnimationFrame(advance);
     }
   }
+  // 一个完整波形循环复用 128 个相位。最大亮度误差小于 1/255，
+  // 首次使用时才创建渐变，中心变化时释放旧缓存。
+  const waves = [];
+  let waveX, waveY;
+  function waveAt(x, y, angle) {
+    if (waveX !== x || waveY !== y) {
+      waves.length = 0;
+      waveX = x;
+      waveY = y;
+    }
+    const step = Math.PI * 2 / 128;
+    const index = Math.round(angle / step) % 128;
+    if (waves[index]) return waves[index];
+    const wave = scratch.createRadialGradient(x, y, 0, x, y, 56);
+    for (let i = 0; i <= 28; i++) {
+      const alpha = .085 * (1 + Math.cos(i * .56 - index * step));
+      wave.addColorStop(i / 28, 'rgba(0,0,0,' + alpha + ')');
+    }
+    return waves[index] = wave;
+  }
+
   function advance(now) {
     raf = 0;
     if (!scratch || !limit || !video?.isConnected || video.paused || video.ended ||
@@ -6059,18 +6238,6 @@
     due += interval * Math.max(1, Math.floor((now - due) / interval) + 1);
     const elapsed = now - tick;
     tick = now;
-    if (!flow) {
-      const remaining = blendStart + blendDuration - now;
-      scratch.globalAlpha = remaining <= 0 ? 1 : elapsed / (remaining + elapsed);
-      scratch.drawImage(history.canvas, 0, 0);
-      scratch.globalAlpha = 1;
-      layers.forEach(display);
-      if (remaining <= 0) {
-        cancelAnimationFrame(raf);
-        raf = blendDuration = 0;
-      }
-      return;
-    }
     const dt = Math.min(64, elapsed) / 1000;
     const speed = .24 + s.speed * .016;
     phase += dt * speed;
@@ -6095,43 +6262,72 @@
     flow.globalAlpha = 1;
     // 柔和的亮暗波随色带向外移动。仅处理输出图，避免反馈累积导致变暗。
     scratch.drawImage(flow.canvas, 0, 0);
-    const wave = scratch.createRadialGradient(x, y, 0, x, y, 56);
-    for (let i = 0; i <= 28; i++) {
-      const alpha = .085 * (1 + Math.cos(i * .56 - phase * 3));
-      wave.addColorStop(i / 28, 'rgba(0,0,0,' + alpha + ')');
-    }
-    scratch.fillStyle = wave;
+    scratch.fillStyle = waveAt(x, y, phase * 3);
     scratch.fillRect(0, 0, W, H);
-    layers.forEach(display);
+    layers.forEach(layer => display(layer));
+  }
+
+  let firstFrame = 0;
+  function firstSample() {
+    firstFrame = 0;
+    if (!timer && layers.size) sample();
   }
 
   function cancel() {
+    cancelAnimationFrame(firstFrame);
+    firstFrame = 0;
     cancelAnimationFrame(raf);
-    raf = blendDuration = sampleDue = 0;
+    raf = sampleDue = 0;
+    for (const layer of layers.values()) layer.fade?.pause();
     clearTimeout(timer);
     timer = 0;
   }
 
-  // 每两秒检查一次实际解码掉帧比例。连续慢采样也降频，持续超预算则冻结到换片。
+  function resetBudget(at, q = video.getVideoPlaybackQuality?.()) {
+    slow = stable = 0;
+    quality = { at, total: q?.totalVideoFrames, dropped: q?.droppedVideoFrames };
+  }
+
+  // 降频快，恢复慢。掉帧率在 1% 到 3.5% 之间时保持当前档位。
   function budget(start) {
     slow = performance.now() - start > 8 ? slow + 1 : 0;
-    let overloaded = slow >= 2;
-    if (video.getVideoPlaybackQuality && start - quality.at >= 2000) {
-      const q = video.getVideoPlaybackQuality();
-      const total = q.totalVideoFrames - quality.total;
-      if (total >= 24 && q.droppedVideoFrames - quality.dropped > total * .035) overloaded = true;
-      quality = { at: start, total: q.totalVideoFrames, dropped: q.droppedVideoFrames };
+    if (slow < 2 && start - quality.at < 2000) return;
+    const q = video.getVideoPlaybackQuality?.();
+    const total = q && q.totalVideoFrames - quality.total;
+    const dropped = q && q.droppedVideoFrames - quality.dropped;
+    // 连续读回可能让浏览器改用软件画布。先换回只绘制的画布，避免反复冻结。
+    const dropping = total >= 24 && dropped > total * .035;
+    if (slow >= 2 && !blocked) {
+      blocked = true;
+      previousGrid = null;
+      frame = canvas();
+      if (!dropping) {
+        resetBudget(start, q);
+        return;
+      }
     }
-    if (overloaded) {
+    if (slow >= 2 || dropping) {
       limit = limit > 2 ? 2 : limit === 2 ? 1 : 0;
-      slow = 0;
+      resetBudget(start, q);
+      return;
+    }
+    quality = { at: start, total: q?.totalVideoFrames, dropped: q?.droppedVideoFrames };
+    const fps = D.settings.atmosphere.fps;
+    if (limit >= fps) return;
+    stable = !slow && (!q || (total >= 24 && dropped >= 0 && dropped < total * .01)) ? stable + 1 : 0;
+    if (stable >= 3) {
+      limit = Math.min(fps, limit * 2);
+      // 达到分辨率上限后解除动画限速，取色仍由 sampleRate 限制。
+      if (sampleRate() < limit) limit = fps;
+      stable = 0;
     }
   }
 
   function sample() {
     clearTimeout(timer);
     timer = 0;
-    if (!video || !video.isConnected || document.hidden || !document.hasFocus() || !limit ||
+    if (document.hidden || !document.hasFocus()) return cancel();
+    if (!video || !video.isConnected || !limit ||
         (photo ? !photo.isConnected || !photo.naturalWidth :
           video.readyState < 2 || !video.videoWidth || video.seeking || video.ended)) return;
     const time = photo ? photo.currentSrc : video.currentTime;
@@ -6158,7 +6354,42 @@
     }
   }
 
-  function stop() {
+  // 只在页面内短暂保留 4×3 的模糊色块，不缓存视频帧，不回读像素。
+  let palette, expirePalette;
+  function clearPalette() {
+    clearTimeout(expirePalette);
+    palette = null;
+  }
+
+  function prepareHistory() {
+    if (history) return;
+    history = canvas();
+    if (palette) {
+      history.drawImage(palette, 0, 0, W, H);
+      clearPalette();
+    } else {
+      // 直接从私信页打开时可能还没有可复用的颜色。
+      const tint = history.createLinearGradient(0, 0, W, H);
+      tint.addColorStop(0, '#293650');
+      tint.addColorStop(1, '#402e45');
+      history.fillStyle = tint;
+      history.fillRect(0, 0, W, H);
+    }
+  }
+
+  function release(keepPalette = true) {
+    clearTimeout(settleTimer);
+    clearTimeout(cardTimeout);
+    cardTimeout = 0;
+    if (keepPalette && painted && history) {
+      clearPalette();
+      const small = canvas();
+      small.canvas.width = 4;
+      small.canvas.height = 3;
+      small.drawImage((scratch || history).canvas, 0, 0, 4, 3);
+      palette = small.canvas;
+      expirePalette = setTimeout(clearPalette, 4000);
+    }
     cancel();
     for (const [el, l] of layers) detach(el, l);
     observer?.disconnect();
@@ -6168,41 +6399,89 @@
     panelObserver?.disconnect();
     watched.clear();
     cardObserver?.disconnect();
-    watchedCard = null;
+    watchedCard = watchedParent = null;
     photo = null;
-    video = frame = mix = history = flow = scratch = null;
+    resetAnalysis();
+    pendingModal = video = frame = mix = history = flow = scratch = null;
     painted = false;
+    waves.length = 0;
     window.removeEventListener('blur', cancel);
     window.removeEventListener('focus', sample);
     document.removeEventListener('visibilitychange', sample);
   }
 
+  function stop() {
+    clearBackdrop();
+    endArrival();
+    arrivalHref = '';
+    cancelAnimationFrame(syncFrame);
+    syncFrame = 0;
+    if (video || pendingModal) release(false);
+    clearPalette();
+  }
+
+  // 先给已出现的弹层底板上色，播放器到达后由 mount 原地接管。
+  function previewModal(modal, s) {
+    if (video) release();
+    pendingModal = modal;
+    prepareHistory();
+    const found = new Map();
+    const slide = modal.querySelector('.slidelist');
+    if (s.surround && slide) found.set(slide, 'surround');
+    const box = modal.querySelector('[data-e2e="feed-active-video"] .xg-video-container');
+    if (s.bars && box) found.set(box, 'bars');
+    mount(found);
+  }
+
   function sync(v) {
     const s = D.settings.atmosphere;
-    const shared = D.settings.ambient && s.intensity && s.friendVideo && friendPlayer();
-    if (!D.settings.ambient || !s.intensity || (!shared && !recommendation())) {
-      if (video) stop();
+    if (!D.settings.ambient || !s.intensity) return stop();
+    if (!s.friendVideo) { endArrival(); arrivalHref = ''; }
+    else if (new URLSearchParams(location.search).has('modal_id')) watchArrival();
+    const modal = s.friendVideo && friendModal();
+    if (!modal && !recommendation()) {
+      // 私信点击后先改地址、后插入弹层时，底页保留最后一帧直至弹层接管。
+      if (s.friendVideo && openingHref === location.href && video?.isConnected) return cancel();
+      if (video || pendingModal) release();
       return;
     }
-    if (shared) {
+    if (modal) {
       D.syncFriendHead?.();
-      v = shared;
+      v = friendPlayer(modal);
+      if (!v) return previewModal(modal, s);
+      pendingModal = null;
+    } else if (v === undefined) v = D.playingVideo();
+    const active = !modal && document.querySelector('[data-e2e="feed-active-video"]');
+    // 抖音先切换活动标记再滑动画面。此时按可见面积选中的往往仍是上一条。
+    if (active && !active.closest(MODAL) && (!v || !active.contains(v))) {
+      v = active.querySelector('video');
     }
-    else if (v === undefined) v = D.playingVideo();
-    const active = !shared && document.querySelector('[data-e2e="feed-active-video"]');
     let image;
     if (active && (!v || !active.contains(v) || D.visibleArea(v) < 40000)) {
       const clock = active.querySelector('video');
       if (clock && !D.visibleArea(clock) && D.visibleArea(active) >= 40000 &&
           active.querySelector('.focusPanel .dySwiperSlide')) {
         image = currentPhoto(active);
-        if (!image) return stop();
+        if (!image) return waitForCard();
         v = clock;
       }
     }
+    if (v?.closest('[data-e2e="living-container"], [class*="LivePlayer_"]')) return stop();
     if (!v || !v.closest('[data-e2e="feed-active-video"], .recommend-slidelist') ||
-        (!shared && v.closest(MODAL)) || v.closest('[data-e2e="living-container"], [class*="LivePlayer_"]') ||
-        (!image && (D.visibleArea(v) < 40000 || !v.videoWidth))) return stop();
+        (!modal && v.closest(MODAL))) return waitForCard();
+    if (!image && D.visibleArea(v) < 40000) {
+      if (!v.closest('[data-e2e="feed-active-video"]') || v.closest('[aria-hidden="true"]') ||
+          v.clientWidth * v.clientHeight < 40000) {
+        if (modal) return previewModal(modal, s);
+        return waitForCard();
+      }
+      // 先在屏外铺好新卡片，滑动结束后再按最终坐标校准背景裁切。
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(layout, 450);
+    }
+    clearTimeout(cardTimeout);
+    cardTimeout = 0;
+    if (arrival && modal && modal.querySelector('#layoutSideCard aside [data-e2e="im-dialog"]')) endArrival();
     const next = JSON.stringify(s);
     const src = (image || v).currentSrc;
     if (generation !== D.gen || video !== v || source !== src || photo !== image || config !== next) {
@@ -6212,46 +6491,130 @@
       video = v;
       source = src;
       config = next;
-      if (!frame) { frame = canvas(); mix = canvas(); history = canvas(); }
+      prepareHistory();
+      if (!frame || blocked || changed) frame = canvas();
+      mix ||= canvas();
+      resetAnalysis();
       if (changed) {
+        layers.forEach(clearFade);
         painted = false;
         flow = scratch = null;
       }
       limit = s.fps;
       lastTime = null;
-      slow = 0;
-      const q = v.getVideoPlaybackQuality?.();
-      quality = { at: performance.now(), total: q?.totalVideoFrames, dropped: q?.droppedVideoFrames };
+      resetBudget(performance.now());
       cancel();
       window.addEventListener('blur', cancel);
       window.addEventListener('focus', sample);
       document.addEventListener('visibilitychange', sample);
     }
-    if (!limit && !painted) return;
-    const modal = shared ? v.closest(MODAL) : null;
+    if (!limit) {
+      // 仅对负载过高造成的冻结试探恢复。取色失败时不重复尝试。
+      if (!painted || photo || v.paused || v.ended || document.hidden || !document.hasFocus() ||
+          performance.now() - quality.at < 8000) return;
+      limit = 1;
+      frame = canvas();
+      resetBudget(performance.now());
+    }
     watchPanels(v.closest('[data-e2e="feed-active-video"]'), modal || document, s);
     mount(targets(v, s, modal));
+    if (modal && layers.size && backdropTimer) clearBackdrop();
     if (!layers.size) {
       if (!watched.size) return stop();
       cancel();
       return;
     }
-    // 起播与换清晰度优先，避开媒体事件里的同步绘制。
+    // 首帧就绪后在下一次绘制前取色。没有解码数据时保留过渡色，等待媒体事件。
     if (photo) {
       if (limit && lastTime !== src) sample();
       else if (limit && flow) startAnimation();
       return;
     }
     if (limit && !timer && (!video.paused || lastTime !== video.currentTime) && document.hasFocus() && !document.hidden) {
-      timer = setTimeout(sample, 80);
+      if (v.readyState >= 2 && v.videoWidth && !v.seeking) firstFrame ||= requestAnimationFrame(firstSample);
     }
   }
-  // 站内导航无需等下一次播放或轮询，暂停中的背景也要立即卸载。
+  // 复用播放器换片时，活动标记和图文原图会短暂缺失。只冻结已有底色，
+  // 不向预加载视频取色。真正离开页面仍在 onNavigate 中同步清理。
+  let cardTimeout = 0, syncFrame = 0, settleTimer;
+  function waitForCard() {
+    if (!video && !pendingModal) return;
+    cancel();
+    cardTimeout ||= setTimeout(release, 450);
+  }
+
+  function queueSync() {
+    if (syncFrame || !D.settings?.ambient) return;
+    syncFrame = requestAnimationFrame(() => {
+      syncFrame = 0;
+      sync();
+    });
+  }
+
+  // 仅在弹层装配期间观察结构变化，私信侧栏晚于 playing 出现也能赶上首屏。
+  let arrival, arrivalTimeout, arrivalHref;
+  function endArrival() {
+    arrival?.disconnect();
+    arrival = null;
+    clearTimeout(arrivalTimeout);
+    openingHref = '';
+  }
+
+  function watchArrival() {
+    if (arrivalHref === location.href) return;
+    endArrival();
+    arrivalHref = location.href;
+    if (backdropTimer || performance.now() - clickedAt < 1500) openingHref = location.href;
+    clickedAt = -Infinity;
+    const parts = MODAL + ', #layoutSideCard, aside, [data-e2e="im-dialog"], [data-e2e="feed-active-video"], .slidelist, .xg-video-container, video';
+    arrival = new MutationObserver(records => {
+      if (syncFrame) return;
+      for (const r of records) {
+        if (r.type === 'attributes' && r.target.matches(parts)) return queueSync();
+        for (const el of r.addedNodes) {
+          if (el.nodeType === 1 && el.tagName !== 'CANVAS' &&
+              (el.matches(parts) || el.querySelector(parts))) return queueSync();
+        }
+      }
+    });
+    arrival.observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['data-e2e'] });
+    arrivalTimeout = setTimeout(() => { endArrival(); queueSync(); }, 3500);
+    queueSync();
+  }
+
   function onNavigate() {
-    if (video && (video.closest(MODAL) || !recommendation())) stop();
+    if (!D.settings?.ambient || !D.settings.atmosphere.intensity) return stop();
+    if (D.settings.atmosphere.friendVideo && new URLSearchParams(location.search).has('modal_id')) {
+      watchArrival();
+      if (video && !video.closest(MODAL)) {
+        if (openingHref === location.href) cancel();
+        else release();
+      }
+      return;
+    }
+    endArrival();
+    arrivalHref = '';
+    if (!recommendation()) return stop();
+    if (pendingModal || video?.closest(MODAL)) release();
+    queueSync();
+  }
+
+  // loadstart 时允许 videoWidth 为零，loadeddata 和 seeked 补上真实画面。
+  for (const type of ['loadstart', 'loadeddata', 'seeked']) {
+    document.addEventListener(type, e => {
+      const v = e.target;
+      if (!D.settings?.ambient || !(v instanceof HTMLVideoElement) ||
+          !v.closest('[data-e2e="feed-active-video"]')) return;
+      if (v === video && type === 'seeked') {
+        cancel();
+        lastTime = null;
+        previousGrid = null;
+      }
+      queueSync();
+    }, true);
   }
   window.navigation?.addEventListener('currententrychange', onNavigate);
-  D.ambient = { sync, stop, onNavigate };
+  D.ambient = { sync, stop, onNavigate, queueSync, sampleRate: () => video ? sampleRate() : 0 };
 })();
 
 
@@ -6261,7 +6624,7 @@
  *
  * 新视频检测有两路，互为兜底：
  * 1) loadedmetadata / play / playing 事件（捕获阶段，正常路径，零开销）；
- * 2) 2 秒一次的身份比对（只比 video 元素引用，不做 DOM 查询/样式读取），
+ * 2) 每秒一次的身份比对（只比 video 元素引用，不做 DOM 查询/样式读取），
  *    用于页面在事件之外切换视频的少数情况。这个开销可以忽略，但能保证功能不漏。
  */
 (() => {
@@ -6437,11 +6800,11 @@
     if (!panel) {
       for (const el of keptHosts) el.removeAttribute(PANEL_KEEP);
       keptHosts = [];
-      html.classList.remove('dyc-panel-open');
+      html.classList.toggle('dyc-panel-open', false);
       return;
     }
     if (!html.classList.contains('dyc-panel-open')) {
-      html.classList.add('dyc-panel-open');
+      html.classList.toggle('dyc-panel-open', true);
       D.log('overlay: 分享面板弹出，已让开底部控制条');
     }
     // 真机（2026-12）实测这条链：面板 → 分享项外框 → 分享按钮项 → 互动栏 D0ZulesG。
@@ -6489,11 +6852,23 @@
   }, true);
 
   // 好友视频的工具栏与播放器并列。在弹层内定位一次，避免全站每个 div 都匹配多层 :has()。
-  let friendHead = null;
+  // 同时标记弹层本身。不要在后代通配选择器前判断 :has(#layoutSideCard …)，
+  // 否则普通推荐页的播放时间文本变化也会让浏览器重新匹配整棵子树。
+  let friendHead = null, friendModal = null;
+  function markFriendModal(modal) {
+    if (modal === friendModal) return;
+    friendModal?.removeAttribute('data-dyc-friend-modal');
+    friendModal = modal;
+    modal?.setAttribute('data-dyc-friend-modal', '');
+    // 会话有可能晚于播放事件甚至过渡观察期才挂载。
+    if (modal && D.settings?.atmosphere.friendVideo) D.ambient?.queueSync();
+  }
+
   function syncFriendHead() {
     const side = document.getElementById('layoutSideCard');
     const modal = side?.querySelector('[data-e2e="im-dialog"]') &&
       side.closest('[data-e2e="modal-video-container"]');
+    markFriendModal(modal || null);
     const head = modal?.parentElement?.firstElementChild;
     const next = head?.matches('div') && head.querySelector(':scope > div:first-child > svg') ? head : null;
     if (next === friendHead) return;
@@ -6503,12 +6878,56 @@
   }
   D.syncFriendHead = syncFriendHead;
 
-  let syncTick = 0;
+  // 只观察活动卡片的直接子项和面板尺寸，避免为评论文本、播放时间注册全页观察。
+  let panelCard, panelFrameId, panelTimer, playerTimer;
+  const panelChildren = new MutationObserver(records => {
+    if (records.some(r => [...r.addedNodes, ...r.removedNodes].some(el =>
+      el.matches?.('#videoSideCard,#videoSideBar,#chapterVideoSideCard,aside,[data-e2e="comment-list"]')))) queuePanels();
+  });
+  const panelSizes = new ResizeObserver(queuePanels);
+  const sized = new Set();
+  function watchSidePanels(pane) {
+    const card = document.querySelector('[data-e2e="feed-active-video"]');
+    if (card !== panelCard) {
+      panelChildren.disconnect();
+      if (card) panelChildren.observe(card, { childList: true });
+      panelCard = card;
+    }
+    const next = new Set(document.querySelectorAll('aside'));
+    if (pane) next.add(pane);
+    if (card) for (const el of card.children) {
+      if (el.matches('#videoSideCard,#videoSideBar,#chapterVideoSideCard')) next.add(el);
+    }
+    for (const el of sized) if (!next.has(el)) { panelSizes.unobserve(el); sized.delete(el); }
+    for (const el of next) if (!sized.has(el)) { sized.add(el); panelSizes.observe(el); }
+  }
+  function queuePanels() {
+    if (panelFrameId || document.hidden || !D.route.player) return;
+    panelFrameId = requestAnimationFrame(() => { panelFrameId = 0; syncCm(); });
+  }
+  function resetPanels() {
+    cancelAnimationFrame(panelFrameId);
+    clearTimeout(panelTimer);
+    panelFrameId = panelCard = null;
+    panelSizes.disconnect();
+    sized.clear();
+    panelChildren.disconnect();
+  }
+  function panelInteraction() {
+    if (!D.route.player || document.hidden) return;
+    queuePanels();
+    clearTimeout(panelTimer);
+    panelTimer = setTimeout(queuePanels, 260);
+  }
+  document.addEventListener('click', panelInteraction, true);
+  document.addEventListener('keydown', e => { if (!e.repeat) panelInteraction(); }, true);
+  window.addEventListener('resize', queuePanels);
+  document.addEventListener('playing', queuePanels, true);
   function syncCm() {
     if (document.hidden || !D.route.player) return;
     syncFriendHead();
-    try { syncIm(); } catch (e) { /* 单个面板异常不影响其他功能 */ }
     const pane = D.findSidePane();
+    watchSidePanels(pane);
     const changed = pane !== D.sidePane;
     if (changed) {
       clearCmPanel();
@@ -6522,17 +6941,12 @@
       lastCmOpen = open;
       html.classList.toggle('dyc-cm', open);
     }
+    try { syncIm(); } catch (e) { /* 单个面板异常不影响其他功能 */ }
     if (changed && D.settings.ambient && D.route.player) D.ambient?.sync(fillVideo());
     try { fitCmPanel(); } catch (e) { /* 同上 */ }
-    // 分享面板不是高频变化的：每 4 拍（约 800ms）查一次就够，
-    // 避免"浮层收起 + 长时间刷视频"时每 200ms 做一次属性选择器全文档查询。
-    if (++syncTick % 4 === 0) {
-      try { syncSharePanel(); } catch (e) { /* 同上 */ }
-      try { keepCmHeader(); } catch (e) { /* 同上 */ }
-    }
+    try { syncSharePanel(); } catch (e) { /* 同上 */ }
+    try { keepCmHeader(); } catch (e) { /* 同上 */ }
   }
-
-  setInterval(syncCm, 200);
 
   // ---------- 聊天页 / 私信 / 好友分享弹层：暂停背后的推荐流 ----------
   // 需求：在聊天页点开视频时，背后的推荐视频必须停下来，
@@ -6540,6 +6954,60 @@
   // 这里只做一件事：前台弹层视频起播 -> 暂停信息流卡片里的视频。
   // 不参与过滤 / 清晰度 / 浮层 / 进度条，也不改信息流自己的播放逻辑。
   let overlayVideo = null;
+  const modalSelector = '[data-e2e="modal-video-container"]';
+  let returnFeed, returnTimer;
+  function clearReturn() {
+    clearTimeout(returnTimer);
+    returnFeed = null;
+  }
+  function rememberFeed(e) {
+    if (!D.route.feed || !e.target.closest?.('.MessageItemShareAwemecontainer') ||
+        !e.target.closest('[data-e2e="im-dialog"]')) return;
+    if (returnFeed && (returnFeed.opened || e.type === 'click')) return;
+    if (document.querySelector(modalSelector)) return;
+    const card = document.querySelector('[data-e2e="feed-active-video"]');
+    const v = card?.querySelector('video');
+    if (!v || v.ended || !focusMediaVisible(v) || skipLivePause(v)) return;
+    returnFeed = { v, card, id: videoIdOf(card), src: v.currentSrc, path: location.pathname,
+      playing: !v.paused, opened: false, at: performance.now() };
+    checkReturn();
+  }
+  function checkReturn() {
+    clearTimeout(returnTimer);
+    const state = returnFeed;
+    if (!state) return;
+    if (state.path !== location.pathname || !D.route.feed) return clearReturn();
+    const modal = document.querySelector(modalSelector);
+    if (modal || new URLSearchParams(location.search).has('modal_id')) {
+      state.opened = true;
+      state.closedAt = 0;
+      // 弹层存在时由路由和播放器自检接手，避免常驻轮询。
+      return;
+    }
+    if (!state.opened) {
+      if (performance.now() - state.at > 4500) return clearReturn();
+      returnTimer = setTimeout(checkReturn, 180);
+      return;
+    }
+    // 连点另一条分享时旧弹层先卸载，稍后才出现新弹层。
+    if (!state.closedAt) state.closedAt = performance.now();
+    if (performance.now() - state.closedAt < 360) {
+      returnTimer = setTimeout(checkReturn, 380);
+      return;
+    }
+    const { v, card, id, src, playing } = state;
+    clearReturn();
+    if (!v.isConnected || !card.matches(D.SEL.activeCard) || !card.contains(v) ||
+        videoIdOf(card) !== id || (!id && src !== v.currentSrc) || !focusMediaVisible(v) || v.ended) return;
+    if (!playing) { if (!v.paused) v.pause(); return; }
+    if (!v.paused || D.playbackBlocked() || !document.hasFocus() ||
+        Array.from(document.querySelectorAll('video')).some(other => other !== v && !other.paused && !other.muted)) return;
+    v.play().catch(() => { /* 浏览器限制自动播放时保留暂停 */ });
+  }
+  window.addEventListener('pointerdown', rememberFeed, true);
+  window.addEventListener('click', rememberFeed, true);
+  window.addEventListener('pagehide', clearReturn);
+  window.navigation?.addEventListener('currententrychange', checkReturn);
 
   function pauseFeedFor(v) {
     let hit = 0;
@@ -6758,9 +7226,10 @@
   // 这里只判断画面与播放器容器的宽高比：
   //   画面比容器更宽 -> 上下会留黑边，加 dyc-vcover 用 object-fit:cover 裁两侧填满；
   //   画面比容器更高 -> contain 本来就能填满高度，保持原样不裁切主体。
+  // 用带布尔参数的 toggle，避免状态未变时仍触发站点对根节点 class 的监听。
   function clearVideoFill() {
-    html.classList.remove('dyc-vcover');
-    html.classList.remove('dyc-vfill');
+    html.classList.toggle('dyc-vcover', false);
+    html.classList.toggle('dyc-vfill', false);
   }
 
   // 当前主视频：优先活动卡片里"面积最大"的视频，其次面积最大的非弹层视频。
@@ -6793,7 +7262,7 @@
 
   function syncVideoFill() {
     if (!D.route.player) {
-      html.classList.remove('dyc-live-video');
+      html.classList.toggle('dyc-live-video', false);
       clearVideoFill();
       return;
     }
@@ -6806,16 +7275,16 @@
     const live = D.route.page === 'live' ||
       !!v.closest('[data-e2e="living-container"], [class*="LivePlayer_"], [class*="webcast-chatroom"]');
     if (live) {
-      html.classList.add('dyc-live-video');
+      html.classList.toggle('dyc-live-video', true);
       clearVideoFill();
       return;
     }
-    html.classList.remove('dyc-live-video');
+    html.classList.toggle('dyc-live-video', false);
     const player = v.closest(D.PLAYER_SEL) || v.parentElement;
     if (!player) return;
     const r = player.getBoundingClientRect();
     if (!r.width || !r.height) return;      // 播放器重渲染中，保留上次状态
-    html.classList.add('dyc-vfill');
+    html.classList.toggle('dyc-vfill', true);
     // 换流 / 换片瞬间 videoWidth 可能为 0：保留上一次 cover 判断，等尺寸就绪再更新
     if (!v.videoWidth || !v.videoHeight) return;
     const videoAspect = v.videoWidth / v.videoHeight;
@@ -6833,11 +7302,14 @@
   }, { passive: true });
 
   function teardown() {
+    cancelMediaJobs();
+    resetPanels();
     D.ambient?.stop();
+    markFriendModal(null);
     friendHead?.removeAttribute('data-dyc-friend-head');
     friendHead = null;
     html.classList.remove('dyc-ui-on');
-    html.classList.remove('dyc-live-video');
+    html.classList.toggle('dyc-live-video', false);
     clearVideoFill();
     D.sidePane?.removeAttribute('data-dyc-side-pane');
     D.sidePane = null;
@@ -6852,7 +7324,7 @@
     clearCmKept();
     keptHosts = [];
     document.querySelectorAll('[' + PANEL_KEEP + ']').forEach(el => el.removeAttribute(PANEL_KEEP));
-    html.classList.remove('dyc-panel-open');
+    html.classList.toggle('dyc-panel-open', false);
     D.overlay.reset();
     D.progress.reset();
     D.filter.reset();
@@ -6903,6 +7375,7 @@
   }
 
   function onRoute() {
+    if (returnFeed) checkReturn();
     if (location.href === href) return;
     href = location.href;
     const next = D.routeOf(location.pathname, location.hostname);
@@ -7051,17 +7524,32 @@
     D.quality.schedule(v);
   }
 
-  document.addEventListener('loadedmetadata', e => {
+  // 同帧的元数据与起播事件只同步一次。弹层暂停、广告判定和首帧取色走各自的即时路径。
+  let queuedVideo, videoFrame, pauseSoon, pauseLater;
+  function cancelMediaJobs() {
+    cancelAnimationFrame(videoFrame);
+    videoFrame = 0;
+    queuedVideo = null;
+    clearTimeout(pauseSoon);
+    clearTimeout(pauseLater);
+  }
+  function mediaReady(e) {
     const v = e.target;
     if (!(v instanceof HTMLVideoElement) || !D.route.player) return;
-    onNewVideo(v);
-  }, true);
-
-  document.addEventListener('playing', e => {
-    const v = e.target;
-    if (!(v instanceof HTMLVideoElement) || !D.route.player) return;
-    onNewVideo(v);
-  }, true);
+    if (!D.route.feed || v.closest(modalSelector) || !D.inFeedCard(v)) return onNewVideo(v);
+    if (v.closest('[data-e2e="feed-video"]') && !v.closest(D.SEL.activeCard)) return;
+    queuedVideo = v;
+    clearTimeout(pauseSoon);
+    clearTimeout(pauseLater);
+    videoFrame ||= requestAnimationFrame(() => {
+      videoFrame = 0;
+      const next = queuedVideo;
+      queuedVideo = null;
+      if (next?.isConnected && D.route.player) onNewVideo(next);
+    });
+  }
+  document.addEventListener('loadedmetadata', mediaReady, true);
+  document.addEventListener('playing', mediaReady, true);
 
   // 暂停后补标游戏卡片：抖音的推广卡常在暂停后才渲染，而暂停时 <video> 的矩形是 0，
   // 换片标记与 12 秒补标窗口都覆盖不到。这里在暂停后 0.4s / 1.5s 各补一次。
@@ -7069,8 +7557,15 @@
     const v = e.target;
     if (!(v instanceof HTMLVideoElement) || !D.route.player) return;
     if (!D.overlay || !D.overlay.hideGameNow) return;
-    setTimeout(() => { if (D.overlay) D.overlay.hideGameNow(); }, 400);
-    setTimeout(() => { if (D.overlay) D.overlay.hideGameNow(); }, 1500);
+    if (v !== lastVideo && !v.closest(D.SEL.activeCard)) return;
+    clearTimeout(pauseSoon);
+    clearTimeout(pauseLater);
+    const gen = D.gen;
+    const refresh = () => {
+      if (v.isConnected && v.paused && gen === D.gen && (v === lastVideo || v.closest(D.SEL.activeCard))) D.overlay?.hideGameNow();
+    };
+    pauseSoon = setTimeout(refresh, 400);
+    pauseLater = setTimeout(refresh, 1500);
   }, true);
 
   // 换片/换清晰度前 src 会被清空（emptied），此时先排一次清晰度判断
@@ -7084,15 +7579,17 @@
 
   // 身份比对看门狗：兜住事件漏掉的少数情况。
   // 注意不能用 src 当身份：抖音是 MSE 流，换清晰度/换流时 src 会自己变（甚至清空），
-  // 拿它比对会每隔 2 秒就误判成"换了一条视频"，把清晰度那一轮的排队任务反复作废。
+  // 拿它比对会每秒就误判成"换了一条视频"，把清晰度那一轮的排队任务反复作废。
   // 所以这里只比 video 引用和卡片文案指纹（和代次判定用同一把尺子）。
-  setInterval(() => {
+  function checkPlayer() {
     if (document.hidden) return;
     // 路由兜底：抖音的搜索框回车、部分站内跳转走的是 history.pushState，
     // 既没有 popstate 也没有 click，onRoute 会漏掉，结果"进了搜索页还在按首页的能力跑"
     // （表现为该页浮层 / 进度线不生效，或者反过来把搜索页当信息流去切条）。
     // 每轮比一次 href 只是字符串比较，开销可以忽略。
     if (location.href !== href) onRoute();
+    else if (returnFeed) checkReturn();
+    queuePanels();
     // 聊天页 / 弹层视频还在播时，背后的信息流要保持暂停：
     // 抖音的自动播放会在切回页面时把推荐视频重新拉起来，这里每轮复核一次。
     if (overlayVideo) {
@@ -7117,9 +7614,6 @@
     // 游戏卡片 / 推荐卡片经常比视频晚一步渲染：换片时标一次会漏，这里有限次补标
     if (D.overlay && D.overlay.tick) D.overlay.tick();
     D.feedPopups.closePopups(v);        // 顺手关掉头像旁的直播/推广小窗
-    // 评论区打开时让回抖音原生布局：它的面板按"视口 - 导航"算宽度，
-    // 播放器被拉到 100vw 后会把面板顶出屏幕右侧，关闭按钮点不到。
-    syncCm();
     // 判定调用放在最后并单独兜底：它内部要做大量 DOM 查询，
     // 一旦抛错会连带跳过下面的补标记逻辑。
     if (D.route.feed && D.filter && D.filter.checkAd) {
@@ -7150,7 +7644,16 @@
       D.syncCommentTop();
     }
     if (D.syncRailHeight && uh) D.syncRailHeight();
-  }, 1000);
+  }
+
+  function scheduleChecks() {
+    resetPanels();
+    clearInterval(playerTimer);
+    if (document.hidden) return;
+    queuePanels();
+    playerTimer = setInterval(checkPlayer, 1000);
+  }
+  scheduleChecks();
 
   // ---------- 窗口焦点与鼠标进出页面 ----------
   let pausedByBlurAt = 0;
@@ -7291,8 +7794,12 @@
   window.addEventListener('blur', () => pauseActive('focus'));
   window.addEventListener('focus', regainFocus);
   document.addEventListener('visibilitychange', () => {
+    scheduleChecks();
     if (document.hidden) pauseActive('focus');
-    else regainFocus();
+    else {
+      regainFocus();
+      checkPlayer();
+    }
   });
   // 只监听文档边界，鼠标在播放器、评论区、设置面板之间移动时不切换。
   html.addEventListener('mouseleave', e => {
@@ -7325,7 +7832,11 @@
   // ---------- 路由（SPA 跳转） ----------
   window.addEventListener('popstate', onRoute);
   window.addEventListener('hashchange', onRoute);
-  document.addEventListener('click', () => setTimeout(onRoute, 80), { passive: true });
+  let routeTimer;
+  document.addEventListener('click', () => {
+    clearTimeout(routeTimer);
+    routeTimer = setTimeout(onRoute, 80);
+  }, { passive: true });
 
   // ---------- 调试：Alt+Shift+D ----------
   // （不能用 Ctrl+Shift+D：那是 Chrome"收藏所有标签页"的浏览器级快捷键，按键到不了页面）
@@ -7585,8 +8096,8 @@
 
 
   // ===== 4. 设置面板（Shadow DOM 悬浮，复用 popup.html / popup.css / popup.js）=====
-  const PANEL_CSS = "/* 抖音净播 · 设置面板\n *\n * 设计取向：克制、留白、单一强调色。\n * 浅灰底 + 白卡片 + 细分隔线，靠间距与字重建立层级，不用大色块。\n * 强调色只给\"已开启\"和可点击的动作，其余一律低对比，避免一眼看过去乱。\n * 自动跟随系统深浅色。\n */\n:host {\n  --bg: #f5f6f8;\n  --card: #ffffff;\n  --fg: #16181d;\n  --muted: #606876;\n  --line: #e9ebf0;\n  --line-soft: #f1f3f6;\n  --soft: #f1f2f5;\n  --accent: #db204c;\n  --accent-soft: rgba(254, 44, 85, .07);\n  --ok: #22c55e;\n  --shadow: 0 1px 2px rgba(16, 18, 24, .04), 0 10px 24px -16px rgba(16, 18, 24, .22);\n  --radius: 12px;\n}\n\n@media (prefers-color-scheme: dark) {\n  :host {\n    --bg: #0e1013;\n    --card: #16181d;\n    --fg: #e8eaee;\n    --muted: #9aa0ac;\n    --line: #24272e;\n    --line-soft: #1d2026;\n    --soft: #1c1f25;\n    --accent: #ff6180;\n    --accent-soft: rgba(255, 59, 97, .12);\n    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 28px -18px rgba(0, 0, 0, .8);\n  }\n}\n\n* { box-sizing: border-box; }\n\n.panel {\n  width: 440px;\n  margin: 0;\n  padding: 0;\n  background: var(--bg);\n  color: var(--fg);\n  font: 13px/1.5 \"PingFang SC\", \"HarmonyOS Sans SC\", \"Source Han Sans SC\",\n    \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  -webkit-font-smoothing: antialiased;\n}\n\n/* 面板高度固定，由 main 自己滚动。\n * 以前是 body 设 max-height 600 + overflow auto，结果内容一多整页被撑高，\n * Chrome 弹窗只能在窗口底边处硬截断，「页面元素」最后几项（含 AI）露不出来也点不到。\n * 现在头部与底部固定，中间列表滚动，任何一项都能滚到。 */\n\n.panel {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  height: 600px;\n  max-height: 600px;\n  overflow: hidden;\n}\n\nmain::-webkit-scrollbar { width: 8px; }\nmain::-webkit-scrollbar-thumb {\n  background: rgba(124, 130, 142, .28);\n  border-radius: 99px;\n  border: 2px solid transparent;\n  background-clip: content-box;\n}\n\n/* ---------- 顶部 ---------- */\n.top {\n  flex: none;\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  padding: 12px 16px 8px;\n  background: var(--bg);\n  border-bottom: 1px solid var(--line-soft);\n}\n\n.top-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.brand {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-width: 0;\n}\n\n/* 右上角 GitHub 入口：低对比的图标按钮，悬停才提亮 */\n.icon-btn {\n  width: 28px;\n  height: 28px;\n  flex: none;\n  display: grid;\n  place-items: center;\n  border-radius: 8px;\n  color: var(--muted);\n  text-decoration: none;\n  transition: background .16s, color .16s;\n}\n\n.icon-btn:hover {\n  background: var(--soft);\n  color: var(--fg);\n}\n\n.icon-btn:focus-visible {\n  outline: none;\n  color: var(--fg);\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n.logo {\n  width: 30px;\n  height: 30px;\n  border-radius: 9px;\n  flex: none;\n  box-shadow: 0 1px 3px rgba(16, 18, 24, .12);\n}\n\n.brand-text {\n  display: flex;\n  align-items: baseline;\n  gap: 6px;\n  min-width: 0;\n}\n\n.name {\n  font-size: 15px;\n  font-weight: 600;\n  letter-spacing: .01em;\n}\n\n.ver {\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: .03em;\n  color: var(--muted);\n  padding: 1px 5px;\n  border-radius: 5px;\n  background: var(--soft);\n}\n\n.status {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n\n.dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  background: #c2c6cf;\n  transition: background .2s;\n}\n\n.panel[data-conn=\"on\"] .dot {\n  background: var(--ok);\n  box-shadow: 0 0 0 3px rgba(34, 197, 94, .14);\n}\n\n#status {\n  font-size: 11px;\n  color: var(--muted);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* GitHub 更新提示：只在发现新版本时出现，整条可点 */\n.update-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  margin-top: 8px;\n  padding: 6px 9px;\n  border: 1px solid rgba(254, 44, 85, .28);\n  border-radius: 8px;\n  background: var(--accent-soft);\n  color: var(--accent);\n  font: inherit;\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-align: left;\n  cursor: pointer;\n  transition: border-color .16s;\n}\n\n.update-bar[hidden] { display: none; }\n\n.update-bar:hover { border-color: var(--accent); }\n\n.update-bar:focus-visible {\n  outline: none;\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n.update-dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  background: var(--accent);\n}\n\n.update-text {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.update-arrow { flex: none; }\n\n/* ---------- 卡片 ---------- */\nmain {\n  display: flex;\n  flex-direction: column;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  gap: 10px;\n  padding: 12px 14px 4px;\n}\n\n.card {\n  padding: 13px 15px 6px;\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  background: var(--card);\n  box-shadow: var(--shadow);\n}\n\nh2 {\n  margin: 1px 0 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .08em;\n  color: var(--muted);\n}\n\n/* ---------- 行 ---------- */\n.row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 9px 0;\n  cursor: pointer;\n}\n\n.row + .row {\n  border-top: 1px solid var(--line-soft);\n}\n\n.row.sub-row { padding-left: 18px; }\n.row.sub-row[hidden] { display: none; }\n.row.sub-row:has(input:disabled) { opacity: .55; cursor: default; }\n.row.sub-row input:disabled { cursor: default; }\n\n.row-static { cursor: default; }\n\n/* 带箭头展开的标题行：整行不再可点，避免误切开关 */\n.row-head { cursor: default; }\n\n.row-main {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  flex: 1;\n}\n\n.row-title {\n  font-size: 13px;\n  font-weight: 500;\n  letter-spacing: .01em;\n  transition: color .16s;\n}\n\n.row-desc {\n  margin-top: 2px;\n  font-size: 11px;\n  line-height: 1.45;\n  color: var(--muted);\n}\n\nlabel.row:hover .row-title { color: var(--accent); }\n\n/* ---------- 下拉选择（清晰度上限） ---------- */\n.select {\n  appearance: none;\n  -webkit-appearance: none;\n  flex: none;\n  height: 26px;\n  padding: 0 22px 0 9px;\n  border: 1px solid var(--line);\n  border-radius: 7px;\n  background-color: var(--card);\n  background-image: url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\");\n  background-repeat: no-repeat;\n  background-position: right 7px center;\n  color: var(--fg);\n  font-size: 12px;\n  cursor: pointer;\n}\n.select:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }\n\n/* ---------- 开关 ---------- */\n.switch {\n  appearance: none;\n  -webkit-appearance: none;\n  position: relative;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  flex: none;\n  border-radius: 999px;\n  background: #dfe2e8;\n  cursor: pointer;\n  transition: background .18s;\n  outline: none;\n}\n\n@media (prefers-color-scheme: dark) {\n  .switch { background: #34383f; }\n}\n\n.switch::after {\n  content: \"\";\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);\n  transition: transform .2s cubic-bezier(.3, .8, .4, 1);\n}\n\n.switch:checked { background: var(--accent); }\n.switch:checked::after { transform: translateX(16px); }\n.switch:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); }\n\n/* ---------- 分段 ---------- */\n.seg {\n  display: flex;\n  gap: 2px;\n  padding: 3px;\n  margin: 2px 0 2px;\n  border-radius: 10px;\n  background: var(--soft);\n}\n\n.seg label {\n  flex: 1;\n  position: relative;\n  cursor: pointer;\n}\n\n.seg input {\n  position: absolute;\n  opacity: 0;\n  pointer-events: none;\n}\n\n.seg span {\n  display: block;\n  padding: 6px 4px;\n  border-radius: 8px;\n  text-align: center;\n  font-size: 12px;\n  color: var(--muted);\n  transition: background .16s, color .16s, box-shadow .16s;\n}\n\n.seg input:checked + span {\n  background: var(--card);\n  color: var(--fg);\n  font-weight: 600;\n  box-shadow: 0 1px 3px rgba(16, 18, 24, .1);\n}\n\n.seg input:focus-visible + span {\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n/* ---------- 手动屏蔽：关键词输入与规则列表 ---------- */\n.rule-add {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 2px 0 6px;\n}\n\n.rule-input {\n  flex: 1;\n  min-width: 0;\n  height: 30px;\n  padding: 0 10px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--soft);\n  color: inherit;\n  font-size: 12px;\n  outline: none;\n}\n\n.rule-input:focus {\n  border-color: var(--accent);\n}\n\n.rule-input::placeholder {\n  color: var(--muted);\n}\n\n.rule-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin: 2px 0 8px;\n}\n\n.rule-list:empty {\n  display: none;\n}\n\n.rule-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 3px 4px 3px 8px;\n  border-radius: 999px;\n  background: var(--soft);\n  font-size: 11px;\n  max-width: 100%;\n}\n\n.rule-item > span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  max-width: 160px;\n}\n\n.rule-item button {\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--muted);\n  font-size: 12px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.rule-item button:hover {\n  background: var(--line);\n  color: inherit;\n}\n\n/* 「页面元素」折叠卡片：标题 + 一键开关 + 展开箭头 */\n.card-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 1px 0 4px;\n}\n\n.card-head h2 {\n  flex: 1;\n  margin: 0;\n}\n\n.mini-switch {\n  display: inline-flex;\n  align-items: center;\n}\n\n.mini-switch input {\n  width: 14px;\n  height: 14px;\n  margin: 0;\n  accent-color: var(--accent);\n  cursor: pointer;\n}\n\n.arrow-btn {\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--muted);\n  cursor: pointer;\n}\n\n.arrow-btn:hover {\n  border-color: var(--muted);\n}\n\n.arrow-btn svg {\n  transition: transform .18s ease;\n}\n\n.arrow-btn[aria-expanded=\"true\"] svg {\n  transform: rotate(180deg);\n}\n\n.fold {\n  margin: 4px 0 8px;\n  padding: 10px 11px;\n  border-radius: 10px;\n  background: var(--soft);\n}\n\n.fold-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  margin-bottom: 8px;\n  font-size: 11px;\n  color: var(--muted);\n}\n\n.link-btn {\n  padding: 0;\n  border: 0;\n  background: none;\n  color: var(--accent);\n  font-size: 11px;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.link-btn:hover { text-decoration: underline; }\n\n.nav-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 5px 9px;\n  border: 1px solid var(--line);\n  border-radius: 999px;\n  background: var(--card);\n  font-size: 12px;\n  cursor: pointer;\n  user-select: none;\n  transition: border-color .15s, background .15s, color .15s;\n}\n\n.chip:hover { border-color: #cfd2dc; }\n\n.chip input {\n  width: 12px;\n  height: 12px;\n  margin: 0;\n  accent-color: var(--accent);\n  cursor: pointer;\n}\n\n.chip:has(input:checked) {\n  border-color: rgba(254, 44, 85, .4);\n  background: var(--accent-soft);\n}\n\n/* 依赖项被隐藏时（例如勾「顶栏」后「搜索框」失去意义），整枚 chip 灰显禁用 */\n.chip.is-disabled {\n  opacity: .4;\n  pointer-events: none;\n}\n\n/* ---------- 颜色 ---------- */\n.hex {\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 10px;\n  letter-spacing: .04em;\n  color: var(--muted);\n}\n\n.color-line {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n/* 自定义取色：外圈彩虹环 + 内圈当前颜色，和预设色块区分开，也不会出现两个相同的圆 */\n.color-pick {\n  width: 26px;\n  height: 26px;\n  flex: none;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: conic-gradient(from 90deg, #ff4d4f, #ffb020, #ffe600, #00e676, #25f4ee, #3b82f6, #a855f7, #ff4d4f);\n  cursor: pointer;\n  transition: transform .15s;\n}\n\n.color-pick:hover { transform: scale(1.08); }\n\n.color-input {\n  width: 18px;\n  height: 18px;\n  padding: 0;\n  border: 2px solid var(--card);\n  border-radius: 50%;\n  background: var(--card);\n  cursor: pointer;\n}\n\n.color-input::-webkit-color-swatch-wrapper { padding: 0; }\n.color-input::-webkit-color-swatch {\n  border: 0;\n  border-radius: 50%;\n}\n\n.presets {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 7px;\n}\n\n.swatch {\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 1px solid rgba(18, 18, 24, .12);\n  border-radius: 50%;\n  background: var(--sw);\n  cursor: pointer;\n  transition: transform .15s, box-shadow .15s;\n}\n\n.swatch:hover { transform: scale(1.12); }\n\n.swatch[aria-pressed=\"true\"] {\n  box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--sw);\n}\n\n.swatch:focus-visible {\n  outline: none;\n  box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--accent);\n}\n\n/* ---------- 提示 ---------- */\n.hint {\n  margin: 6px 0 8px;\n  font-size: 11px;\n  line-height: 1.5;\n  color: var(--muted);\n}\n\n/* ---------- 底部 ---------- */\n.foot {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 10px 16px 14px;\n  border-top: 1px solid var(--line-soft);\n}\n\n.ghost {\n  padding: 6px 11px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--fg);\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: border-color .15s, background .15s;\n}\n\n.ghost:hover {\n  border-color: #cfd2dc;\n  background: var(--soft);\n}\n\n.foot-note {\n  font-size: 10px;\n  color: var(--muted);\n}\n\n/* ---------- 轻提示 ---------- */\n.toast {\n  position: absolute;\n  left: 50%;\n  bottom: 52px;\n  transform: translateX(-50%) translateY(4px);\n  padding: 6px 14px;\n  border-radius: 999px;\n  background: rgba(18, 18, 24, .9);\n  color: #fff;\n  font-size: 12px;\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity .18s, transform .18s;\n}\n\n.toast:not([hidden]) {\n  opacity: 1;\n  transform: translateX(-50%) translateY(0);\n}\n\n.toast[hidden] { display: none; }\n\n.amb-warning { color: #b56220; }\n.amb-line, .amb-rate { display: flex; align-items: center; gap: 8px; font-size: 12px; min-height: 32px; }\n.amb-line { display: grid; grid-template-columns: 66px 1fr 36px; }\n.amb-line input { min-width: 0; width: 100%; margin: 0; accent-color: var(--accent); }\n.amb-line output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }\n.amb-rate { justify-content: space-between; margin-top: 6px; }\n.amb-title { margin-top: 14px; }\n\n\n/* 分区导航和搜索 */\n[hidden] { display: none !important; }\nbutton, input, select { font-family: inherit; }\nbutton:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n.top, .tabs, .foot { background: var(--card); }\n.top-row { gap: 6px; }\n.finder { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; margin-left: 8px;\n  background: var(--soft); color: var(--muted); border-radius: 8px; padding: 0 9px; }\n.finder:focus-within { box-shadow: 0 0 0 1px var(--accent); }\n#findSetting { background: transparent; color: var(--fg); border: 0; outline: 0; min-width: 0; width: 100%; height: 31px; font-size: 12px; }\n#matches { position: absolute; top: 100%; right: 14px; left: 14px; padding: 8px; max-height: min(300px, 52vh);\n  overflow: auto; background: var(--card); box-shadow: 0 10px 36px #0003; border: 1px solid var(--line); border-radius: 10px; }\n#matches button { display: flex; justify-content: space-between; width: 100%; color: var(--fg); background: none;\n  border: 0; border-radius: 6px; padding: 9px; cursor: pointer; }\n#matches small { color: var(--muted); }\n#matches button:hover, #matches button:focus, .located { background: var(--accent-soft); }\n.located { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 6px; }\n.tabs { display: flex; flex: none; padding: 0 12px 9px; gap: 3px; border-bottom: 1px solid var(--line); }\n.tabs button { color: var(--muted); background: transparent; border: none; border-radius: 8px; cursor: pointer;\n  display: flex; align-items: center; justify-content: center; gap: 5px; height: 34px; flex: 1; font-size: 13px; }\n.tabs button:hover { background: var(--soft); }\n.tabs [aria-selected=true] { background: var(--accent-soft); color: var(--accent); font-weight: 650; }\n[role=tabpanel] { display: grid; gap: 10px; flex: none; min-width: 0; padding-bottom: 10px; }\nh2 { display: flex; align-items: center; gap: 7px; color: var(--fg); font-size: 13px; letter-spacing: .02em; font-weight: 650; }\nh2::before { content: ''; width: 3px; height: 13px; border-radius: 4px; background: var(--accent); }\n.card { padding: 12px 15px 7px; box-shadow: 0 2px 6px #11182705; }\n.row-title { font-size: 13px; }\n.row-desc, .hint, .fold-head { font-size: 12px; }\n.row.sub-row { padding: 7px 10px 7px 14px; background: var(--soft); border-left: 2px solid var(--line); border-radius: 6px; }\n.row.sub-row + .sub-row { margin-top: 2px; }\n.row.sub-row .row-title { font-size: 12px; }\n.row:has(input:disabled), .chip:has(:disabled), .arrow-btn:disabled, .amb-rate:has(:disabled) { opacity: .62; cursor: default; }\n:disabled { cursor: not-allowed !important; }\n.chip:has(:disabled) { background: var(--soft); border-color: var(--line); }\n.mini-switch { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }\n.nav-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(99px,1fr)); }\n#ambientStyle .nav-list { grid-template-columns: repeat(2,minmax(0,1fr)); }\n.chip { border-radius: 7px; padding: 6px 7px; overflow-wrap: anywhere; }\n.chip input { flex: none; }\n.amb-line { min-height: 34px; }\n.amb-title { color: var(--fg); font-weight: 600; border-top: 1px solid var(--line); padding-top: 12px; }\n.dependency { color: var(--muted); margin: 6px 0; }\n.foot { padding: 8px 15px; flex-direction: row-reverse; }\n.ghost { flex: none; }\n.status { margin: 0; }\n.toast { z-index: 4; width: max-content; max-width: 90%; }\n@media (prefers-color-scheme: dark) {\n  .amb-warning { color: #efb374; }\n  .select { color-scheme: dark; }\n}\n@media (max-width: 400px) {\n  .tabs svg, .ver { display: none; }\n  .seg span { font-size: 11px; padding-inline: 2px; }\n  .fold-head { flex-wrap: wrap; }\n  .presets { flex-wrap: wrap; }\n}\n\n.toast.saved { bottom: 9px; font-size: 11px; color: var(--muted); background: var(--card); padding: 5px; }\n@media (max-width: 400px) {\n  .toast.saved { left: 12px; transform: none; }\n  .foot:has(+ .toast.saved:not([hidden])) .status { visibility: hidden; }\n  .top { padding-inline: 10px; }\n  .finder { margin-left: 0; }\n  .brand { gap: 5px; }\n  .tabs { padding-inline: 5px; }\n  .tabs button { padding: 0; }\n  .amb-line { grid-template-columns: 62px minmax(0,1fr) 34px; }\n  .seg label { min-width: 0; }\n  .nav-list, #ambientStyle .nav-list { grid-template-columns: repeat(2,minmax(0,1fr)); }\n}\n\n\n/* ---------- 油猴版：悬浮面板外观 ---------- */\n:host { all: initial; display: block; }\n:host([hidden]) { display: none !important; }\n.panel {\n  width: min(440px, calc(100vw - 32px));\n  max-height: calc(100vh - 72px);\n  border-radius: 14px;\n  overflow: hidden;\n  border: 1px solid var(--line);\n  box-shadow: 0 18px 48px rgba(0, 0, 0, .34);\n}\n";
-  const PANEL_HTML = "\n  <header class=\"top\">\n    <div class=\"top-row\">\n      <div class=\"brand\">\n        <img class=\"logo\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFSUlEQVR4nN2aW2wUVRjHf2fO7G633bKtLa0QQCBcTCPFGrzfEhUw+GQQ5cknY4IanggPJpKgIUqID2hIjIlEHwxqjMGooTE+iHJJCDE+KA0Xa6EoKKX0Qrvt7pz5zDk7bRalKtvdpeVLvt2Z3bn8/+e7njMDV4ou2F4KbAUOA71ACEiFNIzueTjCsHQCjFcFXw/sBAYqCFj+QwciTPUTkRj7YQVwsuDEADAVHn0psIKJMIz9djLCeAWJsY22glHPXifQ8i9ksgXWaCvE7gF1QGd0QG4KAJYJdAxbZ4TZYnfy1jQAL3/DaDE7WQRkrqOvSxHuZCLMi6wJngWqoj8VpRClQGvw8hbWSqFLdGnyGCXCbLFzpICVTBM1EeYjlk0fkC6JBezIi6Dr66hqu4Ns9xlyv3RyX/ImfBSHhnsIxN5m0iIR1v6xndKo1u67+rFH5DYRad79rtv/Y/lTIsuelpTni4dyWqp7eqUYjn+Oj5AzWapXrSTZ0sKF7m4knmRj42JCe19l819pYsKjHKI88ATd0MCCr7+kbv0T0NPDtqZWts++HSXiiGjrclOSgAsHhUhIormZ5K6XUW+8hGjYnF7C/sUraUnMwMjkSZTNhRQe2ZOnMD0X0SZkZP1qej98DRpquF+nObxkNWtqZzkSk3Gn8hAIDQqfoX3tdD66mlzXWQKTY13LXPbu2gRxzQzx+Gz+g7Ql6xAEr0hLlM2FrOjaFJePdTC4bhOJo8e5GAQ817qYzQ8sINd3iUSsitebl7l0kv+YYgQwoavGeiDD6IZtcPwUTeKzY/ks3uw57urGXckGGv2EC2o15QhYCUOorSH47Rz9ez5BlKKxeTbvjZzF5EZI6xiNOu4OVUVQKD+BMRK+T3Cm23mKNoaLGAbDnAvg3CSqc2UIWLEgbYNnDCMn7MQK4p7P+SDD74FtLG0YyBQl4PrHkKo7V6C1ZnDv5yz0ElRXpdk3eJ5MaFw9KMYOPpUQE+KlUgzs+Zjc6V+RI0c5o+Js7jrIV/1n3SHFelFlCNjClkgwfPAAQwcPOINckCw7/jw2fojrkaZ6DHh+HOXnx8yS8FUxeaecFrDVNKqoqkDHJQyRMBifUgUlmBuUhoDNLhZMkAenRdxiTlaKySuVJmDnvcbO8CCWTpPzFIO+T8peXMcYVV5R6bEyBCz4MKTm8VU0vLCBkWUttPoxns9keQihZuYiemc9zM1+ksHsSNENW3kIROAbt75C05atDBCwJpvlHeWTcANu48EjFasBpTFlsoJfzElKa8QYUmufZOaWVxke6GEO8LZfRYIcgQnR8YTjYCTEL7JRKxsBO9Oy2aZ+44uoMMuQCM/EEqSUcsFr06Mb8JydF1hRDIfGVdxSi3fNZ1hwoeDVpojNvwUJRlHaYz75ViAPOD9xl44uQjv/9Tw6RgfISlh0y1DyQia5AAkCh9Vl0LF1Dtd5xqCvD9n/A2EyjieK3Ze63HmldiWv2K5SMhky336HTtTiGcP3Qc59e77GVCUJdn6EnD5HoraeL3o7+bS/27XOJVrYukKufUFJKae6uUnmftMut4ajslAC2SNGzKU+ke0fiCxZK0Hrenl/zt1S7fliPSqKjJKqKno2Gi0jWkneew/+vHkMDfaz9McOWs5fxk/X8lOmj59H3OrfePtQalGTum4BiYnEuo2UsRarSS/uWhKe5xayXNtsu86IVCjFt8n/d3HXBvGJAp+6drFgjXEZyRa3MAxdoFotE3gK8J6wBNrL6KLlEokwt0/7R0zcCA/5vOn+mFVP9wfd0/5VgxviZQ+u8se0eN3mL9k9m1fKFsTLAAAAAElFTkSuQmCC\" alt=\"\">\n        <div class=\"brand-text\">\n          <span class=\"name\">抖音净播</span>\n          <span id=\"ver\" class=\"ver\"></span>\n        </div>\n      </div>\n      <div class=\"finder\">\n        <svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\"/><path d=\"m15 15 6 6\"/></svg>\n        <input type=\"search\" id=\"findSetting\" placeholder=\"搜索设置\" aria-label=\"搜索设置\" autocomplete=\"off\" aria-controls=\"matches\">\n        <div id=\"matches\" hidden></div>\n      </div>\n      <a id=\"repoLink\" class=\"icon-btn\" href=\"https://github.com/XLNC-L/douyin-clean\" target=\"_blank\" rel=\"noopener\" title=\"GitHub 仓库\" aria-label=\"打开 GitHub 仓库\">\n        <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\">\n          <path d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z\"/>\n        </svg>\n      </a>\n      <button id=\"dycPanelClose\" class=\"icon-btn\" type=\"button\" title=\"关闭面板\" aria-label=\"关闭设置面板\">\n        <svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>\n      </button>\n    </div>\n\n    <button id=\"updateBar\" class=\"update-bar\" type=\"button\" hidden>\n      <span class=\"update-dot\" aria-hidden=\"true\"></span>\n      <span id=\"updateText\" class=\"update-text\">发现新版本</span>\n      <svg class=\"update-arrow\" viewBox=\"0 0 12 12\" width=\"11\" height=\"11\" aria-hidden=\"true\"><path d=\"M4.5 2.5 8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n    </button>\n  </header>\n\n  <nav class=\"tabs\" role=\"tablist\" aria-label=\"设置分类\">\n    <button type=\"button\" role=\"tab\" id=\"tab-play\" aria-controls=\"page-play\" aria-selected=\"true\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v14l11-7z M3 5v14\"/></svg>播放</button>\n    <button type=\"button\" role=\"tab\" id=\"tab-ambient\" aria-controls=\"page-ambient\" aria-selected=\"false\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 2v6m-3-3h6\"/></svg>氛围</button>\n    <button type=\"button\" role=\"tab\" id=\"tab-ui\" aria-controls=\"page-ui\" aria-selected=\"false\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 4h18v16H3z M3 9h18 M15 9v11\"/></svg>界面</button>\n    <button type=\"button\" role=\"tab\" id=\"tab-nav\" aria-controls=\"page-nav\" aria-selected=\"false\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 4h18v16H3z M10 4v16 M6 8h1m-1 4h1m-1 4h1\"/></svg>导航</button>\n    <button type=\"button\" role=\"tab\" id=\"tab-filter\" aria-controls=\"page-filter\" aria-selected=\"false\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 5h18l-7 8v5l-4 2v-7z\"/></svg>过滤</button>\n  </nav>\n  <main class=\"stack\">\n    <div role=\"tabpanel\" id=\"page-play\" aria-labelledby=\"tab-play\">\n      <section class=\"card\">\n        <h2>画质与画面</h2>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">自动最高清晰度</span>\n            <span class=\"row-desc\">播放时自动选择上限内的最高画质</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"quality\">\n        </label>\n        <label class=\"row sub-row\" id=\"qualityCapRow\" hidden>\n          <span class=\"row-main\">\n            <span class=\"row-title\">清晰度上限</span>\n            <span class=\"row-desc\">4K 换流卡顿时可选 1080P</span>\n          </span>\n          <select class=\"select\" id=\"qualityCap\">\n            <option value=\"max\">最高</option>\n            <option value=\"1080\">1080P</option>\n            <option value=\"720\">720P</option>\n          </select>\n        </label>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">展开右侧栏时保留完整画面</span>\n            <span class=\"row-desc\">评论、详情或作品列表打开时等比缩放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"fitOnComment\">\n        </label>\n      </section>\n      <section class=\"card\">\n        <h2>自动暂停与恢复</h2>\n        <label class=\"row\" id=\"pauseRow\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">失焦自动暂停</span>\n            <span class=\"row-desc\">切到其他窗口或标签页时暂停播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"pause\" aria-controls=\"resumeOnFocusRow excludeManualFocusRow\">\n        </label>\n        <label class=\"row sub-row\" id=\"resumeOnFocusRow\" data-parent=\"pause\" hidden>\n          <span class=\"row-main\">\n            <span class=\"row-title\">聚焦自动播放</span>\n            <span class=\"row-desc\">回到当前窗口和标签页时播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"resumeOnFocus\" disabled>\n        </label>\n        <label class=\"row sub-row\" id=\"excludeManualFocusRow\" data-parent=\"pause\" hidden>\n          <span class=\"row-main\">\n            <span class=\"row-title\">排除手动暂停</span>\n            <span class=\"row-desc\">手动暂停后，重新聚焦也不播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"excludeManualFocus\" disabled>\n        </label>\n        <label class=\"row\" id=\"pauseOnLeaveRow\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">鼠标离开页面自动暂停</span>\n            <span class=\"row-desc\">鼠标移出网页内容区域时暂停播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"pauseOnLeave\" aria-controls=\"resumeOnEnterRow excludeManualMouseRow\">\n        </label>\n        <label class=\"row sub-row\" id=\"resumeOnEnterRow\" data-parent=\"pauseOnLeave\" hidden>\n          <span class=\"row-main\">\n            <span class=\"row-title\">鼠标进入页面自动播放</span>\n            <span class=\"row-desc\">鼠标移回网页内容区域时播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"resumeOnEnter\" disabled>\n        </label>\n        <label class=\"row sub-row\" id=\"excludeManualMouseRow\" data-parent=\"pauseOnLeave\" hidden>\n          <span class=\"row-main\">\n            <span class=\"row-title\">排除手动暂停</span>\n            <span class=\"row-desc\">手动暂停后，鼠标移回也不播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"excludeManualMouse\" disabled>\n        </label>\n        <label class=\"row\" id=\"excludeLivePauseRow\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">自动暂停排除直播间</span>\n            <span class=\"row-desc\">两种自动暂停和恢复均不影响直播间</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"excludeLivePause\">\n        </label>\n      </section>\n      <section class=\"card\">\n        <h2>播放操作</h2>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">屏蔽双击点赞</span>\n            <span class=\"row-desc\">双击画面不再点赞，单击暂停等操作不受影响</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"noDoubleLike\">\n        </label>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">底部进度细线</span>\n            <span class=\"row-desc\">视频底边常驻一条细线，直播不显示</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"progress\">\n        </label>\n        <div id=\"progressStyle\" class=\"fold\" hidden>\n          <div class=\"fold-head\">\n            <span>线条颜色</span>\n            <span id=\"progressHex\" class=\"hex\">#FE2C55</span>\n          </div>\n          <div class=\"color-line\">\n            <label class=\"color-pick\" title=\"自定义颜色\">\n              <input id=\"progressColor\" class=\"color-input\" type=\"color\" value=\"#fe2c55\" aria-label=\"自定义进度条颜色\">\n            </label>\n            <div id=\"colorPresets\" class=\"presets\">\n              <button class=\"swatch\" type=\"button\" data-color=\"#fe2c55\" style=\"--sw:#fe2c55\" title=\"抖音红\" aria-label=\"抖音红\"></button>\n              <button class=\"swatch\" type=\"button\" data-color=\"#25f4ee\" style=\"--sw:#25f4ee\" title=\"青色\" aria-label=\"青色\"></button>\n              <button class=\"swatch\" type=\"button\" data-color=\"#00e676\" style=\"--sw:#00e676\" title=\"绿色\" aria-label=\"绿色\"></button>\n              <button class=\"swatch\" type=\"button\" data-color=\"#ffd400\" style=\"--sw:#ffd400\" title=\"黄色\" aria-label=\"黄色\"></button>\n              <button class=\"swatch\" type=\"button\" data-color=\"#a855f7\" style=\"--sw:#a855f7\" title=\"紫色\" aria-label=\"紫色\"></button>\n              <button class=\"swatch\" type=\"button\" data-color=\"#ffffff\" style=\"--sw:#ffffff\" title=\"白色\" aria-label=\"白色\"></button>\n            </div>\n          </div>\n        </div>\n      </section>\n    </div>\n    <div role=\"tabpanel\" id=\"page-ambient\" aria-labelledby=\"tab-ambient\" hidden>\n      <section class=\"card\">\n        <h2>氛围背景</h2>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">沉浸式氛围背景</span>\n            <span class=\"row-desc\">跟随推荐页视频、图文和好友视频取色</span>\n            <span class=\"row-desc amb-warning\">可能影响性能，4K 播放时自动降低采样频率</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"ambient\" aria-controls=\"ambientStyle\">\n        </label>\n        <div class=\"fold\" id=\"ambientStyle\" hidden>\n          <p class=\"hint dependency\" id=\"zeroNote\" hidden>强度为零，调高后即可显示背景。</p>\n          <div class=\"fold-head\">色彩与动效<button type=\"button\" class=\"link-btn\" id=\"ambientReset\">重置氛围设置</button></div>\n          <label class=\"row\">\n            <span class=\"row-main\"><span class=\"row-title\">鲜艳增强</span>\n              <span class=\"row-desc\">提升背景色彩和亮度，保留原视频颜色</span></span>\n            <input class=\"switch\" type=\"checkbox\" data-amb=\"vivid\">\n          </label>\n          <label class=\"amb-rate\">氛围模式<select class=\"select\" data-amb=\"mode\">\n            <option value=\"classic\">经典混合</option>\n            <option value=\"flow\">向外流动</option>\n          </select></label>\n          <div id=\"flowSettings\" hidden>\n            <label class=\"amb-line\">扩散速度<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"speed\"><output></output></label>\n            <p class=\"row-desc amb-warning\">从视频中心向外扩散。动画会增加渲染开销，低采样率下也能连续流动。</p>\n          </div>\n          <label class=\"amb-line\">氛围强度<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"intensity\"><output></output></label>\n          <label class=\"amb-line\">模糊程度<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"blur\"><output></output></label>\n          <label class=\"amb-line\">背景亮度<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"brightness\"><output></output></label>\n          <label class=\"amb-line\">色彩饱和度<input type=\"range\" min=\"0\" max=\"400\" data-amb=\"saturation\"><output></output></label>\n          <label class=\"amb-line\">边缘占比<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"edge\"><output></output></label>\n          <label class=\"amb-line\">过渡柔和度<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"smooth\"><output></output></label>\n          <div class=\"fold-head amb-title\">性能</div>\n          <label class=\"amb-rate\">动画帧率上限<select class=\"select\" data-amb=\"animationFps\">\n            <option value=\"30\">30 FPS · 节能</option>\n            <option value=\"60\">60 FPS · 均衡</option>\n            <option value=\"90\">90 FPS · 高刷</option>\n            <option value=\"120\">120 FPS · 高刷</option>\n          </select></label>\n          <p class=\"row-desc\">高帧率增加渲染开销，经典模式柔和度为零时不插帧。</p>\n          <label class=\"amb-rate\">采样上限<select class=\"select\" data-amb=\"fps\">\n            <option value=\"2\">2 次/秒 · 节能</option>\n            <option value=\"4\">4 次/秒</option>\n            <option value=\"6\">6 次/秒 · 均衡</option>\n            <option value=\"8\">8 次/秒</option>\n            <option value=\"12\">12 次/秒 · 流畅</option>\n          </select></label>\n          <p class=\"row-desc\">4K 最多 3 次/秒。掉帧时自动降频，暂停或失焦时停止采样。</p>\n          <div class=\"fold-head amb-title\">生效区域</div>\n          <p class=\"hint dependency\" id=\"areaNote\" hidden></p>\n          <div class=\"nav-list\">\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"bars\"><span>视频黑边</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"comments\"><span>右侧栏与评论框</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"controls\"><span>原版控制栏与进度条</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"top\"><span>顶栏</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"side\"><span>左侧导航</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"messages\"><span>私信侧栏</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"friendVideo\"><span>好友视频播放页</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"surround\"><span>页面背景与箭头</span></label>\n          </div>\n        </div>\n      </section>\n    </div>\n    <div role=\"tabpanel\" id=\"page-ui\" aria-labelledby=\"tab-ui\" hidden>\n      <section class=\"card\">\n        <h2>视频浮层</h2>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">浮层自动隐藏</span>\n            <span class=\"row-desc\">标题与互动栏静止 2 秒后淡出</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"overlay\">\n        </label>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">隐藏游戏推广卡片</span>\n            <span class=\"row-desc\">始终隐藏左下角的推广，包括暂停时</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"hideGame\">\n        </label>\n      </section>\n      <section class=\"card\" id=\"uiCard\">\n        <div class=\"card-head\">\n          <h2>页面元素</h2>\n          <label class=\"mini-switch\" title=\"一键全部隐藏\"><span>全部隐藏</span>\n            <input id=\"uiAll\" type=\"checkbox\" aria-label=\"一键全部隐藏页面元素\">\n          </label>\n          <button id=\"uiToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"uiFold\" aria-label=\"展开页面元素\">\n            <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n          </button>\n        </div>\n        <p id=\"uiHint\" class=\"hint\">勾选要隐藏的元素，取消即可恢复</p>\n        <div id=\"uiFold\" class=\"fold\" hidden>\n          <div class=\"nav-list\">\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"topbar\"><span>顶栏</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"search\"><span>搜索框</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"author\"><span>作者信息</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"desc\"><span>标题文案</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"product\"><span>商品卡片</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"ai\"><span>AI 延伸阅读</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"aiRecog\"><span>识别画面</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"recommend\"><span>推荐标签</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"aiEntry\"><span>头像上方 AI</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"avatar\"><span>头像关注</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"digg\"><span>点赞</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"comment\"><span>评论</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"collect\"><span>收藏</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"share\"><span>分享</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"more\"><span>更多</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"music\"><span>听抖音</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"related\"><span>看相关</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"controls\"><span>控制条</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"progress\"><span>原生进度</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"arrows\"><span>切换箭头</span></label>\n          </div>\n        </div>\n      </section>\n      <section class=\"card\" id=\"cmCard\">\n        <div class=\"card-head\">\n          <h2>评论区</h2>\n          <label class=\"mini-switch\" title=\"一键隐藏全部\"><span>全部隐藏</span>\n            <input id=\"cmAll\" type=\"checkbox\" aria-label=\"一键隐藏全部评论区元素\">\n          </label>\n          <button id=\"cmToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"cmFold\" aria-label=\"展开评论区元素\">\n            <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n          </button>\n        </div>\n        <p id=\"cmHint\" class=\"hint\">勾选要隐藏的栏目，始终保留关闭按钮</p>\n        <div id=\"cmFold\" class=\"fold\" hidden>\n          <div class=\"nav-list\">\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmai\" data-cm><span>AI 栏目</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmworks\" data-cm><span>TA的作品</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmcomment\" data-cm><span>评论栏目</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmmix\" data-cm><span>合集</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmrec\" data-cm><span>相关推荐</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmhot\" data-cm><span>热点</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmsearch\" data-cm><span>大家都在搜</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmall\" data-cm><span>全部评论标题</span></label>\n          </div>\n        </div>\n      </section>\n      <section class=\"card\">\n        <h2>直播间</h2>\n        <div class=\"row row-head\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">直播间精简</span>\n            <span class=\"row-desc\">按需隐藏礼物栏、榜单入口等板块</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"liveClean\" aria-label=\"直播间精简\">\n          <button id=\"liveToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"liveCustom\" aria-label=\"展开直播间精简选项\">\n            <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n          </button>\n        </div>\n        <div id=\"liveCustom\" class=\"fold\" hidden>\n          <div class=\"fold-head\">\n            <span>勾选要隐藏的板块</span>\n          </div>\n          <div id=\"liveList\" class=\"nav-list\">\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"gifts\"><span>礼物栏</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"ranks\"><span>榜单入口</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"activity\"><span>活动挂件</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"anchor\"><span>主播信息条</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"footer\"><span>首页页脚</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"promo\"><span>下载引导</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"head\"><span>顶栏推广</span></label>\n          </div>\n          <p class=\"hint\">右侧聊天区、观众榜与播放器控制始终保留。</p>\n        </div>\n      </section>\n    </div>\n    <div role=\"tabpanel\" id=\"page-nav\" aria-labelledby=\"tab-nav\" hidden>\n      <section class=\"card\">\n        <h2>左侧导航</h2>\n        <div class=\"seg\" role=\"radiogroup\" aria-label=\"左侧导航模式\">\n          <label><input type=\"radio\" name=\"navMode\" value=\"hide\"><span>整条隐藏</span></label>\n          <label><input type=\"radio\" name=\"navMode\" value=\"drawer\"><span>抽屉</span></label>\n          <label><input type=\"radio\" name=\"navMode\" value=\"custom\"><span>自定义保留</span></label>\n          <label><input type=\"radio\" name=\"navMode\" value=\"off\"><span>保持原样</span></label>\n        </div>\n        <p id=\"drawerHint\" class=\"hint\">鼠标移到页面左边缘时展开抽屉。</p>\n        <div id=\"navCustom\" class=\"fold\" hidden>\n          <div class=\"fold-head\">\n            <span>勾选要保留的板块，其余隐藏</span>\n            <button id=\"drawerAll\" class=\"link-btn\" type=\"button\" hidden>全部显示</button>\n            <button id=\"onlyMine\" class=\"link-btn\" type=\"button\">仅保留「我的」</button>\n          </div>\n          <div id=\"navList\" class=\"nav-list\"></div>\n          <p id=\"navHint\" class=\"hint\"></p>\n        </div>\n      </section>\n      <section class=\"card\">\n        <h2>顶栏</h2>\n        <p class=\"hint dependency\" id=\"headerNote\" hidden>顶栏已隐藏。可在「界面」的页面元素中恢复。</p>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">顶栏精简</span>\n            <span class=\"row-desc\">只留勾选的图标与头像，其余隐藏</span>\n          </span>\n          <input id=\"headerSimple\" class=\"switch\" type=\"checkbox\">\n        </label>\n        <div id=\"headerCustom\" class=\"fold\" hidden>\n          <div class=\"fold-head\">\n            <span>勾选要保留的图标，头像始终保留</span>\n            <button id=\"headerDefaults\" class=\"link-btn\" type=\"button\">恢复推荐</button>\n          </div>\n          <div id=\"headerList\" class=\"nav-list\"></div>\n          <p id=\"headerHint\" class=\"hint\"></p>\n        </div>\n      </section>\n    </div>\n    <div role=\"tabpanel\" id=\"page-filter\" aria-labelledby=\"tab-filter\" hidden>\n      <section class=\"card\">\n        <h2>过滤</h2>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">广告 / 带货过滤</span>\n            <span class=\"row-desc\">识别商品卡与店铺账号并切下一条</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"filter\">\n        </label>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">直播过滤</span>\n            <span class=\"row-desc\">推荐流里的直播间自动切到下一条</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"live\">\n        </label>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">手动返回不再跳</span>\n            <span class=\"row-desc\">手动滑回后，这一条在刷新页面前都不会再跳过</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"respectBack\">\n        </label>\n      </section>\n      <section class=\"card\">\n        <h2>手动屏蔽</h2>\n        <p class=\"hint dependency\" id=\"ruleNote\" hidden>广告 / 带货过滤已关闭。规则仍可编辑，开启后才会跳过。</p>\n        <div class=\"rule-add\">\n          <input id=\"ruleInput\" class=\"rule-input\" type=\"text\" maxlength=\"40\" placeholder=\"文案关键词，或以 # 开头的话题\">\n          <button id=\"ruleAdd\" class=\"link-btn\" type=\"button\">添加</button>\n        </div>\n        <p class=\"hint\">关键词匹配文案，# 精确匹配话题。按 Alt + Shift + X 屏蔽当前话题或作者，再按一次取消。</p>\n        <div id=\"ruleList\" class=\"rule-list\"></div>\n        <div class=\"row row-static\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">屏蔽规则</span>\n            <span class=\"row-desc\" id=\"ruleDesc\">读取中…</span>\n          </span>\n          <button id=\"clearRules\" class=\"link-btn\" type=\"button\">清空</button>\n        </div>\n      </section>\n    </div>\n  </main>\n\n  <footer class=\"foot\">\n    <button id=\"reset\" title=\"恢复全部设置，保留屏蔽规则\" class=\"ghost\" type=\"button\">恢复默认</button>\n    <div class=\"status\">\n      <i class=\"dot\"></i>\n      <span id=\"status\">正在读取当前页面…</span>\n    </div>\n  </footer>\n\n  <div role=\"status\" id=\"toast\" class=\"toast\" hidden>已保存</div>\n\n  \n  \n";
+  const PANEL_CSS = "/* 抖音净播 · 设置面板\n *\n * 设计取向：克制、留白、单一强调色。\n * 浅灰底 + 白卡片 + 细分隔线，靠间距与字重建立层级，不用大色块。\n * 强调色只给\"已开启\"和可点击的动作，其余一律低对比，避免一眼看过去乱。\n * 自动跟随系统深浅色。\n */\n:host {\n  --bg: #f5f6f8;\n  --card: #ffffff;\n  --fg: #16181d;\n  --muted: #606876;\n  --line: #e9ebf0;\n  --line-soft: #f1f3f6;\n  --soft: #f1f2f5;\n  --accent: #db204c;\n  --accent-soft: rgba(254, 44, 85, .07);\n  --ok: #22c55e;\n  --shadow: 0 1px 2px rgba(16, 18, 24, .04), 0 10px 24px -16px rgba(16, 18, 24, .22);\n  --radius: 12px;\n}\n\n@media (prefers-color-scheme: dark) {\n  :host {\n    --bg: #0e1013;\n    --card: #16181d;\n    --fg: #e8eaee;\n    --muted: #9aa0ac;\n    --line: #24272e;\n    --line-soft: #1d2026;\n    --soft: #1c1f25;\n    --accent: #ff6180;\n    --accent-soft: rgba(255, 59, 97, .12);\n    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 28px -18px rgba(0, 0, 0, .8);\n  }\n}\n\n* { box-sizing: border-box; }\n\n.panel {\n  width: 440px;\n  margin: 0;\n  padding: 0;\n  background: var(--bg);\n  color: var(--fg);\n  font: 13px/1.5 \"PingFang SC\", \"HarmonyOS Sans SC\", \"Source Han Sans SC\",\n    \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  -webkit-font-smoothing: antialiased;\n}\n\n/* 面板高度固定，由 main 自己滚动。\n * 以前是 body 设 max-height 600 + overflow auto，结果内容一多整页被撑高，\n * Chrome 弹窗只能在窗口底边处硬截断，「页面元素」最后几项（含 AI）露不出来也点不到。\n * 现在头部与底部固定，中间列表滚动，任何一项都能滚到。 */\n\n.panel {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  height: 600px;\n  max-height: 600px;\n  overflow: hidden;\n}\n\nmain::-webkit-scrollbar { width: 8px; }\nmain::-webkit-scrollbar-thumb {\n  background: rgba(124, 130, 142, .28);\n  border-radius: 99px;\n  border: 2px solid transparent;\n  background-clip: content-box;\n}\n\n/* ---------- 顶部 ---------- */\n.top {\n  flex: none;\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  padding: 12px 16px 8px;\n  background: var(--bg);\n  border-bottom: 1px solid var(--line-soft);\n}\n\n.top-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.brand {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-width: 0;\n}\n\n/* 右上角 GitHub 入口：低对比的图标按钮，悬停才提亮 */\n.icon-btn {\n  width: 28px;\n  height: 28px;\n  flex: none;\n  display: grid;\n  place-items: center;\n  border-radius: 8px;\n  color: var(--muted);\n  text-decoration: none;\n  transition: background .16s, color .16s;\n}\n\n.icon-btn:hover {\n  background: var(--soft);\n  color: var(--fg);\n}\n\n.icon-btn:focus-visible {\n  outline: none;\n  color: var(--fg);\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n.logo {\n  width: 30px;\n  height: 30px;\n  border-radius: 9px;\n  flex: none;\n  box-shadow: 0 1px 3px rgba(16, 18, 24, .12);\n}\n\n.brand-text {\n  display: flex;\n  align-items: baseline;\n  gap: 6px;\n  min-width: 0;\n}\n\n.name {\n  font-size: 15px;\n  font-weight: 600;\n  letter-spacing: .01em;\n}\n\n.ver {\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: .03em;\n  color: var(--muted);\n  padding: 1px 5px;\n  border-radius: 5px;\n  background: var(--soft);\n}\n\n.status {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n\n.dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  background: #c2c6cf;\n  transition: background .2s;\n}\n\n.panel[data-conn=\"on\"] .dot {\n  background: var(--ok);\n  box-shadow: 0 0 0 3px rgba(34, 197, 94, .14);\n}\n\n#status {\n  font-size: 11px;\n  color: var(--muted);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* GitHub 更新提示：只在发现新版本时出现，整条可点 */\n.update-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  margin-top: 8px;\n  padding: 6px 9px;\n  border: 1px solid rgba(254, 44, 85, .28);\n  border-radius: 8px;\n  background: var(--accent-soft);\n  color: var(--accent);\n  font: inherit;\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 1.4;\n  text-align: left;\n  cursor: pointer;\n  transition: border-color .16s;\n}\n\n.update-bar[hidden] { display: none; }\n\n.update-bar:hover { border-color: var(--accent); }\n\n.update-bar:focus-visible {\n  outline: none;\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n.update-dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  background: var(--accent);\n}\n\n.update-text {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.update-arrow { flex: none; }\n\n/* ---------- 卡片 ---------- */\nmain {\n  display: flex;\n  flex-direction: column;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  gap: 10px;\n  padding: 12px 14px 4px;\n}\n\n.card {\n  padding: 13px 15px 6px;\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  background: var(--card);\n  box-shadow: var(--shadow);\n}\n\nh2 {\n  margin: 1px 0 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .08em;\n  color: var(--muted);\n}\n\n/* ---------- 行 ---------- */\n.row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 9px 0;\n  cursor: pointer;\n}\n\n.row + .row {\n  border-top: 1px solid var(--line-soft);\n}\n\n.row.sub-row { padding-left: 18px; }\n.row.sub-row[hidden] { display: none; }\n.row.sub-row:has(input:disabled) { opacity: .55; cursor: default; }\n.row.sub-row input:disabled { cursor: default; }\n\n.row-static { cursor: default; }\n\n/* 带箭头展开的标题行：整行不再可点，避免误切开关 */\n.row-head { cursor: default; }\n\n.row-main {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  flex: 1;\n}\n\n.row-title {\n  font-size: 13px;\n  font-weight: 500;\n  letter-spacing: .01em;\n  transition: color .16s;\n}\n\n.row-desc {\n  margin-top: 2px;\n  font-size: 11px;\n  line-height: 1.45;\n  color: var(--muted);\n}\n\nlabel.row:hover .row-title { color: var(--accent); }\n\n/* ---------- 下拉选择（清晰度上限） ---------- */\n.select {\n  appearance: none;\n  -webkit-appearance: none;\n  flex: none;\n  height: 26px;\n  padding: 0 22px 0 9px;\n  border: 1px solid var(--line);\n  border-radius: 7px;\n  background-color: var(--card);\n  background-image: url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\");\n  background-repeat: no-repeat;\n  background-position: right 7px center;\n  color: var(--fg);\n  font-size: 12px;\n  cursor: pointer;\n}\n.select:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }\n\n/* ---------- 开关 ---------- */\n.switch {\n  appearance: none;\n  -webkit-appearance: none;\n  position: relative;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  flex: none;\n  border-radius: 999px;\n  background: #dfe2e8;\n  cursor: pointer;\n  transition: background .18s;\n  outline: none;\n}\n\n@media (prefers-color-scheme: dark) {\n  .switch { background: #34383f; }\n}\n\n.switch::after {\n  content: \"\";\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);\n  transition: transform .2s cubic-bezier(.3, .8, .4, 1);\n}\n\n.switch:checked { background: var(--accent); }\n.switch:checked::after { transform: translateX(16px); }\n.switch:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); }\n\n/* ---------- 分段 ---------- */\n.seg {\n  display: flex;\n  gap: 2px;\n  padding: 3px;\n  margin: 2px 0 2px;\n  border-radius: 10px;\n  background: var(--soft);\n}\n\n.seg label {\n  flex: 1;\n  position: relative;\n  cursor: pointer;\n}\n\n.seg input {\n  position: absolute;\n  opacity: 0;\n  pointer-events: none;\n}\n\n.seg span {\n  display: block;\n  padding: 6px 4px;\n  border-radius: 8px;\n  text-align: center;\n  font-size: 12px;\n  color: var(--muted);\n  transition: background .16s, color .16s, box-shadow .16s;\n}\n\n.seg input:checked + span {\n  background: var(--card);\n  color: var(--fg);\n  font-weight: 600;\n  box-shadow: 0 1px 3px rgba(16, 18, 24, .1);\n}\n\n.seg input:focus-visible + span {\n  box-shadow: 0 0 0 2px var(--accent-soft);\n}\n\n/* ---------- 手动屏蔽：关键词输入与规则列表 ---------- */\n.rule-add {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 2px 0 6px;\n}\n\n.rule-input {\n  flex: 1;\n  min-width: 0;\n  height: 30px;\n  padding: 0 10px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--soft);\n  color: inherit;\n  font-size: 12px;\n  outline: none;\n}\n\n.rule-input:focus {\n  border-color: var(--accent);\n}\n\n.rule-input::placeholder {\n  color: var(--muted);\n}\n\n.rule-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin: 2px 0 8px;\n}\n\n.rule-list:empty {\n  display: none;\n}\n\n.rule-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 3px 4px 3px 8px;\n  border-radius: 999px;\n  background: var(--soft);\n  font-size: 11px;\n  max-width: 100%;\n}\n\n.rule-item > span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  max-width: 160px;\n}\n\n.rule-item button {\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--muted);\n  font-size: 12px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.rule-item button:hover {\n  background: var(--line);\n  color: inherit;\n}\n\n/* 「页面元素」折叠卡片：标题 + 一键开关 + 展开箭头 */\n.card-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 1px 0 4px;\n}\n\n.card-head h2 {\n  flex: 1;\n  margin: 0;\n}\n\n.mini-switch {\n  display: inline-flex;\n  align-items: center;\n}\n\n.mini-switch input {\n  width: 14px;\n  height: 14px;\n  margin: 0;\n  accent-color: var(--accent);\n  cursor: pointer;\n}\n\n.arrow-btn {\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--muted);\n  cursor: pointer;\n}\n\n.arrow-btn:hover {\n  border-color: var(--muted);\n}\n\n.arrow-btn svg {\n  transition: transform .18s ease;\n}\n\n.arrow-btn[aria-expanded=\"true\"] svg {\n  transform: rotate(180deg);\n}\n\n.fold {\n  margin: 4px 0 8px;\n  padding: 10px 11px;\n  border-radius: 10px;\n  background: var(--soft);\n}\n\n.fold-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  margin-bottom: 8px;\n  font-size: 11px;\n  color: var(--muted);\n}\n\n.link-btn {\n  padding: 0;\n  border: 0;\n  background: none;\n  color: var(--accent);\n  font-size: 11px;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.link-btn:hover { text-decoration: underline; }\n\n.nav-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 5px 9px;\n  border: 1px solid var(--line);\n  border-radius: 999px;\n  background: var(--card);\n  font-size: 12px;\n  cursor: pointer;\n  user-select: none;\n  transition: border-color .15s, background .15s, color .15s;\n}\n\n.chip:hover { border-color: #cfd2dc; }\n\n.chip input {\n  width: 12px;\n  height: 12px;\n  margin: 0;\n  accent-color: var(--accent);\n  cursor: pointer;\n}\n\n.chip:has(input:checked) {\n  border-color: rgba(254, 44, 85, .4);\n  background: var(--accent-soft);\n}\n\n/* 依赖项被隐藏时（例如勾「顶栏」后「搜索框」失去意义），整枚 chip 灰显禁用 */\n.chip.is-disabled {\n  opacity: .4;\n  pointer-events: none;\n}\n\n/* ---------- 颜色 ---------- */\n.hex {\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 10px;\n  letter-spacing: .04em;\n  color: var(--muted);\n}\n\n.color-line {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n/* 自定义取色：外圈彩虹环 + 内圈当前颜色，和预设色块区分开，也不会出现两个相同的圆 */\n.color-pick {\n  width: 26px;\n  height: 26px;\n  flex: none;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: conic-gradient(from 90deg, #ff4d4f, #ffb020, #ffe600, #00e676, #25f4ee, #3b82f6, #a855f7, #ff4d4f);\n  cursor: pointer;\n  transition: transform .15s;\n}\n\n.color-pick:hover { transform: scale(1.08); }\n\n.color-input {\n  width: 18px;\n  height: 18px;\n  padding: 0;\n  border: 2px solid var(--card);\n  border-radius: 50%;\n  background: var(--card);\n  cursor: pointer;\n}\n\n.color-input::-webkit-color-swatch-wrapper { padding: 0; }\n.color-input::-webkit-color-swatch {\n  border: 0;\n  border-radius: 50%;\n}\n\n.presets {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 7px;\n}\n\n.swatch {\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 1px solid rgba(18, 18, 24, .12);\n  border-radius: 50%;\n  background: var(--sw);\n  cursor: pointer;\n  transition: transform .15s, box-shadow .15s;\n}\n\n.swatch:hover { transform: scale(1.12); }\n\n.swatch[aria-pressed=\"true\"] {\n  box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--sw);\n}\n\n.swatch:focus-visible {\n  outline: none;\n  box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--accent);\n}\n\n/* ---------- 提示 ---------- */\n.hint {\n  margin: 6px 0 8px;\n  font-size: 11px;\n  line-height: 1.5;\n  color: var(--muted);\n}\n\n/* ---------- 底部 ---------- */\n.foot {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 10px 16px 14px;\n  border-top: 1px solid var(--line-soft);\n}\n\n.ghost {\n  padding: 6px 11px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--fg);\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: border-color .15s, background .15s;\n}\n\n.ghost:hover {\n  border-color: #cfd2dc;\n  background: var(--soft);\n}\n\n.foot-note {\n  font-size: 10px;\n  color: var(--muted);\n}\n\n/* ---------- 轻提示 ---------- */\n.toast {\n  position: absolute;\n  left: 50%;\n  bottom: 52px;\n  transform: translateX(-50%) translateY(4px);\n  padding: 6px 14px;\n  border-radius: 999px;\n  background: rgba(18, 18, 24, .9);\n  color: #fff;\n  font-size: 12px;\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity .18s, transform .18s;\n}\n\n.toast:not([hidden]) {\n  opacity: 1;\n  transform: translateX(-50%) translateY(0);\n}\n\n.toast[hidden] { display: none; }\n\n.amb-warning { color: #b56220; }\n.amb-line, .amb-rate { display: flex; align-items: center; gap: 8px; font-size: 12px; min-height: 32px; }\n.amb-line { display: grid; grid-template-columns: 66px 1fr 36px; }\n.amb-line input { min-width: 0; width: 100%; margin: 0; accent-color: var(--accent); }\n.amb-line output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }\n.amb-rate { justify-content: space-between; margin-top: 6px; }\n\n\n\n/* 分区导航和搜索 */\n[hidden] { display: none !important; }\nbutton, input, select { font-family: inherit; }\nbutton:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n.top, .tabs, .foot { background: var(--card); }\n.top-row { gap: 6px; }\n.finder { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; margin-left: 8px;\n  background: var(--soft); color: var(--muted); border-radius: 8px; padding: 0 9px; }\n.finder:focus-within { box-shadow: 0 0 0 1px var(--accent); }\n#findSetting { background: transparent; color: var(--fg); border: 0; outline: 0; min-width: 0; width: 100%; height: 31px; font-size: 12px; }\n#matches { position: absolute; top: 100%; right: 14px; left: 14px; padding: 8px; max-height: min(300px, 52vh);\n  overflow: auto; background: var(--card); box-shadow: 0 10px 36px #0003; border: 1px solid var(--line); border-radius: 10px; }\n#matches button { display: flex; justify-content: space-between; width: 100%; color: var(--fg); background: none;\n  border: 0; border-radius: 6px; padding: 9px; cursor: pointer; }\n#matches small { color: var(--muted); }\n#matches button:hover, #matches button:focus, .located { background: var(--accent-soft); }\n.located { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 6px; }\n.tabs { display: flex; flex: none; padding: 0 12px 9px; gap: 3px; border-bottom: 1px solid var(--line); }\n.tabs button { color: var(--muted); background: transparent; border: none; border-radius: 8px; cursor: pointer;\n  display: flex; align-items: center; justify-content: center; gap: 5px; height: 34px; flex: 1; font-size: 13px; }\n.tabs button:hover { background: var(--soft); }\n.tabs [aria-selected=true] { background: var(--accent-soft); color: var(--accent); font-weight: 650; }\n[role=tabpanel] { display: grid; gap: 10px; flex: none; min-width: 0; padding-bottom: 10px; }\nh2 { display: flex; align-items: center; gap: 7px; color: var(--fg); font-size: 13px; letter-spacing: .02em; font-weight: 650; }\nh2::before { content: ''; width: 3px; height: 13px; border-radius: 4px; background: var(--accent); }\n.card { padding: 12px 15px 7px; box-shadow: 0 2px 6px #11182705; }\n.row-title { font-size: 13px; }\n.row-desc, .hint, .fold-head { font-size: 12px; }\n.row.sub-row { padding: 7px 10px 7px 14px; background: var(--soft); border-left: 2px solid var(--line); border-radius: 6px; }\n.row.sub-row + .sub-row { margin-top: 2px; }\n.row.sub-row .row-title { font-size: 12px; }\n.row:has(input:disabled), .chip:has(:disabled), .arrow-btn:disabled, .amb-rate:has(:disabled) { opacity: .62; cursor: default; }\n:disabled { cursor: not-allowed !important; }\n.chip:has(:disabled) { background: var(--soft); border-color: var(--line); }\n.mini-switch { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }\n.nav-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(99px,1fr)); }\n#ambientStyle .nav-list { grid-template-columns: repeat(2,minmax(0,1fr)); }\n.chip { border-radius: 7px; padding: 6px 7px; overflow-wrap: anywhere; }\n.chip input { flex: none; }\n.amb-line { min-height: 34px; }\n#ambientStyle details { margin-top: 8px; border-top: 1px solid var(--line); }\n#ambientStyle summary { padding: 11px 0 4px; font-size: 12px; font-weight: 600; cursor: pointer; }\n#ambientStyle summary:hover, #ambientStyle details[open] summary { color: var(--accent); }\n#ambientStyle summary::after { content: attr(data-value); float: right; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }\n.dependency { color: var(--muted); margin: 6px 0; }\n.foot { padding: 8px 15px; flex-direction: row-reverse; }\n.ghost { flex: none; }\n.status { margin: 0; }\n.toast { z-index: 4; width: max-content; max-width: 90%; }\n@media (prefers-color-scheme: dark) {\n  .amb-warning { color: #efb374; }\n  .select { color-scheme: dark; }\n}\n@media (max-width: 400px) {\n  .tabs svg, .ver { display: none; }\n  .seg span { font-size: 11px; padding-inline: 2px; }\n  .fold-head { flex-wrap: wrap; }\n  .presets { flex-wrap: wrap; }\n}\n\n.toast.saved { bottom: 9px; font-size: 11px; color: var(--muted); background: var(--card); padding: 5px; }\n@media (max-width: 400px) {\n  .toast.saved { left: 12px; transform: none; }\n  .foot:has(+ .toast.saved:not([hidden])) .status { visibility: hidden; }\n  .top { padding-inline: 10px; }\n  .finder { margin-left: 0; }\n  .brand { gap: 5px; }\n  .tabs { padding-inline: 5px; }\n  .tabs button { padding: 0; }\n  .amb-line { grid-template-columns: 62px minmax(0,1fr) 34px; }\n  .seg label { min-width: 0; }\n  .nav-list, #ambientStyle .nav-list { grid-template-columns: repeat(2,minmax(0,1fr)); }\n}\n\n#suspend[aria-pressed=\"true\"] { color: var(--accent); background: var(--accent-soft); }\n.foot { gap: 6px; flex-wrap: wrap; }\n.foot .ghost { padding-inline: 8px; }\n.foot .status { min-width: 0; flex: 1 1 88px; }\n\n\n/* ---------- 油猴版：悬浮面板外观 ---------- */\n:host { all: initial; display: block; }\n:host([hidden]) { display: none !important; }\n.panel {\n  width: min(440px, calc(100vw - 32px));\n  max-height: calc(100vh - 72px);\n  border-radius: 14px;\n  overflow: hidden;\n  border: 1px solid var(--line);\n  box-shadow: 0 18px 48px rgba(0, 0, 0, .34);\n}\n";
+  const PANEL_HTML = "\n  <header class=\"top\">\n    <div class=\"top-row\">\n      <div class=\"brand\">\n        <img class=\"logo\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFSUlEQVR4nN2aW2wUVRjHf2fO7G633bKtLa0QQCBcTCPFGrzfEhUw+GQQ5cknY4IanggPJpKgIUqID2hIjIlEHwxqjMGooTE+iHJJCDE+KA0Xa6EoKKX0Qrvt7pz5zDk7bRalKtvdpeVLvt2Z3bn8/+e7njMDV4ou2F4KbAUOA71ACEiFNIzueTjCsHQCjFcFXw/sBAYqCFj+QwciTPUTkRj7YQVwsuDEADAVHn0psIKJMIz9djLCeAWJsY22glHPXifQ8i9ksgXWaCvE7gF1QGd0QG4KAJYJdAxbZ4TZYnfy1jQAL3/DaDE7WQRkrqOvSxHuZCLMi6wJngWqoj8VpRClQGvw8hbWSqFLdGnyGCXCbLFzpICVTBM1EeYjlk0fkC6JBezIi6Dr66hqu4Ns9xlyv3RyX/ImfBSHhnsIxN5m0iIR1v6xndKo1u67+rFH5DYRad79rtv/Y/lTIsuelpTni4dyWqp7eqUYjn+Oj5AzWapXrSTZ0sKF7m4knmRj42JCe19l819pYsKjHKI88ATd0MCCr7+kbv0T0NPDtqZWts++HSXiiGjrclOSgAsHhUhIormZ5K6XUW+8hGjYnF7C/sUraUnMwMjkSZTNhRQe2ZOnMD0X0SZkZP1qej98DRpquF+nObxkNWtqZzkSk3Gn8hAIDQqfoX3tdD66mlzXWQKTY13LXPbu2gRxzQzx+Gz+g7Ql6xAEr0hLlM2FrOjaFJePdTC4bhOJo8e5GAQ817qYzQ8sINd3iUSsitebl7l0kv+YYgQwoavGeiDD6IZtcPwUTeKzY/ks3uw57urGXckGGv2EC2o15QhYCUOorSH47Rz9ez5BlKKxeTbvjZzF5EZI6xiNOu4OVUVQKD+BMRK+T3Cm23mKNoaLGAbDnAvg3CSqc2UIWLEgbYNnDCMn7MQK4p7P+SDD74FtLG0YyBQl4PrHkKo7V6C1ZnDv5yz0ElRXpdk3eJ5MaFw9KMYOPpUQE+KlUgzs+Zjc6V+RI0c5o+Js7jrIV/1n3SHFelFlCNjClkgwfPAAQwcPOINckCw7/jw2fojrkaZ6DHh+HOXnx8yS8FUxeaecFrDVNKqoqkDHJQyRMBifUgUlmBuUhoDNLhZMkAenRdxiTlaKySuVJmDnvcbO8CCWTpPzFIO+T8peXMcYVV5R6bEyBCz4MKTm8VU0vLCBkWUttPoxns9keQihZuYiemc9zM1+ksHsSNENW3kIROAbt75C05atDBCwJpvlHeWTcANu48EjFasBpTFlsoJfzElKa8QYUmufZOaWVxke6GEO8LZfRYIcgQnR8YTjYCTEL7JRKxsBO9Oy2aZ+44uoMMuQCM/EEqSUcsFr06Mb8JydF1hRDIfGVdxSi3fNZ1hwoeDVpojNvwUJRlHaYz75ViAPOD9xl44uQjv/9Tw6RgfISlh0y1DyQia5AAkCh9Vl0LF1Dtd5xqCvD9n/A2EyjieK3Ze63HmldiWv2K5SMhky336HTtTiGcP3Qc59e77GVCUJdn6EnD5HoraeL3o7+bS/27XOJVrYukKufUFJKae6uUnmftMut4ajslAC2SNGzKU+ke0fiCxZK0Hrenl/zt1S7fliPSqKjJKqKno2Gi0jWkneew/+vHkMDfaz9McOWs5fxk/X8lOmj59H3OrfePtQalGTum4BiYnEuo2UsRarSS/uWhKe5xayXNtsu86IVCjFt8n/d3HXBvGJAp+6drFgjXEZyRa3MAxdoFotE3gK8J6wBNrL6KLlEokwt0/7R0zcCA/5vOn+mFVP9wfd0/5VgxviZQ+u8se0eN3mL9k9m1fKFsTLAAAAAElFTkSuQmCC\" alt=\"\">\n        <div class=\"brand-text\">\n          <span class=\"name\">抖音净播</span>\n          <span id=\"ver\" class=\"ver\"></span>\n        </div>\n      </div>\n      <div class=\"finder\">\n        <svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\"/><path d=\"m15 15 6 6\"/></svg>\n        <input type=\"search\" id=\"findSetting\" placeholder=\"搜索设置\" aria-label=\"搜索设置\" autocomplete=\"off\" aria-controls=\"matches\">\n        <div id=\"matches\" hidden></div>\n      </div>\n      <a id=\"repoLink\" class=\"icon-btn\" href=\"https://github.com/XLNC-L/douyin-clean\" target=\"_blank\" rel=\"noopener\" title=\"GitHub 仓库\" aria-label=\"打开 GitHub 仓库\">\n        <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\">\n          <path d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z\"/>\n        </svg>\n      </a>\n      <button id=\"dycPanelClose\" class=\"icon-btn\" type=\"button\" title=\"关闭面板\" aria-label=\"关闭设置面板\">\n        <svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>\n      </button>\n    </div>\n\n    <button id=\"updateBar\" class=\"update-bar\" type=\"button\" hidden>\n      <span class=\"update-dot\" aria-hidden=\"true\"></span>\n      <span id=\"updateText\" class=\"update-text\">发现新版本</span>\n      <svg class=\"update-arrow\" viewBox=\"0 0 12 12\" width=\"11\" height=\"11\" aria-hidden=\"true\"><path d=\"M4.5 2.5 8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n    </button>\n  </header>\n\n  <nav class=\"tabs\" role=\"tablist\" aria-label=\"设置分类\">\n    <button type=\"button\" role=\"tab\" id=\"tab-play\" aria-controls=\"page-play\" aria-selected=\"true\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v14l11-7z M3 5v14\"/></svg>播放</button>\n    <button type=\"button\" role=\"tab\" id=\"tab-ambient\" aria-controls=\"page-ambient\" aria-selected=\"false\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 2v6m-3-3h6\"/></svg>氛围</button>\n    <button type=\"button\" role=\"tab\" id=\"tab-ui\" aria-controls=\"page-ui\" aria-selected=\"false\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 4h18v16H3z M3 9h18 M15 9v11\"/></svg>界面</button>\n    <button type=\"button\" role=\"tab\" id=\"tab-nav\" aria-controls=\"page-nav\" aria-selected=\"false\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 4h18v16H3z M10 4v16 M6 8h1m-1 4h1m-1 4h1\"/></svg>导航</button>\n    <button type=\"button\" role=\"tab\" id=\"tab-filter\" aria-controls=\"page-filter\" aria-selected=\"false\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 5h18l-7 8v5l-4 2v-7z\"/></svg>过滤</button>\n  </nav>\n  <main class=\"stack\">\n    <div role=\"tabpanel\" id=\"page-play\" aria-labelledby=\"tab-play\">\n      <section class=\"card\">\n        <h2>画质与画面</h2>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">自动最高清晰度</span>\n            <span class=\"row-desc\">播放时自动选择上限内的最高画质</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"quality\">\n        </label>\n        <label class=\"row sub-row\" id=\"qualityCapRow\" hidden>\n          <span class=\"row-main\">\n            <span class=\"row-title\">清晰度上限</span>\n            <span class=\"row-desc\">4K 换流卡顿时可选 1080P</span>\n          </span>\n          <select class=\"select\" id=\"qualityCap\">\n            <option value=\"max\">最高</option>\n            <option value=\"1080\">1080P</option>\n            <option value=\"720\">720P</option>\n          </select>\n        </label>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">展开右侧栏时保留完整画面</span>\n            <span class=\"row-desc\">评论、详情或作品列表打开时等比缩放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"fitOnComment\">\n        </label>\n      </section>\n      <section class=\"card\">\n        <h2>自动暂停与恢复</h2>\n        <label class=\"row\" id=\"pauseRow\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">失焦自动暂停</span>\n            <span class=\"row-desc\">切到其他窗口或标签页时暂停播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"pause\" aria-controls=\"resumeOnFocusRow excludeManualFocusRow\">\n        </label>\n        <label class=\"row sub-row\" id=\"resumeOnFocusRow\" data-parent=\"pause\" hidden>\n          <span class=\"row-main\">\n            <span class=\"row-title\">聚焦自动播放</span>\n            <span class=\"row-desc\">回到当前窗口和标签页时播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"resumeOnFocus\" disabled>\n        </label>\n        <label class=\"row sub-row\" id=\"excludeManualFocusRow\" data-parent=\"pause\" hidden>\n          <span class=\"row-main\">\n            <span class=\"row-title\">排除手动暂停</span>\n            <span class=\"row-desc\">手动暂停后，重新聚焦也不播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"excludeManualFocus\" disabled>\n        </label>\n        <label class=\"row\" id=\"pauseOnLeaveRow\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">鼠标离开页面自动暂停</span>\n            <span class=\"row-desc\">鼠标移出网页内容区域时暂停播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"pauseOnLeave\" aria-controls=\"resumeOnEnterRow excludeManualMouseRow\">\n        </label>\n        <label class=\"row sub-row\" id=\"resumeOnEnterRow\" data-parent=\"pauseOnLeave\" hidden>\n          <span class=\"row-main\">\n            <span class=\"row-title\">鼠标进入页面自动播放</span>\n            <span class=\"row-desc\">鼠标移回网页内容区域时播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"resumeOnEnter\" disabled>\n        </label>\n        <label class=\"row sub-row\" id=\"excludeManualMouseRow\" data-parent=\"pauseOnLeave\" hidden>\n          <span class=\"row-main\">\n            <span class=\"row-title\">排除手动暂停</span>\n            <span class=\"row-desc\">手动暂停后，鼠标移回也不播放</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"excludeManualMouse\" disabled>\n        </label>\n        <label class=\"row\" id=\"excludeLivePauseRow\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">自动暂停排除直播间</span>\n            <span class=\"row-desc\">两种自动暂停和恢复均不影响直播间</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"excludeLivePause\">\n        </label>\n      </section>\n      <section class=\"card\">\n        <h2>播放操作</h2>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">屏蔽双击点赞</span>\n            <span class=\"row-desc\">双击画面不再点赞，单击暂停等操作不受影响</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"noDoubleLike\">\n        </label>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">底部进度细线</span>\n            <span class=\"row-desc\">视频底边常驻一条细线，直播不显示</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"progress\">\n        </label>\n        <div id=\"progressStyle\" class=\"fold\" hidden>\n          <div class=\"fold-head\">\n            <span>线条颜色</span>\n            <span id=\"progressHex\" class=\"hex\">#FE2C55</span>\n          </div>\n          <div class=\"color-line\">\n            <label class=\"color-pick\" title=\"自定义颜色\">\n              <input id=\"progressColor\" class=\"color-input\" type=\"color\" value=\"#fe2c55\" aria-label=\"自定义进度条颜色\">\n            </label>\n            <div id=\"colorPresets\" class=\"presets\">\n              <button class=\"swatch\" type=\"button\" data-color=\"#fe2c55\" style=\"--sw:#fe2c55\" title=\"抖音红\" aria-label=\"抖音红\"></button>\n              <button class=\"swatch\" type=\"button\" data-color=\"#25f4ee\" style=\"--sw:#25f4ee\" title=\"青色\" aria-label=\"青色\"></button>\n              <button class=\"swatch\" type=\"button\" data-color=\"#00e676\" style=\"--sw:#00e676\" title=\"绿色\" aria-label=\"绿色\"></button>\n              <button class=\"swatch\" type=\"button\" data-color=\"#ffd400\" style=\"--sw:#ffd400\" title=\"黄色\" aria-label=\"黄色\"></button>\n              <button class=\"swatch\" type=\"button\" data-color=\"#a855f7\" style=\"--sw:#a855f7\" title=\"紫色\" aria-label=\"紫色\"></button>\n              <button class=\"swatch\" type=\"button\" data-color=\"#ffffff\" style=\"--sw:#ffffff\" title=\"白色\" aria-label=\"白色\"></button>\n            </div>\n          </div>\n        </div>\n      </section>\n    </div>\n    <div role=\"tabpanel\" id=\"page-ambient\" aria-labelledby=\"tab-ambient\" hidden>\n      <section class=\"card\">\n        <h2>氛围背景</h2>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">沉浸式氛围背景</span>\n            <span class=\"row-desc\">跟随推荐页视频、图文和好友视频取色</span>\n            <span class=\"row-desc amb-warning\">可能影响性能，4K 播放时自动降低采样频率</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"ambient\" aria-controls=\"ambientStyle\">\n        </label>\n        <div class=\"fold\" id=\"ambientStyle\" hidden>\n          <p class=\"hint dependency\" id=\"zeroNote\" hidden>强度为零，调高后即可显示背景。</p>\n          <div class=\"fold-head\">常用设置<button type=\"button\" class=\"link-btn\" id=\"ambientReset\">重置氛围设置</button></div>\n          <label class=\"row\">\n            <span class=\"row-main\"><span class=\"row-title\">鲜艳增强</span>\n              <span class=\"row-desc\">提升背景色彩和亮度，保留原视频颜色</span></span>\n            <input class=\"switch\" type=\"checkbox\" data-amb=\"vivid\">\n          </label>\n          <label class=\"amb-rate\">氛围模式<select class=\"select\" data-amb=\"mode\">\n            <option value=\"classic\">经典混合</option>\n            <option value=\"flow\">向外流动</option>\n          </select></label>\n          <div id=\"flowSettings\" hidden>\n            <label class=\"amb-line\">扩散速度<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"speed\"><output></output></label>\n            <p class=\"row-desc amb-warning\">从视频中心向外扩散。动画会增加渲染开销，低采样率下也能连续流动。</p>\n          </div>\n          <label class=\"amb-line\">氛围强度<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"intensity\"><output></output></label>\n          <details id=\"ambColor\"><summary>色彩与过渡</summary>\n          <label class=\"amb-line\">模糊程度<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"blur\"><output></output></label>\n          <label class=\"amb-line\">背景亮度<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"brightness\"><output></output></label>\n          <label class=\"amb-line\">色彩饱和度<input type=\"range\" min=\"0\" max=\"400\" data-amb=\"saturation\"><output></output></label>\n          <label class=\"amb-line\">边缘占比<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"edge\"><output></output></label>\n          <label class=\"amb-line\">过渡柔和度<input type=\"range\" min=\"0\" max=\"100\" data-amb=\"smooth\"><output></output></label>\n          </details>\n          <details id=\"ambPerf\"><summary>性能与帧率</summary>\n          <label class=\"amb-rate\">动画帧率上限<select class=\"select\" data-amb=\"animationFps\">\n            <option value=\"30\">30 FPS · 节能</option>\n            <option value=\"60\">60 FPS · 均衡</option>\n            <option value=\"90\">90 FPS · 高刷</option>\n            <option value=\"120\">120 FPS · 高刷</option>\n          </select></label>\n          <p class=\"row-desc\">高帧率增加渲染开销，经典模式柔和度为零时不插帧。</p>\n          <label class=\"amb-rate\">采样上限<select class=\"select\" data-amb=\"fps\">\n            <option value=\"2\">2 次/秒 · 节能</option>\n            <option value=\"4\">4 次/秒</option>\n            <option value=\"6\">6 次/秒 · 均衡</option>\n            <option value=\"8\">8 次/秒</option>\n            <option value=\"12\">12 次/秒 · 流畅</option>\n          </select></label>\n          <p class=\"row-desc\">4K 最多 3 次/秒。掉帧时自动降频，暂停或失焦时停止采样。</p>\n          </details>\n          <details id=\"ambAreas\"><summary>生效区域</summary>\n          <p class=\"hint dependency\" id=\"areaNote\" hidden></p>\n          <div class=\"nav-list\">\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"bars\"><span>视频黑边</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"comments\"><span>右侧栏与评论框</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"controls\"><span>原版控制栏与进度条</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"top\"><span>顶栏</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"side\"><span>左侧导航</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"messages\"><span>私信侧栏</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"friendVideo\"><span>好友视频播放页</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-amb=\"surround\"><span>页面背景与箭头</span></label>\n          </div>\n          </details>\n        </div>\n      </section>\n    </div>\n    <div role=\"tabpanel\" id=\"page-ui\" aria-labelledby=\"tab-ui\" hidden>\n      <section class=\"card\">\n        <h2>视频浮层</h2>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">浮层自动隐藏</span>\n            <span class=\"row-desc\">标题与互动栏静止 2 秒后淡出</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"overlay\">\n        </label>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">隐藏游戏推广卡片</span>\n            <span class=\"row-desc\">始终隐藏左下角的推广，包括暂停时</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"hideGame\">\n        </label>\n      </section>\n      <section class=\"card\" id=\"uiCard\">\n        <div class=\"card-head\">\n          <h2>页面元素</h2>\n          <label class=\"mini-switch\" title=\"一键全部隐藏\"><span>全部隐藏</span>\n            <input id=\"uiAll\" type=\"checkbox\" aria-label=\"一键全部隐藏页面元素\">\n          </label>\n          <button id=\"uiToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"uiFold\" aria-label=\"展开页面元素\">\n            <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n          </button>\n        </div>\n        <p id=\"uiHint\" class=\"hint\">勾选要隐藏的元素，取消即可恢复</p>\n        <div id=\"uiFold\" class=\"fold\" hidden>\n          <div class=\"nav-list\">\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"topbar\"><span>顶栏</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"search\"><span>搜索框</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"author\"><span>作者信息</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"desc\"><span>标题文案</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"product\"><span>商品卡片</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"ai\"><span>AI 延伸阅读</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"aiRecog\"><span>识别画面</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"recommend\"><span>推荐标签</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"aiEntry\"><span>头像上方 AI</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"avatar\"><span>头像关注</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"digg\"><span>点赞</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"comment\"><span>评论</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"collect\"><span>收藏</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"share\"><span>分享</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"more\"><span>更多</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"music\"><span>听抖音</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"related\"><span>看相关</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"controls\"><span>控制条</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"progress\"><span>原生进度</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"arrows\"><span>切换箭头</span></label>\n          </div>\n        </div>\n      </section>\n      <section class=\"card\" id=\"cmCard\">\n        <div class=\"card-head\">\n          <h2>评论区</h2>\n          <label class=\"mini-switch\" title=\"一键隐藏全部\"><span>全部隐藏</span>\n            <input id=\"cmAll\" type=\"checkbox\" aria-label=\"一键隐藏全部评论区元素\">\n          </label>\n          <button id=\"cmToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"cmFold\" aria-label=\"展开评论区元素\">\n            <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n          </button>\n        </div>\n        <p id=\"cmHint\" class=\"hint\">勾选要隐藏的栏目，始终保留关闭按钮</p>\n        <div id=\"cmFold\" class=\"fold\" hidden>\n          <div class=\"nav-list\">\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmai\" data-cm><span>AI 栏目</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmworks\" data-cm><span>TA的作品</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmcomment\" data-cm><span>评论栏目</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmmix\" data-cm><span>合集</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmrec\" data-cm><span>相关推荐</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmhot\" data-cm><span>热点</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmsearch\" data-cm><span>大家都在搜</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-ui=\"cmall\" data-cm><span>全部评论标题</span></label>\n          </div>\n        </div>\n      </section>\n      <section class=\"card\">\n        <h2>直播间</h2>\n        <div class=\"row row-head\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">直播间精简</span>\n            <span class=\"row-desc\">按需隐藏礼物栏、榜单入口等板块</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"liveClean\" aria-label=\"直播间精简\">\n          <button id=\"liveToggle\" class=\"arrow-btn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"liveCustom\" aria-label=\"展开直播间精简选项\">\n            <svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M2.5 4.5 6 8l3.5-3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n          </button>\n        </div>\n        <div id=\"liveCustom\" class=\"fold\" hidden>\n          <div class=\"fold-head\">\n            <span>勾选要隐藏的板块</span>\n          </div>\n          <div id=\"liveList\" class=\"nav-list\">\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"gifts\"><span>礼物栏</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"ranks\"><span>榜单入口</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"activity\"><span>活动挂件</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"anchor\"><span>主播信息条</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"footer\"><span>首页页脚</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"promo\"><span>下载引导</span></label>\n            <label class=\"chip\"><input type=\"checkbox\" data-live-part=\"head\"><span>顶栏推广</span></label>\n          </div>\n          <p class=\"hint\">右侧聊天区、观众榜与播放器控制始终保留。</p>\n        </div>\n      </section>\n    </div>\n    <div role=\"tabpanel\" id=\"page-nav\" aria-labelledby=\"tab-nav\" hidden>\n      <section class=\"card\">\n        <h2>左侧导航</h2>\n        <div class=\"seg\" role=\"radiogroup\" aria-label=\"左侧导航模式\">\n          <label><input type=\"radio\" name=\"navMode\" value=\"hide\"><span>整条隐藏</span></label>\n          <label><input type=\"radio\" name=\"navMode\" value=\"drawer\"><span>抽屉</span></label>\n          <label><input type=\"radio\" name=\"navMode\" value=\"custom\"><span>自定义保留</span></label>\n          <label><input type=\"radio\" name=\"navMode\" value=\"off\"><span>保持原样</span></label>\n        </div>\n        <p id=\"drawerHint\" class=\"hint\">鼠标移到页面左边缘时展开抽屉。</p>\n        <div id=\"navCustom\" class=\"fold\" hidden>\n          <div class=\"fold-head\">\n            <span>勾选要保留的板块，其余隐藏</span>\n            <button id=\"drawerAll\" class=\"link-btn\" type=\"button\" hidden>全部显示</button>\n            <button id=\"onlyMine\" class=\"link-btn\" type=\"button\">仅保留「我的」</button>\n          </div>\n          <div id=\"navList\" class=\"nav-list\"></div>\n          <p id=\"navHint\" class=\"hint\"></p>\n        </div>\n      </section>\n      <section class=\"card\">\n        <h2>顶栏</h2>\n        <p class=\"hint dependency\" id=\"headerNote\" hidden>顶栏已隐藏。可在「界面」的页面元素中恢复。</p>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">顶栏精简</span>\n            <span class=\"row-desc\">只留勾选的图标与头像，其余隐藏</span>\n          </span>\n          <input id=\"headerSimple\" class=\"switch\" type=\"checkbox\">\n        </label>\n        <div id=\"headerCustom\" class=\"fold\" hidden>\n          <div class=\"fold-head\">\n            <span>勾选要保留的图标，头像始终保留</span>\n            <button id=\"headerDefaults\" class=\"link-btn\" type=\"button\">恢复推荐</button>\n          </div>\n          <div id=\"headerList\" class=\"nav-list\"></div>\n          <p id=\"headerHint\" class=\"hint\"></p>\n        </div>\n      </section>\n    </div>\n    <div role=\"tabpanel\" id=\"page-filter\" aria-labelledby=\"tab-filter\" hidden>\n      <section class=\"card\">\n        <h2>过滤</h2>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">广告 / 带货过滤</span>\n            <span class=\"row-desc\">识别商品卡与店铺账号并切下一条</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"filter\">\n        </label>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">直播过滤</span>\n            <span class=\"row-desc\">推荐流里的直播间自动切到下一条</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"live\">\n        </label>\n        <label class=\"row\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">手动返回不再跳</span>\n            <span class=\"row-desc\">手动滑回后，这一条在刷新页面前都不会再跳过</span>\n          </span>\n          <input class=\"switch\" type=\"checkbox\" data-key=\"respectBack\">\n        </label>\n      </section>\n      <section class=\"card\">\n        <h2>手动屏蔽</h2>\n        <p class=\"hint dependency\" id=\"ruleNote\" hidden>广告 / 带货过滤已关闭。规则仍可编辑，开启后才会跳过。</p>\n        <div class=\"rule-add\">\n          <input id=\"ruleInput\" class=\"rule-input\" type=\"text\" maxlength=\"40\" placeholder=\"文案关键词，或以 # 开头的话题\">\n          <button id=\"ruleAdd\" class=\"link-btn\" type=\"button\">添加</button>\n        </div>\n        <p class=\"hint\">关键词匹配文案，# 精确匹配话题。按 Alt + Shift + X 屏蔽当前话题或作者，再按一次取消。</p>\n        <div id=\"ruleList\" class=\"rule-list\"></div>\n        <div class=\"row row-static\">\n          <span class=\"row-main\">\n            <span class=\"row-title\">屏蔽规则</span>\n            <span class=\"row-desc\" id=\"ruleDesc\">读取中…</span>\n          </span>\n          <button id=\"clearRules\" class=\"link-btn\" type=\"button\">清空</button>\n        </div>\n      </section>\n    </div>\n  </main>\n\n  <footer class=\"foot\">\n    <button id=\"suspend\" class=\"ghost\" disabled title=\"刷新当前标签页并暂时停用，关闭标签页或点击恢复后结束\" type=\"button\">临时停用</button>\n    <button id=\"reset\" title=\"恢复全部设置，保留屏蔽规则\" class=\"ghost\" type=\"button\">恢复默认</button>\n    <div class=\"status\">\n      <i class=\"dot\"></i>\n      <span id=\"status\">正在读取当前页面…</span>\n    </div>\n  </footer>\n\n  <div role=\"status\" id=\"toast\" class=\"toast\" hidden>已保存</div>\n\n  \n  \n";
   let panelHost = null;
   let panelRoot = null;
   let panelEl = null;
@@ -7663,6 +8174,11 @@
   function renderAmbient() {
     $('#ambientStyle').hidden = !settings.ambient;
     $('#flowSettings').hidden = settings.atmosphere.mode !== 'flow';
+    const a = settings.atmosphere;
+    $('#ambColor summary').dataset.value = '亮度 ' + a.brightness + '% · 饱和度 ' + a.saturation + '%';
+    $('#ambPerf summary').dataset.value = a.animationFps + ' FPS · ' + a.fps + ' 次/秒';
+    const areas = $$('#ambAreas input');
+    $('#ambAreas summary').dataset.value = areas.filter(el => a[el.dataset.amb]).length + ' / ' + areas.length + ' 已选';
     $$('[data-amb]').forEach(el => {
       const value = settings.atmosphere[el.dataset.amb];
       if (el.type === 'checkbox') el.checked = value;
@@ -7789,6 +8305,8 @@
         else row = row.closest('.card').querySelector('.row, .seg');
         toast('请先开启对应选项或切换模式');
       }
+      const group = row.closest('details');
+      if (group) group.open = true;
       row.scrollIntoView({ block: 'center' });
       const control = row.querySelector('input:enabled, select:enabled, button:enabled');
       (control || current).focus({ preventScroll: true });
@@ -8169,7 +8687,26 @@
     }
   }
 
+  let suspended = false;
+  async function sendToPage(msg) {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id == null) throw Error('未连接');
+    return chrome.tabs.sendMessage(tab.id, msg);
+  }
+  function bindTools() {
+    $('#suspend').onclick = async () => {
+      try {
+        const res = await sendToPage({ type: 'dyc:suspend', value: !suspended });
+        if (!res?.ok) throw Error();
+        $('#suspend').disabled = true;
+        setStatus('正在刷新当前页…');
+        setTimeout(readPage, 1500);
+      } catch { toast('切换失败，请刷新抖音标签页后重试'); }
+    };
+  }
+
   function bind() {
+    bindTools();
     bindNavigation();
     $$('input[data-key]').forEach(el => {
       el.addEventListener('change', () => {
@@ -8190,7 +8727,7 @@
       el.addEventListener('change', () => {
         const key = el.dataset.amb;
         settings.atmosphere[key] = el.type === 'checkbox' ? el.checked : key === 'mode' ? el.value : Number(el.value);
-        if (key === 'mode') renderAmbient();
+        renderAmbient();
         renderUiDeps();
         save();
       });
@@ -8394,15 +8931,22 @@
         return;
       }
       const state = await chrome.tabs.sendMessage(tab.id, { type: 'dyc:get-state' });
+      if (!state) throw Error('未连接');
       connected = true;
+      suspended = !!state.suspended;
+      $('#suspend').disabled = false;
+      $('#suspend').textContent = suspended ? '恢复净播' : '临时停用';
+      $('#suspend').setAttribute('aria-pressed', String(suspended));
+      $('#suspend').title = suspended ? '刷新当前页并恢复全部设置' : '刷新并停用当前标签页，关闭标签页后结束';
       navItems = (state && Array.isArray(state.navItems)) ? state.navItems.slice(0, 30) : [];
       headerItems = (state && Array.isArray(state.headerItems)) ? state.headerItems.slice(0, 20) : [];
       $('#ver').textContent = 'v' + (state && state.version ? state.version : chrome.runtime.getManifest().version);
       document.body.dataset.conn = 'on';
-      setStatus('已连接当前抖音页面');
+      setStatus(suspended ? '当前页已停用' : '已连接当前抖音页面');
       render();
     } catch (e) {
       connected = false;
+      $('#suspend').disabled = true;
       document.body.dataset.conn = 'off';
       setStatus('当前标签页未连接，请在抖音页面刷新后重试');
       render();
@@ -8410,7 +8954,7 @@
   }
 
   // 油猴版面板首次构建后 popup.js 不会重新执行：每次展开面板时通知这里重查一次（有缓存，不会频繁请求）
-  document.addEventListener('dyc:panel-open', () => { checkUpdate(); });
+  document.addEventListener('dyc:panel-open', checkUpdate);
 
   (async () => {
     settings = normalize(await readStored());

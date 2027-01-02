@@ -2,7 +2,7 @@
  *
  * 新视频检测有两路，互为兜底：
  * 1) loadedmetadata / play / playing 事件（捕获阶段，正常路径，零开销）；
- * 2) 2 秒一次的身份比对（只比 video 元素引用，不做 DOM 查询/样式读取），
+ * 2) 每秒一次的身份比对（只比 video 元素引用，不做 DOM 查询/样式读取），
  *    用于页面在事件之外切换视频的少数情况。这个开销可以忽略，但能保证功能不漏。
  */
 (() => {
@@ -178,11 +178,11 @@
     if (!panel) {
       for (const el of keptHosts) el.removeAttribute(PANEL_KEEP);
       keptHosts = [];
-      html.classList.remove('dyc-panel-open');
+      html.classList.toggle('dyc-panel-open', false);
       return;
     }
     if (!html.classList.contains('dyc-panel-open')) {
-      html.classList.add('dyc-panel-open');
+      html.classList.toggle('dyc-panel-open', true);
       D.log('overlay: 分享面板弹出，已让开底部控制条');
     }
     // 真机（2026-12）实测这条链：面板 → 分享项外框 → 分享按钮项 → 互动栏 D0ZulesG。
@@ -230,11 +230,23 @@
   }, true);
 
   // 好友视频的工具栏与播放器并列。在弹层内定位一次，避免全站每个 div 都匹配多层 :has()。
-  let friendHead = null;
+  // 同时标记弹层本身。不要在后代通配选择器前判断 :has(#layoutSideCard …)，
+  // 否则普通推荐页的播放时间文本变化也会让浏览器重新匹配整棵子树。
+  let friendHead = null, friendModal = null;
+  function markFriendModal(modal) {
+    if (modal === friendModal) return;
+    friendModal?.removeAttribute('data-dyc-friend-modal');
+    friendModal = modal;
+    modal?.setAttribute('data-dyc-friend-modal', '');
+    // 会话有可能晚于播放事件甚至过渡观察期才挂载。
+    if (modal && D.settings?.atmosphere.friendVideo) D.ambient?.queueSync();
+  }
+
   function syncFriendHead() {
     const side = document.getElementById('layoutSideCard');
     const modal = side?.querySelector('[data-e2e="im-dialog"]') &&
       side.closest('[data-e2e="modal-video-container"]');
+    markFriendModal(modal || null);
     const head = modal?.parentElement?.firstElementChild;
     const next = head?.matches('div') && head.querySelector(':scope > div:first-child > svg') ? head : null;
     if (next === friendHead) return;
@@ -244,12 +256,56 @@
   }
   D.syncFriendHead = syncFriendHead;
 
-  let syncTick = 0;
+  // 只观察活动卡片的直接子项和面板尺寸，避免为评论文本、播放时间注册全页观察。
+  let panelCard, panelFrameId, panelTimer, playerTimer;
+  const panelChildren = new MutationObserver(records => {
+    if (records.some(r => [...r.addedNodes, ...r.removedNodes].some(el =>
+      el.matches?.('#videoSideCard,#videoSideBar,#chapterVideoSideCard,aside,[data-e2e="comment-list"]')))) queuePanels();
+  });
+  const panelSizes = new ResizeObserver(queuePanels);
+  const sized = new Set();
+  function watchSidePanels(pane) {
+    const card = document.querySelector('[data-e2e="feed-active-video"]');
+    if (card !== panelCard) {
+      panelChildren.disconnect();
+      if (card) panelChildren.observe(card, { childList: true });
+      panelCard = card;
+    }
+    const next = new Set(document.querySelectorAll('aside'));
+    if (pane) next.add(pane);
+    if (card) for (const el of card.children) {
+      if (el.matches('#videoSideCard,#videoSideBar,#chapterVideoSideCard')) next.add(el);
+    }
+    for (const el of sized) if (!next.has(el)) { panelSizes.unobserve(el); sized.delete(el); }
+    for (const el of next) if (!sized.has(el)) { sized.add(el); panelSizes.observe(el); }
+  }
+  function queuePanels() {
+    if (panelFrameId || document.hidden || !D.route.player) return;
+    panelFrameId = requestAnimationFrame(() => { panelFrameId = 0; syncCm(); });
+  }
+  function resetPanels() {
+    cancelAnimationFrame(panelFrameId);
+    clearTimeout(panelTimer);
+    panelFrameId = panelCard = null;
+    panelSizes.disconnect();
+    sized.clear();
+    panelChildren.disconnect();
+  }
+  function panelInteraction() {
+    if (!D.route.player || document.hidden) return;
+    queuePanels();
+    clearTimeout(panelTimer);
+    panelTimer = setTimeout(queuePanels, 260);
+  }
+  document.addEventListener('click', panelInteraction, true);
+  document.addEventListener('keydown', e => { if (!e.repeat) panelInteraction(); }, true);
+  window.addEventListener('resize', queuePanels);
+  document.addEventListener('playing', queuePanels, true);
   function syncCm() {
     if (document.hidden || !D.route.player) return;
     syncFriendHead();
-    try { syncIm(); } catch (e) { /* 单个面板异常不影响其他功能 */ }
     const pane = D.findSidePane();
+    watchSidePanels(pane);
     const changed = pane !== D.sidePane;
     if (changed) {
       clearCmPanel();
@@ -263,17 +319,12 @@
       lastCmOpen = open;
       html.classList.toggle('dyc-cm', open);
     }
+    try { syncIm(); } catch (e) { /* 单个面板异常不影响其他功能 */ }
     if (changed && D.settings.ambient && D.route.player) D.ambient?.sync(fillVideo());
     try { fitCmPanel(); } catch (e) { /* 同上 */ }
-    // 分享面板不是高频变化的：每 4 拍（约 800ms）查一次就够，
-    // 避免"浮层收起 + 长时间刷视频"时每 200ms 做一次属性选择器全文档查询。
-    if (++syncTick % 4 === 0) {
-      try { syncSharePanel(); } catch (e) { /* 同上 */ }
-      try { keepCmHeader(); } catch (e) { /* 同上 */ }
-    }
+    try { syncSharePanel(); } catch (e) { /* 同上 */ }
+    try { keepCmHeader(); } catch (e) { /* 同上 */ }
   }
-
-  setInterval(syncCm, 200);
 
   // ---------- 聊天页 / 私信 / 好友分享弹层：暂停背后的推荐流 ----------
   // 需求：在聊天页点开视频时，背后的推荐视频必须停下来，
@@ -281,6 +332,60 @@
   // 这里只做一件事：前台弹层视频起播 -> 暂停信息流卡片里的视频。
   // 不参与过滤 / 清晰度 / 浮层 / 进度条，也不改信息流自己的播放逻辑。
   let overlayVideo = null;
+  const modalSelector = '[data-e2e="modal-video-container"]';
+  let returnFeed, returnTimer;
+  function clearReturn() {
+    clearTimeout(returnTimer);
+    returnFeed = null;
+  }
+  function rememberFeed(e) {
+    if (!D.route.feed || !e.target.closest?.('.MessageItemShareAwemecontainer') ||
+        !e.target.closest('[data-e2e="im-dialog"]')) return;
+    if (returnFeed && (returnFeed.opened || e.type === 'click')) return;
+    if (document.querySelector(modalSelector)) return;
+    const card = document.querySelector('[data-e2e="feed-active-video"]');
+    const v = card?.querySelector('video');
+    if (!v || v.ended || !focusMediaVisible(v) || skipLivePause(v)) return;
+    returnFeed = { v, card, id: videoIdOf(card), src: v.currentSrc, path: location.pathname,
+      playing: !v.paused, opened: false, at: performance.now() };
+    checkReturn();
+  }
+  function checkReturn() {
+    clearTimeout(returnTimer);
+    const state = returnFeed;
+    if (!state) return;
+    if (state.path !== location.pathname || !D.route.feed) return clearReturn();
+    const modal = document.querySelector(modalSelector);
+    if (modal || new URLSearchParams(location.search).has('modal_id')) {
+      state.opened = true;
+      state.closedAt = 0;
+      // 弹层存在时由路由和播放器自检接手，避免常驻轮询。
+      return;
+    }
+    if (!state.opened) {
+      if (performance.now() - state.at > 4500) return clearReturn();
+      returnTimer = setTimeout(checkReturn, 180);
+      return;
+    }
+    // 连点另一条分享时旧弹层先卸载，稍后才出现新弹层。
+    if (!state.closedAt) state.closedAt = performance.now();
+    if (performance.now() - state.closedAt < 360) {
+      returnTimer = setTimeout(checkReturn, 380);
+      return;
+    }
+    const { v, card, id, src, playing } = state;
+    clearReturn();
+    if (!v.isConnected || !card.matches(D.SEL.activeCard) || !card.contains(v) ||
+        videoIdOf(card) !== id || (!id && src !== v.currentSrc) || !focusMediaVisible(v) || v.ended) return;
+    if (!playing) { if (!v.paused) v.pause(); return; }
+    if (!v.paused || D.playbackBlocked() || !document.hasFocus() ||
+        Array.from(document.querySelectorAll('video')).some(other => other !== v && !other.paused && !other.muted)) return;
+    v.play().catch(() => { /* 浏览器限制自动播放时保留暂停 */ });
+  }
+  window.addEventListener('pointerdown', rememberFeed, true);
+  window.addEventListener('click', rememberFeed, true);
+  window.addEventListener('pagehide', clearReturn);
+  window.navigation?.addEventListener('currententrychange', checkReturn);
 
   function pauseFeedFor(v) {
     let hit = 0;
@@ -499,9 +604,10 @@
   // 这里只判断画面与播放器容器的宽高比：
   //   画面比容器更宽 -> 上下会留黑边，加 dyc-vcover 用 object-fit:cover 裁两侧填满；
   //   画面比容器更高 -> contain 本来就能填满高度，保持原样不裁切主体。
+  // 用带布尔参数的 toggle，避免状态未变时仍触发站点对根节点 class 的监听。
   function clearVideoFill() {
-    html.classList.remove('dyc-vcover');
-    html.classList.remove('dyc-vfill');
+    html.classList.toggle('dyc-vcover', false);
+    html.classList.toggle('dyc-vfill', false);
   }
 
   // 当前主视频：优先活动卡片里"面积最大"的视频，其次面积最大的非弹层视频。
@@ -534,7 +640,7 @@
 
   function syncVideoFill() {
     if (!D.route.player) {
-      html.classList.remove('dyc-live-video');
+      html.classList.toggle('dyc-live-video', false);
       clearVideoFill();
       return;
     }
@@ -547,16 +653,16 @@
     const live = D.route.page === 'live' ||
       !!v.closest('[data-e2e="living-container"], [class*="LivePlayer_"], [class*="webcast-chatroom"]');
     if (live) {
-      html.classList.add('dyc-live-video');
+      html.classList.toggle('dyc-live-video', true);
       clearVideoFill();
       return;
     }
-    html.classList.remove('dyc-live-video');
+    html.classList.toggle('dyc-live-video', false);
     const player = v.closest(D.PLAYER_SEL) || v.parentElement;
     if (!player) return;
     const r = player.getBoundingClientRect();
     if (!r.width || !r.height) return;      // 播放器重渲染中，保留上次状态
-    html.classList.add('dyc-vfill');
+    html.classList.toggle('dyc-vfill', true);
     // 换流 / 换片瞬间 videoWidth 可能为 0：保留上一次 cover 判断，等尺寸就绪再更新
     if (!v.videoWidth || !v.videoHeight) return;
     const videoAspect = v.videoWidth / v.videoHeight;
@@ -574,11 +680,14 @@
   }, { passive: true });
 
   function teardown() {
+    cancelMediaJobs();
+    resetPanels();
     D.ambient?.stop();
+    markFriendModal(null);
     friendHead?.removeAttribute('data-dyc-friend-head');
     friendHead = null;
     html.classList.remove('dyc-ui-on');
-    html.classList.remove('dyc-live-video');
+    html.classList.toggle('dyc-live-video', false);
     clearVideoFill();
     D.sidePane?.removeAttribute('data-dyc-side-pane');
     D.sidePane = null;
@@ -593,7 +702,7 @@
     clearCmKept();
     keptHosts = [];
     document.querySelectorAll('[' + PANEL_KEEP + ']').forEach(el => el.removeAttribute(PANEL_KEEP));
-    html.classList.remove('dyc-panel-open');
+    html.classList.toggle('dyc-panel-open', false);
     D.overlay.reset();
     D.progress.reset();
     D.filter.reset();
@@ -644,6 +753,7 @@
   }
 
   function onRoute() {
+    if (returnFeed) checkReturn();
     if (location.href === href) return;
     href = location.href;
     const next = D.routeOf(location.pathname, location.hostname);
@@ -792,17 +902,32 @@
     D.quality.schedule(v);
   }
 
-  document.addEventListener('loadedmetadata', e => {
+  // 同帧的元数据与起播事件只同步一次。弹层暂停、广告判定和首帧取色走各自的即时路径。
+  let queuedVideo, videoFrame, pauseSoon, pauseLater;
+  function cancelMediaJobs() {
+    cancelAnimationFrame(videoFrame);
+    videoFrame = 0;
+    queuedVideo = null;
+    clearTimeout(pauseSoon);
+    clearTimeout(pauseLater);
+  }
+  function mediaReady(e) {
     const v = e.target;
     if (!(v instanceof HTMLVideoElement) || !D.route.player) return;
-    onNewVideo(v);
-  }, true);
-
-  document.addEventListener('playing', e => {
-    const v = e.target;
-    if (!(v instanceof HTMLVideoElement) || !D.route.player) return;
-    onNewVideo(v);
-  }, true);
+    if (!D.route.feed || v.closest(modalSelector) || !D.inFeedCard(v)) return onNewVideo(v);
+    if (v.closest('[data-e2e="feed-video"]') && !v.closest(D.SEL.activeCard)) return;
+    queuedVideo = v;
+    clearTimeout(pauseSoon);
+    clearTimeout(pauseLater);
+    videoFrame ||= requestAnimationFrame(() => {
+      videoFrame = 0;
+      const next = queuedVideo;
+      queuedVideo = null;
+      if (next?.isConnected && D.route.player) onNewVideo(next);
+    });
+  }
+  document.addEventListener('loadedmetadata', mediaReady, true);
+  document.addEventListener('playing', mediaReady, true);
 
   // 暂停后补标游戏卡片：抖音的推广卡常在暂停后才渲染，而暂停时 <video> 的矩形是 0，
   // 换片标记与 12 秒补标窗口都覆盖不到。这里在暂停后 0.4s / 1.5s 各补一次。
@@ -810,8 +935,15 @@
     const v = e.target;
     if (!(v instanceof HTMLVideoElement) || !D.route.player) return;
     if (!D.overlay || !D.overlay.hideGameNow) return;
-    setTimeout(() => { if (D.overlay) D.overlay.hideGameNow(); }, 400);
-    setTimeout(() => { if (D.overlay) D.overlay.hideGameNow(); }, 1500);
+    if (v !== lastVideo && !v.closest(D.SEL.activeCard)) return;
+    clearTimeout(pauseSoon);
+    clearTimeout(pauseLater);
+    const gen = D.gen;
+    const refresh = () => {
+      if (v.isConnected && v.paused && gen === D.gen && (v === lastVideo || v.closest(D.SEL.activeCard))) D.overlay?.hideGameNow();
+    };
+    pauseSoon = setTimeout(refresh, 400);
+    pauseLater = setTimeout(refresh, 1500);
   }, true);
 
   // 换片/换清晰度前 src 会被清空（emptied），此时先排一次清晰度判断
@@ -825,15 +957,17 @@
 
   // 身份比对看门狗：兜住事件漏掉的少数情况。
   // 注意不能用 src 当身份：抖音是 MSE 流，换清晰度/换流时 src 会自己变（甚至清空），
-  // 拿它比对会每隔 2 秒就误判成"换了一条视频"，把清晰度那一轮的排队任务反复作废。
+  // 拿它比对会每秒就误判成"换了一条视频"，把清晰度那一轮的排队任务反复作废。
   // 所以这里只比 video 引用和卡片文案指纹（和代次判定用同一把尺子）。
-  setInterval(() => {
+  function checkPlayer() {
     if (document.hidden) return;
     // 路由兜底：抖音的搜索框回车、部分站内跳转走的是 history.pushState，
     // 既没有 popstate 也没有 click，onRoute 会漏掉，结果"进了搜索页还在按首页的能力跑"
     // （表现为该页浮层 / 进度线不生效，或者反过来把搜索页当信息流去切条）。
     // 每轮比一次 href 只是字符串比较，开销可以忽略。
     if (location.href !== href) onRoute();
+    else if (returnFeed) checkReturn();
+    queuePanels();
     // 聊天页 / 弹层视频还在播时，背后的信息流要保持暂停：
     // 抖音的自动播放会在切回页面时把推荐视频重新拉起来，这里每轮复核一次。
     if (overlayVideo) {
@@ -858,9 +992,6 @@
     // 游戏卡片 / 推荐卡片经常比视频晚一步渲染：换片时标一次会漏，这里有限次补标
     if (D.overlay && D.overlay.tick) D.overlay.tick();
     D.feedPopups.closePopups(v);        // 顺手关掉头像旁的直播/推广小窗
-    // 评论区打开时让回抖音原生布局：它的面板按"视口 - 导航"算宽度，
-    // 播放器被拉到 100vw 后会把面板顶出屏幕右侧，关闭按钮点不到。
-    syncCm();
     // 判定调用放在最后并单独兜底：它内部要做大量 DOM 查询，
     // 一旦抛错会连带跳过下面的补标记逻辑。
     if (D.route.feed && D.filter && D.filter.checkAd) {
@@ -891,7 +1022,16 @@
       D.syncCommentTop();
     }
     if (D.syncRailHeight && uh) D.syncRailHeight();
-  }, 1000);
+  }
+
+  function scheduleChecks() {
+    resetPanels();
+    clearInterval(playerTimer);
+    if (document.hidden) return;
+    queuePanels();
+    playerTimer = setInterval(checkPlayer, 1000);
+  }
+  scheduleChecks();
 
   // ---------- 窗口焦点与鼠标进出页面 ----------
   let pausedByBlurAt = 0;
@@ -1032,8 +1172,12 @@
   window.addEventListener('blur', () => pauseActive('focus'));
   window.addEventListener('focus', regainFocus);
   document.addEventListener('visibilitychange', () => {
+    scheduleChecks();
     if (document.hidden) pauseActive('focus');
-    else regainFocus();
+    else {
+      regainFocus();
+      checkPlayer();
+    }
   });
   // 只监听文档边界，鼠标在播放器、评论区、设置面板之间移动时不切换。
   html.addEventListener('mouseleave', e => {
@@ -1066,7 +1210,11 @@
   // ---------- 路由（SPA 跳转） ----------
   window.addEventListener('popstate', onRoute);
   window.addEventListener('hashchange', onRoute);
-  document.addEventListener('click', () => setTimeout(onRoute, 80), { passive: true });
+  let routeTimer;
+  document.addEventListener('click', () => {
+    clearTimeout(routeTimer);
+    routeTimer = setTimeout(onRoute, 80);
+  }, { passive: true });
 
   // ---------- 调试：Alt+Shift+D ----------
   // （不能用 Ctrl+Shift+D：那是 Chrome"收藏所有标签页"的浏览器级快捷键，按键到不了页面）

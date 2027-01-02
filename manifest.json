@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "抖音净播 · Douyin Clean",
-  "version": "3.0.0",
+  "version": "3.3.1",
   "description": "为网页版抖音自动选择清晰度、跳过广告和直播。可自定义氛围背景、播放与暂停、视频浮层、进度细线和导航布局。",
   "permissions": ["storage"],
   "host_permissions": ["https://www.douyin.com/*", "https://live.douyin.com/*"],

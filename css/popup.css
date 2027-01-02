@@ -742,7 +742,7 @@ label.row:hover .row-title { color: var(--accent); }
 .amb-line input { min-width: 0; width: 100%; margin: 0; accent-color: var(--accent); }
 .amb-line output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 .amb-rate { justify-content: space-between; margin-top: 6px; }
-.amb-title { margin-top: 14px; }
+
 
 
 /* 分区导航和搜索 */
@@ -785,7 +785,10 @@ h2::before { content: ''; width: 3px; height: 13px; border-radius: 4px; backgrou
 .chip { border-radius: 7px; padding: 6px 7px; overflow-wrap: anywhere; }
 .chip input { flex: none; }
 .amb-line { min-height: 34px; }
-.amb-title { color: var(--fg); font-weight: 600; border-top: 1px solid var(--line); padding-top: 12px; }
+#ambientStyle details { margin-top: 8px; border-top: 1px solid var(--line); }
+#ambientStyle summary { padding: 11px 0 4px; font-size: 12px; font-weight: 600; cursor: pointer; }
+#ambientStyle summary:hover, #ambientStyle details[open] summary { color: var(--accent); }
+#ambientStyle summary::after { content: attr(data-value); float: right; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 .dependency { color: var(--muted); margin: 6px 0; }
 .foot { padding: 8px 15px; flex-direction: row-reverse; }
 .ghost { flex: none; }
@@ -815,3 +818,8 @@ h2::before { content: ''; width: 3px; height: 13px; border-radius: 4px; backgrou
   .seg label { min-width: 0; }
   .nav-list, #ambientStyle .nav-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+#suspend[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+.foot { gap: 6px; flex-wrap: wrap; }
+.foot .ghost { padding-inline: 8px; }
+.foot .status { min-width: 0; flex: 1 1 88px; }

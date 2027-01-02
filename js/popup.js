@@ -37,6 +37,11 @@
   function renderAmbient() {
     $('#ambientStyle').hidden = !settings.ambient;
     $('#flowSettings').hidden = settings.atmosphere.mode !== 'flow';
+    const a = settings.atmosphere;
+    $('#ambColor summary').dataset.value = '亮度 ' + a.brightness + '% · 饱和度 ' + a.saturation + '%';
+    $('#ambPerf summary').dataset.value = a.animationFps + ' FPS · ' + a.fps + ' 次/秒';
+    const areas = $$('#ambAreas input');
+    $('#ambAreas summary').dataset.value = areas.filter(el => a[el.dataset.amb]).length + ' / ' + areas.length + ' 已选';
     $$('[data-amb]').forEach(el => {
       const value = settings.atmosphere[el.dataset.amb];
       if (el.type === 'checkbox') el.checked = value;
@@ -163,6 +168,8 @@
         else row = row.closest('.card').querySelector('.row, .seg');
         toast('请先开启对应选项或切换模式');
       }
+      const group = row.closest('details');
+      if (group) group.open = true;
       row.scrollIntoView({ block: 'center' });
       const control = row.querySelector('input:enabled, select:enabled, button:enabled');
       (control || current).focus({ preventScroll: true });
@@ -543,7 +550,26 @@
     }
   }
 
+  let suspended = false;
+  async function sendToPage(msg) {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id == null) throw Error('未连接');
+    return chrome.tabs.sendMessage(tab.id, msg);
+  }
+  function bindTools() {
+    $('#suspend').onclick = async () => {
+      try {
+        const res = await sendToPage({ type: 'dyc:suspend', value: !suspended });
+        if (!res?.ok) throw Error();
+        $('#suspend').disabled = true;
+        setStatus('正在刷新当前页…');
+        setTimeout(readPage, 1500);
+      } catch { toast('切换失败，请刷新抖音标签页后重试'); }
+    };
+  }
+
   function bind() {
+    bindTools();
     bindNavigation();
     $$('input[data-key]').forEach(el => {
       el.addEventListener('change', () => {
@@ -564,7 +590,7 @@
       el.addEventListener('change', () => {
         const key = el.dataset.amb;
         settings.atmosphere[key] = el.type === 'checkbox' ? el.checked : key === 'mode' ? el.value : Number(el.value);
-        if (key === 'mode') renderAmbient();
+        renderAmbient();
         renderUiDeps();
         save();
       });
@@ -768,15 +794,22 @@
         return;
       }
       const state = await chrome.tabs.sendMessage(tab.id, { type: 'dyc:get-state' });
+      if (!state) throw Error('未连接');
       connected = true;
+      suspended = !!state.suspended;
+      $('#suspend').disabled = false;
+      $('#suspend').textContent = suspended ? '恢复净播' : '临时停用';
+      $('#suspend').setAttribute('aria-pressed', String(suspended));
+      $('#suspend').title = suspended ? '刷新当前页并恢复全部设置' : '刷新并停用当前标签页，关闭标签页后结束';
       navItems = (state && Array.isArray(state.navItems)) ? state.navItems.slice(0, 30) : [];
       headerItems = (state && Array.isArray(state.headerItems)) ? state.headerItems.slice(0, 20) : [];
       $('#ver').textContent = 'v' + (state && state.version ? state.version : chrome.runtime.getManifest().version);
       document.body.dataset.conn = 'on';
-      setStatus('已连接当前抖音页面');
+      setStatus(suspended ? '当前页已停用' : '已连接当前抖音页面');
       render();
     } catch (e) {
       connected = false;
+      $('#suspend').disabled = true;
       document.body.dataset.conn = 'off';
       setStatus('当前标签页未连接，请在抖音页面刷新后重试');
       render();
@@ -784,7 +817,7 @@
   }
 
   // 油猴版面板首次构建后 popup.js 不会重新执行：每次展开面板时通知这里重查一次（有缓存，不会频繁请求）
-  document.addEventListener('dyc:panel-open', () => { checkUpdate(); });
+  document.addEventListener('dyc:panel-open', checkUpdate);
 
   (async () => {
     settings = normalize(await readStored());

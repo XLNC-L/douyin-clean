@@ -13,8 +13,26 @@
 (() => {
   'use strict';
 
+  // 当前站点的标签页会话开关。刷新后只保留恢复入口，其他模块见不到 D。
+  const bypass = 'dyc.disabled.v1';
+  let suspended = false;
+  try { suspended = sessionStorage.getItem(bypass) === '1'; } catch { /* 存储受限时正常启动 */ }
+  try {
+    chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+      if (msg?.type === 'dyc:get-state' && suspended) return reply({ suspended: true });
+      if (msg?.type !== 'dyc:suspend' || typeof msg.value !== 'boolean') return;
+      try {
+        if (msg.value) sessionStorage.setItem(bypass, '1');
+        else sessionStorage.removeItem(bypass);
+        reply({ ok: true });
+        setTimeout(() => location.reload(), 80);
+      } catch { reply({ ok: false }); }
+    });
+  } catch { /* 扩展失效 */ }
+  if (suspended) return;
+
   const D = (window.__DYC = {
-    VER: '3.0.0',
+    VER: '3.3.1',
     debug: false,
 
     // 视频代次：每换一条视频 +1。

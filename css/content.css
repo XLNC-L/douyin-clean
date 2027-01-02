@@ -1,4 +1,4 @@
-/* 抖音净播 v3.0.0
+/* 抖音净播 v3.3.1
  * 全部视觉改动都在这一份静态 CSS 里完成：进入页面后运行时零成本。
  * 除左侧导航（dyc-nav-hidden / data-dyc-nav-hide）与顶栏精简（data-dyc-hide）外，
  * 其余规则都以 html.dyc-player 为前提：只要有播放器就生效（信息流、视频详情、影院、
@@ -115,7 +115,7 @@ html.dyc-player [data-dyc-instant] * {
  *      这两个挂在互动栏最底部，类名全是哈希；点赞等按钮有静态规则兜底，
  *      它们没有，所以这里按 data-e2e 和相邻关系直接命中，不依赖 JS 标记。
  * 评论区是用户手动开关的，用 [data-e2e="comment-list"] 从①里排除掉。 */
-html.dyc-player:not(.dyc-ui-on) .slider-video > *:not(:has(video)):not([data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard, #relatedVideoCard, #chapterVideoCard, [class*="LookModalFrame"]):not(:has([data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard, [class*="LookModalFrame"], [data-e2e="comment-list"], [data-e2e*="comment-panel"], [class*="comment-list"], [class*="comment-panel"])):not([class*="basePlayerContainer"]):not([class*="playerContainer"]):not([class*="xgplayer"]),
+html.dyc-player:not(.dyc-ui-on) .slider-video > *:not(:has(video)):not(.dyc-ambient-layer, [data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard, #relatedVideoCard, #chapterVideoCard, [class*="LookModalFrame"]):not(:has([data-dyc-side-pane], #videoSideBar, #chapterVideoSideCard, #videoSideCard, [class*="LookModalFrame"], [data-e2e="comment-list"], [data-e2e*="comment-panel"], [class*="comment-list"], [class*="comment-panel"])):not([class*="basePlayerContainer"]):not([class*="playerContainer"]):not([class*="xgplayer"]),
 html.dyc-player:not(.dyc-ui-on) .video-info-detail,
 html.dyc-player:not(.dyc-ui-on) [data-e2e="video-player-digg"],
 html.dyc-player:not(.dyc-ui-on) [data-e2e="feed-comment-icon"],
@@ -495,17 +495,17 @@ html.dyc-player:not(.dyc-ui-on) [data-dyc-friend-head]:not(:focus-within) * {
 }
 
 /* 好友视频弹层的翻页控件位于播放器内，随浮层收起，避免透明按钮拦截点击。 */
-html.dyc-player [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) .xgplayer-playswitch {
+html.dyc-player [data-e2e="modal-video-container"][data-dyc-friend-modal] .xgplayer-playswitch {
   transition: opacity 0.18s ease !important;
 }
-html.dyc-player:not(.dyc-ui-on) [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) .xgplayer-playswitch {
+html.dyc-player:not(.dyc-ui-on) [data-e2e="modal-video-container"][data-dyc-friend-modal] .xgplayer-playswitch {
   opacity: 0 !important;
 }
-html.dyc-player:not(.dyc-ui-on) [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) .xgplayer-playswitch,
-html.dyc-player:not(.dyc-ui-on) [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) .xgplayer-playswitch * {
+html.dyc-player:not(.dyc-ui-on) [data-e2e="modal-video-container"][data-dyc-friend-modal] .xgplayer-playswitch,
+html.dyc-player:not(.dyc-ui-on) [data-e2e="modal-video-container"][data-dyc-friend-modal] .xgplayer-playswitch * {
   pointer-events: none !important;
 }
-html.dyc-h-arrows [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) .xgplayer-playswitch {
+html.dyc-h-arrows [data-e2e="modal-video-container"][data-dyc-friend-modal] .xgplayer-playswitch {
   display: none !important;
 }
 
@@ -548,21 +548,13 @@ html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .xg-video-contai
 
 /* 兜底：新版 .douyin-player / 其他播放器变体的视频容器类名可能不是 .xg-video-container。
  * 直接把"播放器根节点下、包含 video 的直接子层"拉到底（同样只在隐藏 / 浮层收起时）。 */
-html.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xgplayer > :has(video),
-html.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .douyin-player > :has(video),
-html.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) [class*="basePlayerContainer"] > :has(video),
-html.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) .xgplayer > :has(video),
-html.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) .douyin-player > :has(video),
-html.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) [class*="basePlayerContainer"] > :has(video) {
+html.dyc-player:not(.dyc-live-video):is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) :is(.xgplayer, .douyin-player, [class*="basePlayerContainer"]) > :has(video),
+html.dyc-player:not(.dyc-live-video):not(.dyc-ui-on) :is(.xgplayer, .douyin-player, [class*="basePlayerContainer"]) > :has(video) {
   bottom: 0 !important;
 }
 
-html.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .xgplayer > :has(video) video,
-html.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) .douyin-player > :has(video) video,
-html.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) [class*="basePlayerContainer"] > :has(video) video,
-html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .xgplayer > :has(video) video,
-html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) .douyin-player > :has(video) video,
-html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) [class*="basePlayerContainer"] > :has(video) video {
+html.dyc-player:not(.dyc-live-video).dyc-vcover:is(.dyc-h-author, .dyc-h-desc, .dyc-h-product, .dyc-h-ai, .dyc-h-aiRecog, .dyc-h-controls) :is(.xgplayer, .douyin-player, [class*="basePlayerContainer"]) > :has(video) video,
+html.dyc-player:not(.dyc-live-video).dyc-vcover:not(.dyc-ui-on) :is(.xgplayer, .douyin-player, [class*="basePlayerContainer"]) > :has(video) video {
   object-fit: cover !important;
 }
 
@@ -604,8 +596,9 @@ html.dyc-h-aiRecog:not(.dyc-h-ai) [data-e2e="video-info"] .title + div > div:las
   display: none !important;
 }
 
-/* 长评论列表只延迟屏外行的渲染。保留浏览器测得的高度，悬停和键盘操作时允许菜单溢出。 */
-html.dyc-player [data-e2e="comment-list"] > div:has(> [data-e2e="comment-item"]):not(:hover):not(:focus-within) {
+/* 信息流侧栏快速滚动时，逐行跳过再恢复布局会反复改变滚动高度。
+ * 仅在非信息流播放器延迟渲染屏外评论，悬停和键盘操作时允许菜单溢出。 */
+html.dyc-player:not(.dyc-feed) [data-e2e="comment-list"] > div:has(> [data-e2e="comment-item"]):not(:hover):not(:focus-within) {
   content-visibility: auto;
   contain-intrinsic-block-size: auto 160px;
 }
@@ -640,6 +633,18 @@ html.dyc-cm-allhidden div:has(> div > [role="tablist"]) {
 }
 
 
+/* 好友分享先出现空壳，再装入播放器。正常画布接管后立即撤下。 */
+html.dyc-opening-share [data-e2e="modal-video-container"] {
+  background: linear-gradient(120deg, #293650, #402e45) !important;
+}
+html.dyc-opening-share [data-e2e="modal-video-container"] > .dyc-previous-color {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
 /* 独立背景层只放在选中的容器内部，不覆盖视频、控件或文字。 */
 [data-dyc-ambient] { isolation: isolate; }
 [data-dyc-amb-static] { position: relative !important; }
@@ -684,7 +689,7 @@ html:is(.dyc-nav-drawer, .dyc-nav-hidden) #douyin-header header[data-dyc-ambient
 }
 
 /* 好友视频弹层与底下的推荐流共用全局铺满类，避免竖屏视频误用底片的裁切比例。 */
-html.dyc-player.dyc-fit-on-comment [data-e2e="modal-video-container"]:has(#layoutSideCard [data-e2e="im-dialog"]) [data-e2e="feed-active-video"] [data-dyc-ambient="bars"] > video {
+html.dyc-player.dyc-fit-on-comment [data-e2e="modal-video-container"][data-dyc-friend-modal] [data-e2e="feed-active-video"] [data-dyc-ambient="bars"] > video {
   object-fit: contain !important;
 }
 

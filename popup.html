@@ -174,7 +174,7 @@
         </label>
         <div class="fold" id="ambientStyle" hidden>
           <p class="hint dependency" id="zeroNote" hidden>强度为零，调高后即可显示背景。</p>
-          <div class="fold-head">色彩与动效<button type="button" class="link-btn" id="ambientReset">重置氛围设置</button></div>
+          <div class="fold-head">常用设置<button type="button" class="link-btn" id="ambientReset">重置氛围设置</button></div>
           <label class="row">
             <span class="row-main"><span class="row-title">鲜艳增强</span>
               <span class="row-desc">提升背景色彩和亮度，保留原视频颜色</span></span>
@@ -189,12 +189,14 @@
             <p class="row-desc amb-warning">从视频中心向外扩散。动画会增加渲染开销，低采样率下也能连续流动。</p>
           </div>
           <label class="amb-line">氛围强度<input type="range" min="0" max="100" data-amb="intensity"><output></output></label>
+          <details id="ambColor"><summary>色彩与过渡</summary>
           <label class="amb-line">模糊程度<input type="range" min="0" max="100" data-amb="blur"><output></output></label>
           <label class="amb-line">背景亮度<input type="range" min="0" max="100" data-amb="brightness"><output></output></label>
           <label class="amb-line">色彩饱和度<input type="range" min="0" max="400" data-amb="saturation"><output></output></label>
           <label class="amb-line">边缘占比<input type="range" min="0" max="100" data-amb="edge"><output></output></label>
           <label class="amb-line">过渡柔和度<input type="range" min="0" max="100" data-amb="smooth"><output></output></label>
-          <div class="fold-head amb-title">性能</div>
+          </details>
+          <details id="ambPerf"><summary>性能与帧率</summary>
           <label class="amb-rate">动画帧率上限<select class="select" data-amb="animationFps">
             <option value="30">30 FPS · 节能</option>
             <option value="60">60 FPS · 均衡</option>
@@ -210,7 +212,8 @@
             <option value="12">12 次/秒 · 流畅</option>
           </select></label>
           <p class="row-desc">4K 最多 3 次/秒。掉帧时自动降频，暂停或失焦时停止采样。</p>
-          <div class="fold-head amb-title">生效区域</div>
+          </details>
+          <details id="ambAreas"><summary>生效区域</summary>
           <p class="hint dependency" id="areaNote" hidden></p>
           <div class="nav-list">
             <label class="chip"><input type="checkbox" data-amb="bars"><span>视频黑边</span></label>
@@ -222,6 +225,7 @@
             <label class="chip"><input type="checkbox" data-amb="friendVideo"><span>好友视频播放页</span></label>
             <label class="chip"><input type="checkbox" data-amb="surround"><span>页面背景与箭头</span></label>
           </div>
+          </details>
         </div>
       </section>
     </div>
@@ -418,6 +422,7 @@
   </main>
 
   <footer class="foot">
+    <button id="suspend" class="ghost" disabled title="刷新当前标签页并暂时停用，关闭标签页或点击恢复后结束" type="button">临时停用</button>
     <button id="reset" title="恢复全部设置，保留屏蔽规则" class="ghost" type="button">恢复默认</button>
     <div class="status">
       <i class="dot"></i>

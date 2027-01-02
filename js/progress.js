@@ -3,14 +3,9 @@
  * 位置：把一条 3px 细线挂进播放器根节点（.xgplayer / .douyin-player），absolute 贴底。
  * 播放器缩放、开评论区、全屏时都会跟着走，不需要读几何、不需要跟随 resize。
  *
- * 更新方式（v1.9.11 重做，合并上一版"逐帧读 currentTime"的做法）：
- *   requestAnimationFrame 循环 —— 让浏览器连续播放缩放动画，限频读取 video.currentTime 校准。
- *   以媒体时间为准，不再依赖 requestVideoFrameCallback：
- *   rVFC 只在"有新画面呈现"时回调，拖动进度条、跳转、切清晰度、页面不可见时都可能
- *   长时间不回调，回调链一断线条就只剩 4Hz 的 timeupdate，
- *   看起来就是"只会匀速走、快进快退和跳转都没反应"。
- *   媒体事件（timeupdate / seeking / seeked / ended / ratechange …）仍然保留，
- *   用于即时对齐和兜底，事件与循环写的是同一个 paint()。
+ * 视频呈现新帧时用 currentTime 推进暂停的缩放动画，避免 180/240 Hz 屏幕
+ * 为 30/60 fps 的视频额外合成帧。拖动、跳转、换源等媒体事件仍即时校准。
+ * 保留独立定时检查，覆盖暂停拖动、丢失帧回调、播放器重建等情况。
  *
  * 定期读取 currentTime，更新动画时间以避免高频修改 DOM 样式，
  * 并按万分之一取整去重，暂停 / 卡顿时不会空写。颜色通过根节点上的
@@ -20,7 +15,7 @@
  *   · 播完"从头播放"不稳定：抖音可能是 loop 属性，也可能是 JS 里 seek 回 0，
  *     后者不保证触发 play / seeking。ended 之后补三次兜底重画，currentTime 变小时也强制重画；
  *   · 拖动进度条时视频常常是暂停的，而且抖音不保证触发 seeking / timeupdate：
- *     循环干脆一直跑（页面不可见时 rAF 自己会停），任何一次 currentTime 变化都能跟上；
+ *     页面可见时保持低频校准，任何一次 currentTime 变化都能跟上；
  *   · 时长兜底值可能比当前位置还小（读到了"当前时间"而不是总时长）：这种值直接丢弃，
  *     否则线条会一直卡在 100%，看起来就像"这条视频不跟进度"；
  *   · 线条挂错视频：每秒复核一次，目标视频被换掉 / 移出 DOM 时改挂当前活动卡片。
@@ -45,7 +40,7 @@
   }
   let host = null;
   let video = null;
-  let rafId = 0;
+  let syncTimer = 0, frameId = null;
   let lastPct = -1;
   let lastTime = -1;        // 上次画线时的 currentTime：用来发现"回到开头 / 往回拖"
   let idAt = 0;             // 目标视频复核时刻
@@ -68,33 +63,35 @@
     html.style.setProperty('--dyc-progress-color', colorOf());
   }
 
-  // ---------- 逐帧循环 ----------
-  function stopLoop() {
-    if (!rafId) return;
-    cancelAnimationFrame(rafId);
-    rafId = 0;
+  function followFrames() {
+    if (frameId !== null || !video?.requestVideoFrameCallback || video.paused ||
+        video.ended || document.hidden || !enabled() || !D.route.player) return;
+    frameId = video.requestVideoFrameCallback(onFrame);
   }
 
-  // 循环一直跑（页面不可见时 rAF 自己会停），而不是"只在播放时跑"。
-  // 原因：抖音的拖动 / 跳转 / 切清晰度并不保证触发 seeking / timeupdate，
-  // 按事件开关循环会漏掉一部分视频 —— 表现就是"有的视频能同步快进快退，有的却不动"。
-  // 每帧只读一次 currentTime 并与上次比较，值没变就什么都不写，
-  // 一帧的开销是两次属性读取，远小于一次样式计算。
-  //
-  // 按实际时间限速，避免高刷屏每三帧写一次样式。拖动和跳转仍由媒体事件即时更新。
-  let paintAt = 0;
-  function loop(now) {
-    rafId = 0;
-    if (!enabled() || !D.route.player) return;
-    retarget();                        // 每 120ms 确认一次"线条该挂在哪条视频上"
+  function onFrame() {
+    frameId = null;
+    if (!bar || document.hidden || !enabled() || !D.route.player) return;
+    paint();
+    followFrames();
+  }
+
+  function stopLoop() {
+    if (frameId !== null) video.cancelVideoFrameCallback(frameId);
+    frameId = null;
+    clearTimeout(syncTimer);
+    syncTimer = 0;
+  }
+
+  function loop() {
+    syncTimer = 0;
+    if (!enabled() || !D.route.player || document.hidden) return;
+    retarget();
     if (bar && video) {
-      alignBar();                      // 每 400ms 对齐一次视频实际画面
-      if (!document.hidden && now - paintAt >= 49) {
-        paintAt = now;
-        paint();
-      }
+      alignBar();
+      paint();
     }
-    if (!rafId) rafId = requestAnimationFrame(loop);
+    startLoop();
   }
 
   // 线条只做水平对齐：宽度/左边跟视频画面一致，垂直方向仍然贴播放器容器底部
@@ -115,8 +112,11 @@
   }
 
   function startLoop() {
-    if (rafId || !enabled()) return;
-    rafId = requestAnimationFrame(loop);
+    followFrames();
+    if (syncTimer || !enabled() || !D.route.player || document.hidden) return;
+    // 不支持视频帧回调的浏览器由定时器更新。
+    const manual = video && !video.paused && !video.requestVideoFrameCallback;
+    syncTimer = setTimeout(loop, manual ? 50 : 120);
   }
 
   // 开关类与颜色：settings 是异步读出来的，这里每次都补一遍（幂等，代价可忽略）
@@ -136,30 +136,27 @@
   // 抖音换片时会留下上一条继续播放的旧视频，也会把相邻视频预加载在 DOM 里；
   // 只按"活动卡片"挑，很容易挑到已经换走的那条 —— 表现就是
   // "刚打开时前几条正常，之后线条全部不动 / 不跟快进"。
-  function bestTarget() {
-    const cands = [];
-    const playing = D.playingVideo();
-    if (playing && playing.isConnected && D.visibleArea(playing) > 0) cands.push(playing);
+  function bestTarget(playing = D.playingVideo()) {
     const active = activeCardVideo();
-    if (active && active !== playing && D.visibleArea(active) > 0) cands.push(active);
-    if (!cands.length) return null;
-    // 在播的优先；都在播（或都暂停）时取可见面积大的
-    cands.sort((a, b) => {
-      const pa = (a.paused || a.ended) ? 0 : 1;
-      const pb = (b.paused || b.ended) ? 0 : 1;
-      if (pa !== pb) return pb - pa;
-      return D.visibleArea(b) - D.visibleArea(a);
-    });
-    return cands[0];
+    const area = playing?.isConnected ? D.visibleArea(playing) : 0;
+    const other = active && active !== playing ? D.visibleArea(active) : 0;
+    if (!area) return other ? active : null;
+    if (!other) return playing;
+    const running = !playing.paused && !playing.ended;
+    if (running !== (!active.paused && !active.ended)) return running ? playing : active;
+    return other > area ? active : playing;
   }
 
-  // 每 120ms 复核一次目标：换了视频、或者我们的节点被播放器重渲染清掉，
+  // 定期复核目标：换了视频、或者我们的节点被播放器重渲染清掉，
   // 就立刻改挂并补一帧。这条是"前几条之后全部失效"的根因修复 ——
   // 抖音后面会换新的 <video> 元素，旧元素还留在 DOM 里但已经不在播，
   // 线条若继续挂在它身上就永远不动。
   function retarget() {
     const now = performance.now();
-    if (now - idAt < 120) return;
+    // 活动卡片仍在播放时，换片事件会立即接管，降低全页视频扫描频率。
+    const stable = bar?.isConnected && video?.isConnected && !video.paused &&
+      video.closest('[data-e2e="feed-active-video"]');
+    if (now - idAt < (stable ? 450 : 115)) return;
     idAt = now;
     const next = bestTarget();
     if (!next) return;
@@ -289,23 +286,6 @@
     lastTime = cur;
     // 万分之一：1000px 宽的线条上约 0.1px，肉眼看不出量化，却能挡掉大量重复写入
     const pct = Math.round(ratio * 10000) / 10000;
-    // 有稳定时长时让浏览器连续推进，媒体时钟只负责校准和处理拖动、停顿。
-    // 动画总长为 10000ms，播放速率换算后与视频时长一致。
-    if (scale && isFinite(d) && d > 0 && d < 86400 && !video.paused &&
-        !video.ended && !video.seeking && video.readyState >= 3 && video.playbackRate > 0) {
-      const speed = 10 * video.playbackRate / d;
-      const target = ratio * 10000;
-      const drift = Math.abs(scale.currentTime - target);
-      if (scale.playbackRate !== speed) scale.playbackRate = speed;
-      if (back || scale.playState !== 'running' || drift > speed * 40) scale.currentTime = target;
-      if (target < 10000 && scale.playState !== 'running') scale.play();
-      lastPct = pct;
-      return;
-    }
-    if (scale && scale.playState !== 'paused') {
-      scale.pause();
-      force = true;
-    }
     if (!force && !back && pct === lastPct) return;
     lastPct = pct;
     if (scale) scale.currentTime = pct * 10000;
@@ -507,13 +487,14 @@
       if (D.isOverlayVideo(v)) return;
 
       if (v !== video) {
-        // 目标由 retarget() 每 120ms 复核；这里只对"当前最该跟的那条"做即时接管，
+        // 目标由 retarget() 定期复核；这里只对"当前最该跟的那条"做即时接管，
         // 避免残留的旧视频一触发事件就把线条抢走。
         if (v.paused || D.visibleArea(v) <= 0) return;
         if (bestTarget() !== v) return;
         ensureStyle();
         if (!ensure(v)) return;
         paint(true);
+        startLoop();
         return;
       }
 
@@ -540,7 +521,7 @@
       }
 
       // seek 相关的三个事件都要即时对齐：拖动 / 点击跳转时，事件可能早于
-      // 实际时间更新，所以除了立刻画一帧，还要确保逐帧循环在跑。
+      // 实际时间更新，所以除了立刻画一帧，还要确保校准循环在跑。
       if (type === 'seeking') {
         lastTime = -1;
         paint(true);
@@ -562,9 +543,9 @@
     }, true);
   }
 
-  // 页面切回来时 rAF 可能停过一轮：重新起循环
+  // 后台不轮询，返回时立即追平。
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
+    if (document.hidden) return stopLoop();
     if (!bar || !video) return;
     paint(true);
     startLoop();
@@ -592,7 +573,7 @@
     const fmt = n => (isFinite(n) ? Math.round(n * 100) / 100 : String(n));
     return [
       '抖音净播 v' + D.VER,
-      '循环 ' + (rafId ? 'on' : 'off') + ' · 线条 ' + (bar && bar.isConnected ? 'on' : 'off') +
+      '循环 ' + (syncTimer ? 'on' : 'off') + ' · 线条 ' + (bar && bar.isConnected ? 'on' : 'off') +
         ' · 未知 ' + (unknown ? 'Y' : 'N') + ' · 镜像 ' + (mirrorOff ? 'off' : 'on'),
       '挂载 ' + (video ? (video.isConnected ? '' : '已移除 ') + (video.paused ? '暂停' : '播放') +
         ' t=' + fmt(video.currentTime) + ' d=' + fmt(d) + ' x' + video.playbackRate : '无'),
@@ -631,23 +612,24 @@
   D.progress = {
     attach,
     // 幂等补挂：只在"视频/宿主/节点"真的变了或被播放器清掉时才重建。
-    // 给 main.js 的 2 秒看门狗和 overlay 的显示切换用，暂停时也能把线条补回来。
+    // 给 main.js 的 每秒自检和 overlay 的显示切换用，暂停时也能把线条补回来。
     sync(v) {
       if (!enabled() || !D.route.player) return;
       if (v && D.isOverlayVideo(v)) return;
       // 先补开关类和颜色，防止设置回调/重渲染把样式丢了却被下面的幂等判断直接放行
       ensureStyle();
-      // 循环万一因为异常 / 页面切换断掉，这里顺手拉起来（看门狗每 2 秒调一次）
+      // 循环万一因为异常 / 页面切换断掉，这里顺手拉起来（看门狗每秒调一次）
       startLoop();
-      const target = targetVideo(v);
+      const target = bestTarget(v);
       if (!target) return;
       const nextHost = target.closest(D.PLAYER_SEL) || target.parentElement;
       if (video === target && host === nextHost && bar && bar.isConnected) {
-        // 已有动画循环负责绘制，避免在后续浮层读取布局前重复写入 transform。
+        // 已有视频帧回调负责绘制，避免在后续浮层读取布局前重复写入 transform。
         return;
       }
       if (!ensure(target)) return;
       paint(true);
+      startLoop();
     },
     applySettings() {
       paintColor();
@@ -665,7 +647,7 @@
       return {
         启用: enabled(),
         线条: !!(bar && bar.isConnected),
-        循环: !!rafId,
+        循环: !!syncTimer,
         挂载: video ? {
           连接: video.isConnected,
           可见面积: Math.round(D.visibleArea(video)),

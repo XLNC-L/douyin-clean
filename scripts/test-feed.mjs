@@ -366,11 +366,88 @@ try {
       if (this.canvas === layer) paints++;
       return counted.call(this, img, ...args);
     };
+    // 经典过渡需要真实色差。交替改变缩略图的左半边，避免触发静止减绘。
+    let shade = false;
+    const varying = setInterval(() => {
+      c.fillStyle = (shade = !shade) ? '#c82310' : '#fa2010';
+      c.fillRect(0, 0, 1920, 2160);
+      track.requestFrame();
+    }, 280);
     const startReads = draws;
     const startPaints = paints;
-    await delay(700);
-    const classicSmooth = paints - startPaints > draws - startReads + 2;
+    const fadeDeadline = performance.now() + 1600;
+    while (paints === startPaints && performance.now() < fadeDeadline) await delay(35);
+    // 同一样本间由上一层淡出，主画布不再按屏幕刷新率重绘。
+    clearInterval(varying);
+    c.fillStyle = '#fa2010';
+    c.fillRect(0, 0, 3840, 2160);
+    track.requestFrame();
+    const previous = layer.nextElementSibling;
+    const fade = previous?.getAnimations()[0];
+    const classicSmooth = previous?.matches('canvas.dyc-ambient-layer') &&
+      fade?.effect.getTiming().duration > 300 && fade.effect.getTiming().easing.startsWith('steps') &&
+      fade.effect.getKeyframes().map(k => k.opacity).join() === '1,0' &&
+      draws > startReads && paints - startPaints === draws - startReads;
+    if (!classicSmooth) throw Error(JSON.stringify({ duration: fade?.effect.getTiming().duration, reads: draws-startReads, paints: paints-startPaints, fps: D.ambient.sampleRate(), connected: layer.isConnected, previous: previous?.className }));
+    // 用同一条 4K 流模拟掉帧和恢复，不依赖测试机负载或真实等待时间。
+    let now = performance.now(), total = 0, dropped = 0;
+    const rates = [];
+    try {
+      performance.now = () => now;
+      Object.defineProperty(v, 'currentTime', { configurable: true, get: () => now / 1000 });
+      v.getVideoPlaybackQuality = () => ({ totalVideoFrames: total, droppedVideoFrames: dropped });
+      const proto = CanvasRenderingContext2D.prototype;
+      const readPixels = proto.getImageData;
+      const pixels = new Uint8ClampedArray(48 * 28 * 4);
+      let scans = 0;
+      try {
+        proto.getImageData = () => { scans++; return { data: pixels }; };
+        Object.defineProperty(v, 'videoWidth', { configurable: true, value: 1280 });
+        set(true, { fps: 6 });
+        D.ambient.sync(v);
+        const show = value => {
+          pixels.fill(value);
+          now += 150;
+          window.dispatchEvent(new Event('focus'));
+        };
+        for (let i = 0; i < 10; i++) show(90);
+        const idlePaints = paints;
+        show(90);
+        show(255);
+        if (!scans || paints !== idlePaints) throw Error('静止或单帧白闪仍然重绘');
+        show(255);
+        if (paints !== idlePaints + 1) throw Error('持续白场未及时恢复');
+        proto.getImageData = () => { throw new DOMException('tainted', 'SecurityError'); };
+        show(60);
+        if (paints !== idlePaints + 2) throw Error('受限画布没有恢复普通采样');
+      } finally {
+        delete v.videoWidth;
+        proto.getImageData = readPixels;
+      }
+      set(true, { fps: 8 });
+      D.ambient.sync(v);
+      for (const lost of [4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) {
+        now += 2100;
+        total += 60;
+        dropped += lost;
+        if (rates.length === 6) {
+          focus = false;
+          D.ambient.sync(v);
+          if (D.ambient.sampleRate()) throw Error('失焦时不应试探恢复取色');
+          focus = true;
+        }
+        D.ambient.sync(v);
+        window.dispatchEvent(new Event('focus'));
+        rates.push(D.ambient.sampleRate());
+      }
+    } finally {
+      delete performance.now;
+      delete v.currentTime;
+      delete v.getVideoPlaybackQuality;
+    }
+    if (rates.join() !== '2,1,0,0,0,0,1,1,1,2,2,2,3') throw Error('取色降频和恢复 ' + rates);
     set(true, { mode: 'flow', fps: 2, animationFps: 120 });
+    if (previous?.isConnected) throw Error('切换流动模式后残留经典过渡画布');
     // 在相邻取样之间验证多次独立绘制及像素变化，慢机器上不依赖固定的计时窗口。
     const flowPixels = () => layer.getContext('2d').getImageData(0, 0, 48, 28).data;
     let reads = draws, rendered = paints, startPixels, interpolated = false;
@@ -601,8 +678,20 @@ try {
       share.parentElement.querySelector('canvas')?.style.visibility === '' &&
       im.dataset.dycAmbient === 'messages' && modal.querySelector('.slidelist').dataset.dycAmbient === 'surround' &&
       !drawer.querySelector('canvas') && !card.querySelector('canvas') && !document.querySelector('header canvas');
+    const mounted = share.parentElement.querySelector('canvas');
+    D.ambient.onNavigate();
+    if (!mounted?.isConnected) throw Error('重复路由通知拆掉了好友视频背景');
     set(true, { friendVideo: false });
     const sharedOff = !count();
+    // 翻页按钮随好友会话标记，不能依赖氛围开关。复用弹层时要收回标记。
+    if (!modal.hasAttribute('data-dyc-friend-modal')) throw Error('关闭好友氛围后丢失翻页按钮标记');
+    const sideCard = im.parentElement;
+    im.remove();
+    D.syncFriendHead();
+    if (modal.hasAttribute('data-dyc-friend-modal')) throw Error('普通弹层残留好友标记');
+    sideCard.append(im);
+    D.syncFriendHead();
+    if (!modal.hasAttribute('data-dyc-friend-modal')) throw Error('好友标记未恢复');
     set(true, { messages: false });
     D.ambient.sync(v);
     const sharedNoChat = !im.querySelector('canvas') && !!share.parentElement.querySelector('canvas');
@@ -611,6 +700,102 @@ try {
     set(true);
     D.ambient.sync(v);
     const backToFeed = !modal.querySelector('canvas') && !!drawer.querySelector('canvas');
+    // 地址先变，弹层外框、播放器、私信侧栏和可解码视频依次到达。
+    // 从此处开始不手动 sync，确保第一帧无需等待主控的秒级自检。
+    const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    const color = el => {
+      const canvas = el?.querySelector('canvas.dyc-ambient-layer');
+      if (!canvas?.isConnected || getComputedStyle(canvas).visibility !== 'visible') return null;
+      return canvas.getContext('2d').getImageData(24, 14, 1, 1).data;
+    };
+    await delay(100);
+    const feedBox = v.parentElement;
+    const feedTint = color(feedBox);
+    if (!feedTint || feedTint[0] <= feedTint[2]) throw Error('推荐页没有红色样本');
+    const box = share.parentElement;
+    share.remove();
+    im.remove();
+    sideCard.remove();
+    const preview = document.createElement('div');
+    preview.className = 'MessageItemShareAwemecontainer';
+    drawer.querySelector('[data-e2e="im-dialog"]').append(preview);
+    preview.click();
+    const shell = modal.cloneNode(false);
+    document.body.append(shell);
+    await nextFrame();
+    if (!shell.querySelector('.dyc-previous-color')) throw Error('分享空壳没有沿用上一帧');
+    if (!getComputedStyle(shell).backgroundImage.includes('linear-gradient')) throw Error('私信地址变化前空弹层闪黑');
+    shell.remove();
+    preview.remove();
+    history.replaceState(null, '', '/?recommend=1&modal_id=4');
+    await nextFrame();
+    if (!color(feedBox)) throw Error('弹层尚未出现就清空底页');
+    document.body.append(host);
+    await nextFrame();
+    await nextFrame();
+    const warm = color(box);
+    if (!warm || warm[0] <= warm[2] || !color(modal.querySelector('.slidelist'))) {
+      throw Error('弹层初始底色未沿用推荐页');
+    }
+    const cold = share.cloneNode(false);
+    box.prepend(cold);
+    modal.querySelector('.slidelist').append(sideCard);
+    const until = performance.now() + 1150;
+    while (performance.now() < until) {
+      await nextFrame();
+      if (performance.now() > until - 800 && !im.isConnected) sideCard.append(im);
+      const rgb = color(box);
+      if (!rgb || rgb[0] <= rgb[2]) throw Error('等待视频期间背景闪黑');
+    }
+    if (root.classList.contains('dyc-opening-share')) throw Error('正常背景未接管临时底色');
+    const blue = document.createElement('canvas');
+    blue.width = 320;
+    blue.height = 240;
+    const paintBlue = blue.getContext('2d');
+    paintBlue.fillStyle = '#1030ff';
+    paintBlue.fillRect(0, 0, 320, 240);
+    cold.muted = true;
+    cold.srcObject = blue.captureStream(0);
+    const playing = cold.play();
+    cold.srcObject.getVideoTracks()[0].requestFrame();
+    await playing;
+    await nextFrame();
+    await nextFrame();
+    const fresh = color(box);
+    if (!fresh || fresh[2] <= fresh[0]) throw Error('首帧解码后未接管过渡色');
+    cold.pause();
+    const saved = box.querySelector('canvas');
+    saved.remove();
+    await nextFrame();
+    await nextFrame();
+    if (!color(box) || saved.isConnected) throw Error('播放器重建后未恢复背景');
+    cold.srcObject.getTracks().forEach(t => t.stop());
+    host.remove();
+    history.replaceState(null, '', '/?recommend=1');
+    await nextFrame();
+    await nextFrame();
+    if (modal.querySelector('canvas') || !color(feedBox)) throw Error('退出好友视频后底色未恢复');
+    // 抖音换片先切活动卡片标记，旧视频仍在屏内，新视频尚未解码且位于屏外。
+    const incoming = document.createElement('div');
+    incoming.className = 'card';
+    incoming.innerHTML = '<div class="slider-video"><video muted></video></div>';
+    incoming.style.transform = 'translateY(110%)';
+    card.after(incoming);
+    card.dataset.e2e = 'feed-video';
+    incoming.dataset.e2e = 'feed-active-video';
+    await nextFrame();
+    await nextFrame();
+    const incomingBox = incoming.firstElementChild;
+    if (!color(incomingBox) || !color(feedBox)) throw Error('滑动交接时有卡片缺少底色');
+    incoming.style.transform = '';
+    await delay(550);
+    if (color(feedBox) || !color(incomingBox)) throw Error('滑出后未正确交接背景');
+    incoming.dataset.e2e = 'feed-video';
+    card.dataset.e2e = 'feed-active-video';
+    await nextFrame();
+    await nextFrame();
+    incoming.remove();
+    if (!color(feedBox)) throw Error('反向切回推荐视频时缺少底色');
     // 图文使用隐藏的计时视频。预加载图和模糊背景不应参与取色。
     const gallery = document.createElement('div');
     gallery.className = 'focusPanel';
@@ -659,6 +844,58 @@ try {
   });
   for (const [key, ok] of Object.entries(atmosphere)) assert.ok(ok, 'ambient ' + key);
   await check('ambient 4K stream, routes, focus, pause and cleanup', 0);
+  await setup(['plain', 'plain', 'plain'], 'move', { quality: false, progress: false });
+  await page.waitForFunction(() => window.__DYC?.settingsReady);
+  const burst = await page.evaluate(async () => {
+    const D = window.__DYC, calls = [];
+    const old = D.progress.attach;
+    const videos = [...document.querySelectorAll('video')];
+    try {
+      D.progress.attach = v => calls.push(videos.indexOf(v));
+      for (let i = 0; i < 18; i++) {
+        go(i % 3);
+        const v = videos[i % 3];
+        v.dispatchEvent(new Event('loadedmetadata'));
+        v.dispatchEvent(new Event('playing'));
+      }
+      await new Promise(requestAnimationFrame);
+      return calls;
+    } finally { D.progress.attach = old; }
+  });
+  assert.deepEqual(burst, [2]);
+  console.log('PASS rapid swipe burst only attaches the final active player');
+  // 连续替换播放器和侧栏，分批检查旧节点、画布和监听器是否持续堆积。
+  if (process.argv.includes('--stress')) {
+    await setup(['plain'], 'move', { ambient: true, quality: false, progress: false });
+    await page.waitForFunction(() => window.__DYC?.settingsReady);
+    const client = await page.context().newCDPSession(page);
+    const stats = [];
+    for (let batch = 0; batch < 6; batch++) {
+      await page.evaluate(async () => {
+        const D = window.__DYC;
+        const root = document.querySelector('[data-e2e=slideList]');
+        root.classList.add('recommend-slidelist');
+        for (let i = 0; i < 50; i++) {
+          const card = make('plain', i);
+          card.dataset.e2e = 'feed-active-video';
+          if (i % 2) card.insertAdjacentHTML('beforeend', '<div id="videoSideCard" style="width:360px;height:600px"></div>');
+          root.replaceChildren(card);
+          D.ambient.sync(card.querySelector('video'));
+          await new Promise(requestAnimationFrame);
+          if (!card.querySelector('canvas.dyc-ambient-layer')) throw Error('未挂载');
+          if (document.querySelectorAll('canvas.dyc-ambient-layer').length > 6) throw Error('画布堆积');
+        }
+        D.ambient.stop();
+      });
+      await delay(500);
+      await client.send('HeapProfiler.collectGarbage');
+      stats.push(await client.send('Memory.getDOMCounters'));
+    }
+    console.log('STRESS', JSON.stringify(stats));
+    assert.ok(stats[5].jsEventListeners < stats[1].jsEventListeners + 30);
+    assert.ok(stats[5].nodes < stats[1].nodes + 150);
+    await client.detach();
+  }
   // 用真实 video 和内存画布流验证暂停/播放，模拟不同顺序的焦点与可见性通知。
   await setup(['plain'], 'move', { quality: false, progress: false });
   await page.waitForFunction(() => window.__DYC?.settingsReady);
@@ -1068,6 +1305,9 @@ try {
     list.style.width = '320px';
     const row = list.firstElementChild;
     const visibility = () => getComputedStyle(row).contentVisibility;
+    document.documentElement.classList.add('dyc-feed');
+    const feed = visibility();
+    document.documentElement.classList.remove('dyc-feed');
     const idle = visibility();
     row.querySelector('button').focus();
     const focused = visibility();
@@ -1078,14 +1318,18 @@ try {
     });
     v.dispatchEvent(new Event('timeupdate'));
     const scale = document.querySelector('.dyc-progress-fill').getAnimations()[0];
-    const running = scale.playState;
+    const initial = scale.currentTime;
+    v.currentTime = 5;
+    // 模拟拖动漏发媒体事件，定时校准不能依赖视频帧回调。
+    await new Promise(resolve => setTimeout(resolve, 260));
+    const advanced = scale.currentTime;
     v.paused = true;
     v.currentTime = 2;
     v.dispatchEvent(new Event('seeked'));
     await scale.ready;
-    return [idle, focused, getComputedStyle(list.lastElementChild).contentVisibility, running, scale.playState, scale.currentTime];
+    return [feed, idle, focused, getComputedStyle(list.lastElementChild).contentVisibility, initial, advanced, scale.playState, scale.currentTime];
   });
-  assert.deepEqual(timing, ['auto', 'visible', 'visible', 'running', 'paused', 1000]);
+  assert.deepEqual(timing, ['visible', 'auto', 'visible', 'visible', 2000, 2500, 'paused', 1000]);
   console.log('PASS comment visibility and progress playback / seek');
   if (process.argv[2] === 'user') {
     // 在文档根节点还未生成时安装脚本，并检查 Shadow DOM 面板能真正关闭。
@@ -1107,7 +1351,10 @@ try {
     assert.equal(await mode.inputValue(), 'classic');
     const rate = panel.locator('[data-amb="animationFps"]');
     assert.equal(await rate.inputValue(), '60');
+    assert.equal(await rate.isVisible(), false);
+    await panel.locator('#ambPerf summary').click();
     await rate.selectOption('120');
+    assert.match(await panel.locator('#ambPerf summary').getAttribute('data-value'), /120 FPS/);
     await page.waitForFunction(() => window.__DYC.settings.atmosphere.animationFps === 120, null, {timeout: 2000});
     await mode.selectOption('flow');
     assert.equal(await panel.locator('#flowSettings').isVisible(), true);
@@ -1117,6 +1364,7 @@ try {
     await vivid.uncheck();
     await page.waitForFunction(() => !window.__DYC.settings.atmosphere.vivid);
     await panel.locator('[data-amb="fps"]').selectOption('12');
+    await panel.locator('#ambAreas summary').click();
     await panel.locator('[data-amb="controls"]').uncheck();
     await panel.locator('[data-amb="comments"]').uncheck();
     await page.waitForFunction(() => !window.__DYC.settings.atmosphere.controls);
@@ -1212,6 +1460,17 @@ try {
     await panel.waitFor({ state: 'hidden', timeout: 1500 });
     assert.deepEqual(errors, []);
     console.log('PASS early startup and panel close');
+    await page.evaluate(() => window.openPanel());
+    for (const disabled of [true, false]) {
+      await Promise.all([page.waitForEvent('load'), panel.locator('#suspend').click()]);
+      await page.waitForFunction(() => window.openPanel);
+      assert.equal(await page.evaluate(() => !window.__DYC), disabled);
+      await page.evaluate(() => window.openPanel());
+      await panel.locator('#suspend:enabled').waitFor({ timeout: 2500 });
+      assert.equal(await panel.locator('#suspend').innerText(), disabled ? '恢复净播' : '临时停用');
+    }
+    assert.deepEqual(errors, []);
+    console.log('PASS suspend and restore current tab');
   }
 } finally {
   await browser.close();
